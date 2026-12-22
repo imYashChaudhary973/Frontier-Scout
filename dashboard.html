@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Frontier AI Model Tracker — Tracker by imYash973 · @imYash973</title>
+<style>
+  :root {
+    --bg: #0c0e14;
+    --surface: #141720;
+    --surface-2: #1b1f2b;
+    --border: #262c3d;
+    --text: #eef1f7;
+    --muted: #94a3b8;
+    --anthropic: #d97757;
+    --openai: #10a37f;
+    --google: #4285f4;
+    --meta: #0668e1;
+    --open_weights: #ec4899;
+    --openrouter: #8b5cf6;
+    --accent: #6366f1;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 26px 22px 48px;
+    background:
+      radial-gradient(900px 420px at 10% -10%, rgba(217, 119, 87, 0.10), transparent 60%),
+      radial-gradient(900px 420px at 90% -10%, rgba(99, 102, 241, 0.12), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  a { color: #60a5fa; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: #232838;
+    border: 1px solid #30374c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #f8fafc;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 40px; height: 40px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--anthropic), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.28);
+  }
+  .brand-head h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 12.5px; color: var(--muted); }
+  .live-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(16, 163, 127, 0.12);
+    border: 1px solid rgba(16, 163, 127, 0.4);
+    color: #6ee7b7;
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi-val { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; margin-top: 3px; }
+  .kpi-val.hot { color: var(--anthropic); }
+
+  /* Hero Card (Lumina Style) */
+  .hero-card {
+    background: linear-gradient(180deg, #1b1f29 0%, #151821 100%);
+    border: 1px solid rgba(217, 119, 87, 0.55);
+    border-left: 5px solid var(--anthropic);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--anthropic); margin-bottom: 4px; }
+  .hero-card h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.02em; }
+  .ver-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 13px; }
+  .ver-pill { background: #242938; border: 1px solid #353e55; border-radius: 6px; padding: 2px 8px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .ver-hot { background: rgba(217, 119, 87, 0.18); border-color: var(--anthropic); color: #ffd9cb; font-weight: 700; }
+  .hero-logo { color: #f8fafc; opacity: 0.92; }
+  .hero-bullets { margin: 14px 0 12px; padding-left: 18px; }
+  .hero-bullets li { margin-bottom: 6px; font-size: 14px; color: #dbe2ef; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .hero-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 12.5px; color: var(--muted);
+  }
+  .brand-inline { display: inline-flex; align-items: center; gap: 7px; color: #f8fafc; font-weight: 700; }
+
+  /* Filter Toolbar */
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 18px;
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab:hover { border-color: #475569; color: var(--text); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .search-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    min-width: 240px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  /* Lab Cards Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.anthropic { border-top-color: var(--anthropic); }
+  .card.openai { border-top-color: var(--openai); }
+  .card.google { border-top-color: var(--google); }
+  .card.meta { border-top-color: var(--meta); }
+  .card.open_weights { border-top-color: var(--open_weights); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card h3 { margin: 0; font-size: 15.5px; }
+  .kv { font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill {
+    background: #202534;
+    border: 1px solid #30374c;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    color: #dbe4f3;
+  }
+  .pill-hi {
+    background: rgba(217, 119, 87, 0.16);
+    border-color: var(--anthropic);
+    color: #ffd5c6;
+    font-weight: 700;
+  }
+  .pill-muted { color: var(--muted); }
+  .mini-links { margin: 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
+  .mini-links li { margin-bottom: 3px; }
+
+  /* Alerts & Tables */
+  .section-title { font-size: 16.5px; margin: 24px 0 12px; letter-spacing: -0.01em; }
+  .alert-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--openrouter);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .alert-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .alert-head h3 { margin: 0; font-size: 16px; }
+  .subtitle { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .head-actions { display: flex; align-items: center; gap: 8px; }
+  .sev-pill { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; }
+  .sev-critical { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .sev-high { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+  .sev-info { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
+  .copy-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 4px 9px; font-size: 11.5px; cursor: pointer;
+  }
+  .copy-btn:hover { border-color: var(--accent); }
+  .alert-card ul { margin: 10px 0 8px; padding-left: 18px; }
+  .alert-card li { font-size: 13.5px; margin-bottom: 4px; color: #dbe2ef; }
+  .row-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 9px 0 5px; }
+  .card-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  .brand-mini { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #cbd5e1; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 13px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  .prov-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .tag-stealth {
+    display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800;
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .empty { background: var(--surface); border: 1px dashed var(--border); padding: 18px; border-radius: 10px; color: var(--muted); }
+
+  /* Branded Footer */
+  footer {
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #ffffff;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+  }
+  .footer-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--anthropic), var(--accent));
+    color: #fff;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand-head">
+      <img src="assets/logo.png" alt="imYash973" style="width:42px;height:42px;border-radius:11px;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" />
+      <div>
+        <h1>Frontier AI Model &amp; Leak Tracker</h1>
+        <div class="brand-sub">Tracker by imYash973 · <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a> · Anthropic, OpenAI, Google, Meta, DeepSeek, Qwen, Mistral &amp; Cloud Gateways</div>
+      </div>
+    </div>
+    <div class="live-chip">
+      <span class="pulse"></span>
+      Synced · 2026-12-21T19:23:04Z
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Staged Claude Builds</div>
+      <div class="kpi-val hot">1</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Labs &amp; Feeds Monitored</div>
+      <div class="kpi-val">7</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">OpenRouter Live Models</div>
+      <div class="kpi-val">485</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Stealth / Preview Flagged</div>
+      <div class="kpi-val">43</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">LiteLLM Cloud Keys</div>
+      <div class="kpi-val">7640</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Logged Alerts</div>
+      <div class="kpi-val">4</div>
+    </div>
+  </section>
+
+  
+        <section class="hero-card" data-provider="anthropic">
+          <div class="hero-top">
+            <div>
+              <div class="eyebrow">LIVE STAGED BINARY SIGNAL</div>
+              <h2>New Claude Code Staged Binary Insights</h2>
+              <div class="ver-bar">
+                <span class="ver-pill">2.1.353</span>
+                <span class="arrow">→</span>
+                <span class="ver-pill ver-hot">2.1.354 (staged)</span>
+                <span class="sep">·</span>
+                <a href="https://downloads.claude.ai/claude-code-releases/2.1.354/manifest.json" target="_blank">GCS Manifest ↗</a>
+              </div>
+            </div>
+            <div class="hero-logo"><svg viewBox="0 0 48 48" width="42" height="42" fill="currentColor" aria-label="Anthropic"><path d="M29.4 9h-5.6L35.2 39h5.6L29.4 9zm-11.2 0h-5.8L1 39h5.7l2.4-6.6h12.2l2.4 6.6h5.7L18.2 9zm-7.1 18.2 4.1-11.4 4.1 11.4h-8.2z"/></svg></div>
+          </div>
+          <ul class="hero-bullets"><li><strong>Staged Native Binary Live:</strong> <code>2.1.354</code> uploaded to Anthropic&#x27;s GCS bucket while <code>latest</code> is still <code>2.1.353</code> (<code>npm next: 2.1.354</code>).</li><li><strong>Build Stamp:</strong> <code>2026-12-21T04:14:40Z</code> · commit <code>953b9dcc1f3e</code>.</li><li><strong>New Model IDs Spotted:</strong> <code>anthropic.claude-opus-4-1-20250805-v1</code>, <code>anthropic.claude-opus-5</code>, <code>anthropic.claude-sonnet-5</code>, <code>claude-opus-5-6</code>, <code>claude-opus-5-6.md</code>, <code>claude-sonnet-5-6.md</code></li></ul>
+          <div class="hero-pills"><span class="pill">anthropic.claude-opus-4-1-20250805-v1</span><span class="pill">anthropic.claude-opus-5</span><span class="pill">anthropic.claude-sonnet-5</span><span class="pill pill-hi">claude-opus-5-6</span><span class="pill pill-hi">claude-opus-5-6.md</span><span class="pill pill-hi">claude-sonnet-5-6.md</span></div>
+          <div class="hero-foot">
+            <span class="brand-inline"><img src="assets/logo.png" alt="imYash973" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <span class="sev-pill sev-critical">CRITICAL SIGNAL</span>
+          </div>
+        </section>
+        
+
+  <div class="toolbar">
+    <div class="tabs" id="providerTabs">
+      <button class="tab active" data-filter="all">All Labs</button>
+      <button class="tab" data-filter="anthropic">Anthropic</button>
+      <button class="tab" data-filter="openai">OpenAI</button>
+      <button class="tab" data-filter="google">Google</button>
+      <button class="tab" data-filter="meta">Meta</button>
+      <button class="tab" data-filter="open_weights">DeepSeek / Qwen / Mistral</button>
+      <button class="tab" data-filter="stealth">Stealth / Preview</button>
+    </div>
+    <input class="search-input" id="searchBox" type="search" placeholder="Filter models, alerts, flags..." />
+  </div>
+
+  <div class="grid" id="labGrid">
+    <section class="card anthropic" data-provider="anthropic">
+      <div class="card-head"><h3>Anthropic (Claude)</h3><code>GCS + SDK + Sitemap</code></div>
+      <div class="kv">
+        Claude Code: <code>2.1.353</code> · stable <code>2.1.352</code> · next <code>2.1.354</code><br/>
+        SDK: <code>@anthropic-ai/sdk@1.23.0</code> · Sitemap pages: <code>531</code>
+      </div>
+      <div class="pills"><span class="pill">claude-opus-4-5</span><span class="pill">claude-opus-4-5-20251101</span><span class="pill">claude-opus-4-6</span><span class="pill">claude-opus-4-7</span><span class="pill">claude-opus-4-8</span><span class="pill">claude-opus-5</span><span class="pill">claude-opus-5-5</span><span class="pill">claude-sonnet-4-6</span><span class="pill">claude-sonnet-5</span><span class="pill">claude-sonnet-5-5</span></div>
+    </section>
+
+    <section class="card openai" data-provider="openai">
+      <div class="card-head"><h3>OpenAI (GPT / Codex)</h3><code>CLI + OpenAPI + SDK</code></div>
+      <div class="kv">
+        Codex: <code>0.179.0</code> · alpha <code>0.180.0-alpha.18</code><br/>
+        SDK: <code>openai@7.80.0</code> · OpenAPI enums: <code>164</code>
+      </div>
+      <div class="pills"><span class="pill">codex-auto-review</span><span class="pill">gpt-5.5</span><span class="pill pill-hi">gpt-5.6-luna</span><span class="pill pill-hi">gpt-5.6-sol</span><span class="pill pill-hi">gpt-5.6-terra</span><span class="pill">gpt-6-astra</span><span class="pill">gpt-6-luna</span><span class="pill">gpt-6-sol</span><span class="pill">gpt-6.1-sol</span><span class="pill">gpt-6.1-terra</span><span class="pill">gpt-6.2-astra</span><span class="pill">gpt-6.2-sol</span><span class="pill pill-muted">+3 more</span></div>
+    </section>
+
+    <section class="card google" data-provider="google">
+      <div class="card-head"><h3>Google (Gemini / DeepMind)</h3><code>CLI + HF + RSS</code></div>
+      <div class="kv">
+        Gemini CLI: <code>0.74.1</code> · preview <code>0.75.0-preview.1</code><br/>
+        SDK: <code>@google/genai@3.12.0</code>
+      </div>
+      <div class="pills"><span class="pill">auto-gemini-2.5</span><span class="pill">auto-gemini-3</span><span class="pill">gemini-2</span><span class="pill">gemini-2.5</span><span class="pill">gemini-2.5-pro</span><span class="pill">gemini-3</span><span class="pill">gemini-3-flash</span><span class="pill">gemini-3-flash-preview</span><span class="pill">gemini-3-pro-preview</span><span class="pill">gemini-3.1-flash-lite</span><span class="pill pill-muted">+8 more</span></div>
+      <ul class="mini-links"><li><a href="https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/" target="_blank">Google’s 2026 year in review: Research breakthroughs for the agentic era</a></li><li><a href="https://blog.google/company-news/outreach-and-initiatives/google-org/research-activation-fund/" target="_blank">A new fund to help scientists validate AI-generated ideas</a></li><li><a href="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" target="_blank">Introducing EmbeddingGemma for Biomedicine</a></li></ul>
+    </section>
+
+    <section class="card meta" data-provider="meta">
+      <div class="card-head"><h3>Meta (Llama / FAIR)</h3><code>HF + GitHub + OR</code></div>
+      <div class="kv">
+        HF repos: <code>30</code> meta-llama · <code>20</code> facebook<br/>
+        GitHub <code>meta-llama</code> active repos: <code>10</code>
+      </div>
+      <div class="pills"><span class="pill">meta-llama/Llama-3.1-405B-FP8</span><span class="pill">meta-llama/Llama-3.1-70B-Instruct</span><span class="pill">meta-llama/Llama-3.2-11B-Vision-Instruct</span><span class="pill">meta-llama/Llama-3.2-1B</span><span class="pill">meta-llama/Llama-3.2-1B-Instruct</span><span class="pill">facebook/ActionMesh</span><span class="pill">facebook/ActionMeshV2</span><span class="pill">facebook/DeFormer</span><span class="pill">facebook/MetaTextRecommender</span><span class="pill">facebook/MobileLLM-R2-2.5B-base</span></div>
+    </section>
+
+    <section class="card open_weights" data-provider="open_weights">
+      <div class="card-head"><h3>Frontier Open Weights</h3><code>DeepSeek · Qwen · Mistral</code></div>
+      <div class="kv">
+        Tracking HuggingFace orgs: <code>deepseek-ai</code>, <code>Qwen</code>, <code>mistralai</code>
+      </div>
+      <div class="pills"><span class="pill">Qwen/Qwen4-35B-A3B-FP8</span><span class="pill">Qwen/Qwen4-35B-A3B</span><span class="pill">Qwen/Qwen2-VL-2B-Instruct</span><span class="pill">Qwen/Qwen3.6-27B</span><span class="pill">Qwen/Qwen3.5-27B</span><span class="pill">Qwen/Qwen3.5-35B-A3B</span><span class="pill">Qwen/Qwen2-1.5B-Instruct</span><span class="pill">Qwen/Qwen3.8-2.4T-A95B-FP8</span><span class="pill">Qwen/Qwen3.8-2.4T-A95B</span><span class="pill">Qwen/Qwen3.8-Flash-Next-FP8</span><span class="pill pill-muted">+26 more</span></div>
+    </section>
+  </div>
+
+  <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
+  <div id="alertsList">
+        <article class="alert-card" data-provider="open_weights" data-search="new cloud / api model entries in litellm (open_weights) dashscope/qwen4-max empiriolabs/qwen4-35b-a3b empiriolabs/qwen4-max fireworks_ai/accounts/fireworks/models/qwen4-max fireworks_ai/accounts/fireworks/routers/qwen4-max-spot novita/qwen/qwen4-max nvidia_nim/qwen/qwen4-35b-a3b opencode_go/qwen4-max together_ai/qwen/qwen4-max wandb/qwen/qwen4-35b-a3b" style="border-left-color:#ec4899">
+          <div class="alert-head">
+            <div>
+              <h3>New Cloud / API Model Entries in LiteLLM (Open_Weights)</h3>
+              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-21T19:23:04Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Open_Weights) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — dashscope/qwen4-max | empiriolabs/qwen4-35b-a3b | empiriolabs/qwen4-max | fireworks_ai/accounts/fireworks/models/qwen4-max | fireworks_ai/accounts/fireworks/routers/qwen4-max-spot | novita/qwen/qwen4-max [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Registry Update:</strong> Added 10 new pricing &amp; context window entry(ies).</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">dashscope/qwen4-max</span><span class="pill">empiriolabs/qwen4-35b-a3b</span><span class="pill">empiriolabs/qwen4-max</span><span class="pill">fireworks_ai/accounts/fireworks/models/qwen4-max</span><span class="pill">fireworks_ai/accounts/fireworks/routers/qwen4-max-spot</span><span class="pill">novita/qwen/qwen4-max</span><span class="pill">nvidia_nim/qwen/qwen4-35b-a3b</span><span class="pill">opencode_go/qwen4-max</span><span class="pill">together_ai/Qwen/Qwen4-Max</span><span class="pill">wandb/Qwen/Qwen4-35B-A3B</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="openai" data-search="new cloud / api model entries in litellm (openai) chatgpt/gpt-6.3-astra-law gpt-6.3-astra-law" style="border-left-color:#10a37f">
+          <div class="alert-head">
+            <div>
+              <h3>New Cloud / API Model Entries in LiteLLM (Openai)</h3>
+              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-21T19:23:04Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Openai) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — chatgpt/gpt-6.3-astra-law | gpt-6.3-astra-law [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Registry Update:</strong> Added 2 new pricing &amp; context window entry(ies).</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">chatgpt/gpt-6.3-astra-law</span><span class="pill">gpt-6.3-astra-law</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="google" data-search="new google open-weight models on huggingface google/embeddinggemma-2 google/gemma-4-12b google/gemma-4-12b-it-assistant" style="border-left-color:#4285f4">
+          <div class="alert-head">
+            <div>
+              <h3>New Google Open-Weight Models on HuggingFace</h3>
+              <div class="subtitle"><code>huggingface.co/google</code> · 2026-12-21T19:22:50Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Google Open-Weight Models on HuggingFace (`huggingface.co/google`) — google/embeddinggemma-2 | google/gemma-4-12B | google/gemma-4-12B-it-assistant [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Open Weights Drop:</strong> Detected 3 new Gemma/Google repo(s).</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">google/embeddinggemma-2</span><span class="pill">google/gemma-4-12B</span><span class="pill">google/gemma-4-12B-it-assistant</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://huggingface.co/google" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="anthropic" data-search="new claude code staged binary insights anthropic.claude-opus-4-1-20250805-v1 anthropic.claude-opus-5 anthropic.claude-sonnet-5 claude-opus-5-6 claude-opus-5-6.md claude-sonnet-5-6.md" style="border-left-color:#d97757">
+          <div class="alert-head">
+            <div>
+              <h3>New Claude Code Staged Binary Insights</h3>
+              <div class="subtitle">2.1.353 → 2.1.354 · GCS Manifest · 2026-12-21T19:03:06Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-critical">CRITICAL</span>
+              <button class="copy-btn" data-copy="New Claude Code Staged Binary Insights (2.1.353 → 2.1.354 · GCS Manifest) — anthropic.claude-opus-4-1-20250805-v1 | anthropic.claude-opus-5 | anthropic.claude-sonnet-5 | claude-opus-5-6 | claude-opus-5-6.md | claude-sonnet-5-6.md [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li>New model IDs: anthropic.claude-opus-4-1-20250805-v1, anthropic.claude-opus-5, anthropic.claude-sonnet-5, claude-opus-5-6, claude-opus-5-6.md, claude-sonnet-5-6.md</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">anthropic.claude-opus-4-1-20250805-v1</span><span class="pill">anthropic.claude-opus-5</span><span class="pill">anthropic.claude-sonnet-5</span><span class="pill pill-hi">claude-opus-5-6</span><span class="pill pill-hi">claude-opus-5-6.md</span><span class="pill pill-hi">claude-sonnet-5-6.md</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://downloads.claude.ai/claude-code-releases/2.1.354/manifest.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        </div>
+
+  <h2 class="section-title">Newest Cross-Lab Drops &amp; Stealth Models (OpenRouter)</h2>
+  <div class="table-wrap">
+    <table id="dropsTable">
+      <thead>
+        <tr>
+          <th>Model ID</th>
+          <th>Display Name</th>
+          <th>Provider</th>
+          <th>Context</th>
+          <th>Price (In / Out per 1M)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-provider="openrouter" data-stealth="false" data-search="subquadratic/subq-savant-1.5 subquadratic: subq savant 1.5">
+          <td><code>subquadratic/subq-savant-1.5</code> </td>
+          <td>Subquadratic: SubQ Savant 1.5</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">4,194,304</td>
+          <td class="mono">$0.05 / $0.25</td>
+        </tr>
+        
+        <tr data-provider="openrouter" data-stealth="false" data-search="prime-intellect/intellect-4 prime intellect: intellect-4">
+          <td><code>prime-intellect/intellect-4</code> </td>
+          <td>Prime Intellect: INTELLECT-4</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.10 / $0.40</td>
+        </tr>
+        
+        <tr data-provider="openrouter" data-stealth="false" data-search="prime-intellect/intellect-4:free prime intellect: intellect-4 (free)">
+          <td><code>prime-intellect/intellect-4:free</code> </td>
+          <td>Prime Intellect: INTELLECT-4 (free)</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">Free / Free</td>
+        </tr>
+        
+        <tr data-provider="meta" data-stealth="false" data-search="meta/muse-glimmer-1.5 meta: muse glimmer 1.5">
+          <td><code>meta/muse-glimmer-1.5</code> </td>
+          <td>Meta: Muse Glimmer 1.5</td>
+          <td><span class="prov-dot" style="background:#0668e1"></span>meta</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.30 / $1.20</td>
+        </tr>
+        
+        <tr data-provider="google" data-stealth="true" data-search="~google/gemini-helium-latest google: gemini helium latest">
+          <td><code>~google/gemini-helium-latest</code> <span class="tag-stealth">STEALTH / PREVIEW</span></td>
+          <td>Google: Gemini Helium Latest</td>
+          <td><span class="prov-dot" style="background:#4285f4"></span>google</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$1.50 / $7.50</td>
+        </tr>
+        
+        <tr data-provider="google" data-stealth="false" data-search="google/gemini-helium google: gemini helium">
+          <td><code>google/gemini-helium</code> </td>
+          <td>Google: Gemini Helium</td>
+          <td><span class="prov-dot" style="background:#4285f4"></span>google</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$1.50 / $7.50</td>
+        </tr>
+        
+        <tr data-provider="google" data-stealth="false" data-search="google/gemini-helium:batch google: gemini helium (batch)">
+          <td><code>google/gemini-helium:batch</code> </td>
+          <td>Google: Gemini Helium (batch)</td>
+          <td><span class="prov-dot" style="background:#4285f4"></span>google</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.75 / $3.75</td>
+        </tr>
+        
+        <tr data-provider="open_weights" data-stealth="false" data-search="mistralai/mistral-5-flash mistral: mistral 5 flash">
+          <td><code>mistralai/mistral-5-flash</code> </td>
+          <td>Mistral: Mistral 5 Flash</td>
+          <td><span class="prov-dot" style="background:#ec4899"></span>open_weights</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.08 / $0.24</td>
+        </tr>
+        
+        <tr data-provider="open_weights" data-stealth="false" data-search="mistralai/mistral-5-nano mistral: mistral 5 nano">
+          <td><code>mistralai/mistral-5-nano</code> </td>
+          <td>Mistral: Mistral 5 Nano</td>
+          <td><span class="prov-dot" style="background:#ec4899"></span>open_weights</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.04 / $0.12</td>
+        </tr>
+        
+        <tr data-provider="openrouter" data-stealth="false" data-search="nex-agi/nex-ic nex agi: nex-ic">
+          <td><code>nex-agi/nex-ic</code> </td>
+          <td>Nex AGI: Nex-IC</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">262,144</td>
+          <td class="mono">$0.60 / $2.40</td>
+        </tr>
+        
+        <tr data-provider="google" data-stealth="false" data-search="google/lyria-4 google: lyria 4">
+          <td><code>google/lyria-4</code> </td>
+          <td>Google: Lyria 4</td>
+          <td><span class="prov-dot" style="background:#4285f4"></span>google</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">Free / Free</td>
+        </tr>
+        
+        <tr data-provider="openrouter" data-stealth="false" data-search="juice/juice-1 magicpath: juice 1">
+          <td><code>juice/juice-1</code> </td>
+          <td>MagicPath: Juice 1</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">32,000</td>
+          <td class="mono">$3.20 / $17.60</td>
+        </tr>
+        
+        <tr data-provider="openrouter" data-stealth="false" data-search="scaledown/toolcall-fast:free scaledown: toolcall fast (free)">
+          <td><code>scaledown/toolcall-fast:free</code> </td>
+          <td>ScaleDown: Toolcall Fast (free)</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">100,000</td>
+          <td class="mono">Free / Free</td>
+        </tr>
+        
+        <tr data-provider="open_weights" data-stealth="false" data-search="deepseek/deepseek-v4.1-flash-1214 deepseek: deepseek v4.1 flash 1214">
+          <td><code>deepseek/deepseek-v4.1-flash-1214</code> </td>
+          <td>DeepSeek: DeepSeek V4.1 Flash 1214</td>
+          <td><span class="prov-dot" style="background:#ec4899"></span>open_weights</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.03 / $0.60</td>
+        </tr>
+        
+        <tr data-provider="open_weights" data-stealth="false" data-search="deepseek/deepseek-v4.1-flash-1214:batch deepseek: deepseek v4.1 flash 1214 (batch)">
+          <td><code>deepseek/deepseek-v4.1-flash-1214:batch</code> </td>
+          <td>DeepSeek: DeepSeek V4.1 Flash 1214 (batch)</td>
+          <td><span class="prov-dot" style="background:#ec4899"></span>open_weights</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.04 / $0.20</td>
+        </tr>
+        </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div class="footer-brand">
+      <img src="assets/logo.png" alt="imYash973" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" />
+      <span>Tracker by imYash973</span>
+      <span style="color:#64748b">·</span>
+      <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a>
+    </div>
+    <div>Zero-auth real-time frontier model &amp; staged binary monitor · Run <code>python3 tracker.py card</code> to export X-ready alert cards</div>
+  </footer>
+</div>
+
+<script>
+  let activeFilter = "all";
+  const tabs = document.querySelectorAll("#providerTabs .tab");
+  const searchBox = document.getElementById("searchBox");
+
+  function applyFilters() {
+    const q = (searchBox.value || "").trim().toLowerCase();
+    document.querySelectorAll("#labGrid .card, #alertsList .alert-card, .hero-card").forEach((el) => {
+      const prov = el.dataset.provider || "";
+      const txt = (el.dataset.search || el.textContent || "").toLowerCase();
+      const matchTab = activeFilter === "all" || activeFilter === "stealth" || prov === activeFilter;
+      const matchQ = !q || txt.includes(q);
+      el.classList.toggle("hidden", !(matchTab && matchQ));
+    });
+    document.querySelectorAll("#dropsTable tbody tr").forEach((tr) => {
+      const prov = tr.dataset.provider || "";
+      const stealth = tr.dataset.stealth === "true";
+      const txt = (tr.dataset.search || tr.textContent || "").toLowerCase();
+      const matchTab =
+        activeFilter === "all" ||
+        (activeFilter === "stealth" && stealth) ||
+        prov === activeFilter;
+      const matchQ = !q || txt.includes(q);
+      tr.classList.toggle("hidden", !(matchTab && matchQ));
+    });
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tabs.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      applyFilters();
+    });
+  });
+  searchBox.addEventListener("input", applyFilters);
+
+  function copyAlert(btn) {
+    const text = btn.dataset.copy || "";
+    navigator.clipboard.writeText(text).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = prev), 1500);
+    });
+  }
+</script>
+</body>
+</html>

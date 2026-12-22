@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Anthropic Tracker — Opus 5.6 Detection Proof</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Inter", sans-serif);
+    color: var(--foreground);
+    line-height: 1.45;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .panel-alert {
+    background: var(--card);
+    border: 1px solid var(--warning);
+    border-left: 4px solid var(--warning);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .sub {
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+    margin: 2px 0 0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .badge-hit {
+    background: var(--warning-surface);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+  }
+  .badge-wait {
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+  }
+  .badge-ok {
+    background: var(--accent-surface);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+    font-weight: 600;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.row-hit td {
+    background: var(--warning-surface);
+  }
+  code {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12px;
+    background: var(--code-background);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  mark {
+    background: var(--warning-surface);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 700;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .pill {
+    font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--code-background);
+    border: 1px solid var(--border);
+  }
+  .pill-hi {
+    background: var(--warning-surface);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+    font-weight: 700;
+  }
+  .code-block {
+    font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+    font-size: 11.5px;
+    background: var(--code-background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
+    margin-top: 8px;
+  }
+  .evidence-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ev-item {
+    background: var(--code-background);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--warning);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .ev-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+    margin-bottom: 3px;
+  }
+  .footer-note {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+  <div class="stack">
+    <section class="panel-alert">
+      <div class="top-row">
+        <div>
+          <h2 class="title">Anthropic Tracker Scan — Opus 5.6 Spotted in Staged Binary</h2>
+          <p class="sub">Live diff across Anthropic GCS manifests, npm dist-tags &amp; official SDK · 2026-12-21T19:05Z</p>
+        </div>
+        <span class="badge badge-hit">Opus 5.6 Confirmed (Staged)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Anthropic Source</th>
+              <th>Live Version / Channel</th>
+              <th>Opus 5.6 Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Claude Code GCS <code>latest</code></td>
+              <td><code>2.1.353</code> (Dec 18, commit <code>c527e08953da</code>)</td>
+              <td><span class="badge badge-wait">Absent</span></td>
+            </tr>
+            <tr class="row-hit">
+              <td><strong>Claude Code GCS <code>staged</code></strong></td>
+              <td><code>2.1.354</code> (Dec 21 04:14Z, commit <code>953b9dcc1f3e</code>)</td>
+              <td><span class="badge badge-hit">Spotted · 20 Doc Lines + ID</span></td>
+            </tr>
+            <tr class="row-hit">
+              <td><strong>npm <code>@anthropic-ai/claude-code</code></strong></td>
+              <td><code>next: 2.1.354</code> (<code>latest: 2.1.353</code>)</td>
+              <td><span class="badge badge-hit">Staged on npm</span></td>
+            </tr>
+            <tr>
+              <td>Official SDK <code>@anthropic-ai/sdk</code></td>
+              <td><code>1.23.0</code> (caps at <code>claude-opus-5-5</code>)</td>
+              <td><span class="badge badge-wait">Not Public Yet</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="top-row">
+        <div>
+          <h3 class="title">1. Highlighted Binary Diff (<code>2.1.353</code> → <code>2.1.354</code>)</h3>
+          <p class="sub">Extracted directly from <code>downloads.claude.ai/claude-code-releases/2.1.354/linux-x64-musl/claude</code></p>
+        </div>
+        <span class="badge badge-ok">Verified Firsthand</span>
+      </div>
+
+      <div class="pills">
+        <span class="pill pill-hi">claude-opus-5-6</span>
+        <span class="pill pill-hi">prompting-claude-opus-5-6.md</span>
+        <span class="pill pill-hi">prompting-claude-sonnet-5-6.md</span>
+        <span class="pill">opus-5-6</span>
+        <span class="pill">20 embedded doc references</span>
+      </div>
+
+      <div class="code-block">RAW BINARY MODEL TABLE (2.1.354 tail):
+... claude-opus-5-5 \x00 \x0f\x03 <mark>claude-opus-5-6</mark> \x0f\x06 claude-opus-4-6 \x00 \x10\x00 claude-fable-5-2 ...
+... opus-4-0 | opus-4-1 | opus-4-5 | <mark>opus-5-6</mark> | opus[1m] | opusplan ...</div>
+    </section>
+
+    <section class="panel">
+      <div class="top-row">
+        <div>
+          <h3 class="title">2. Verbatim Specs Extracted From <code>2.1.354</code> (zstd Frames)</h3>
+          <p class="sub">Official Anthropic documentation strings embedded inside the signed staged binary</p>
+        </div>
+      </div>
+
+      <div class="evidence-list">
+        <div class="ev-item">
+          <div class="ev-tag">Prompting Guides</div>
+          <code>en/build-with-claude/prompt-engineering/<mark>prompting-claude-opus-5-6.md</mark></code><br/>
+          <code>en/build-with-claude/prompt-engineering/<mark>prompting-claude-sonnet-5-6.md</mark></code>
+        </div>
+        <div class="ev-item">
+          <div class="ev-tag">Adaptive Thinking &amp; Effort</div>
+          When asking for extended thinking: always use Fable 5/5.1/5.2, <mark>Opus 5.6</mark>, 5.5, 5... with <code>thinking: {type: "adaptive"}</code>. Default effort on <mark>Opus 5.6</mark> / 5.5 is <code>medium</code>; <code>{type: "disabled"}</code> returns HTTP 400.
+        </div>
+        <div class="ev-item">
+          <div class="ev-tag">Output Tokens &amp; Capabilities</div>
+          <strong>128K output tokens:</strong> Fable 5/5.1/5.2, <mark>Opus 5.6</mark> / 5.5 / 5, <mark>Sonnet 5.6</mark> / 5.5 / 5 support up to 128K <code>max_tokens</code>, mid-conversation operator instructions, and session budgets.
+        </div>
+        <div class="ev-item">
+          <div class="ev-tag">API Changes</div>
+          <strong>Prefill &amp; forced tool use removed:</strong> Assistant prefills and <code>tool_choice: {type: "any" | "tool"}</code> return HTTP 400 on <mark>Opus 5.6</mark> and <mark>Sonnet 5.6</mark>.
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>Tracker: <code>ai-model-tracker/tracker.py claude-diff 2.1.353 2.1.354</code></span>
+        <span>Severity: <strong>CRITICAL</strong></span>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
