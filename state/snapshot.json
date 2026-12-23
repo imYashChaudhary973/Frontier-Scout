@@ -682,7 +682,7 @@
     ]
   },
   "litellm": {
-    "total_registry_keys": 7697,
+    "total_registry_keys": 7757,
     "tracked_models": [
       "aiand/deepseek-ai/deepseek-v4-flash",
       "aiand/deepseek-ai/deepseek-v4-pro",
@@ -1334,6 +1334,15 @@
       "coralbricks/deepseek-v4.1-flash",
       "coralbricks/deepseek-v4.1-flash-fast",
       "coralbricks/deepseek-v4.1-flash-fast-fp4",
+      "coreweave/Qwen/Qwen4-35B-A3B",
+      "coreweave/deepseek-ai/DeepSeek-V3.1",
+      "coreweave/deepseek-ai/DeepSeek-V4-Flash-0731",
+      "coreweave/deepseek-ai/DeepSeek-V4-Pro-0813",
+      "coreweave/deepseek-ai/DeepSeek-V4.1-Flash",
+      "coreweave/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "coreweave/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "coreweave/google/gemma-4-26B-A4B-it",
+      "coreweave/google/gemma-4-31B-it",
       "crusoe/deepseek-ai/DeepSeek-R1-0528",
       "crusoe/deepseek-ai/DeepSeek-V3-0324",
       "crusoe/deepseek-ai/DeepSeek-V4.1-Flash",
@@ -2162,6 +2171,10 @@
       "nvidia_nim/google/recurrentgemma-2b",
       "nvidia_nim/meta/muse-glimmer-30b",
       "nvidia_nim/qwen/qwen4-35b-a3b",
+      "oathbreaker/oathbreaker-deepseek-v4.1-flash",
+      "oathbreaker/oathbreaker-deepseek-v4.1-flash-1214",
+      "oathbreaker/oathbreaker-deepseek-v4.1-flash-fast",
+      "oathbreaker/oathbreaker-qwen4-35b-a3b",
       "oci/google.gemini-2.5-flash",
       "oci/google.gemini-2.5-flash-lite",
       "oci/google.gemini-2.5-pro",
@@ -2189,6 +2202,14 @@
       "ollama/deepseek-coder-v2-lite-base",
       "ollama/deepseek-coder-v2-lite-instruct",
       "ollama/deepseek-v3.1:671b-cloud",
+      "ollama/deepseek-v4-pro",
+      "ollama/deepseek-v4-pro:cloud",
+      "ollama/deepseek-v4.1-flash",
+      "ollama/deepseek-v4.1-flash:cloud",
+      "ollama_chat/deepseek-v4-pro",
+      "ollama_chat/deepseek-v4-pro:cloud",
+      "ollama_chat/deepseek-v4.1-flash",
+      "ollama_chat/deepseek-v4.1-flash:cloud",
       "openai.gpt-6-luna",
       "openai.gpt-6-sol",
       "openai.gpt-6.2-astra",
@@ -2937,7 +2958,7 @@
       "gpt-daybreak-red-latest"
     ],
     "codex_npm_tags": {
-      "alpha": "0.181.0-alpha.6",
+      "alpha": "0.181.0-alpha.10",
       "beta": "0.1.2505172116",
       "latest": "0.180.0"
     },
@@ -3633,6 +3654,7 @@
       "sao10k/l3-lunaris-8b",
       "scaledown/extract",
       "scaledown/summarize",
+      "scaledown/toolcall-fast",
       "scaledown/toolcall:free",
       "stepfun/step-3.7-flash",
       "stepfun/step-5",
@@ -3885,17 +3907,27 @@
         "stealth": false
       },
       {
-        "completion_price": "$17.60",
+        "completion_price": "$22.00",
         "context_length": 32000,
         "created": 1797368414,
         "id": "juice/juice-1",
         "name": "MagicPath: Juice 1",
-        "prompt_price": "$3.20",
+        "prompt_price": "$4.00",
         "provider": "openrouter",
         "stealth": false
       },
       {
-        "completion_price": "$0.13",
+        "completion_price": "Free",
+        "context_length": 100000,
+        "created": 1797356898,
+        "id": "scaledown/toolcall-fast",
+        "name": "ScaleDown: Toolcall Fast",
+        "prompt_price": "$0.04",
+        "provider": "openrouter",
+        "stealth": false
+      },
+      {
+        "completion_price": "$0.10",
         "context_length": 1048576,
         "created": 1797250980,
         "id": "deepseek/deepseek-v4.1-flash-1214",
@@ -3905,22 +3937,12 @@
         "stealth": false
       },
       {
-        "completion_price": "$0.13",
+        "completion_price": "$0.09",
         "context_length": 1048576,
         "created": 1797250980,
         "id": "deepseek/deepseek-v4.1-flash-1214:batch",
         "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (batch)",
-        "prompt_price": "$0.03",
-        "provider": "open_weights",
-        "stealth": false
-      },
-      {
-        "completion_price": "$1.40",
-        "context_length": 1048576,
-        "created": 1797250980,
-        "id": "deepseek/deepseek-v4.1-flash-1214:tee",
-        "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (TEE)",
-        "prompt_price": "$0.55",
+        "prompt_price": "$0.02",
         "provider": "open_weights",
         "stealth": false
       }
@@ -3968,7 +3990,7 @@
       "~z-ai/glm-flash-latest",
       "~z-ai/glm-flash-latest:tee"
     ],
-    "total_count": 488
+    "total_count": 489
   },
-  "updated_at": "2026-12-23T07:53:20Z"
+  "updated_at": "2026-12-23T19:11:55Z"
 }
