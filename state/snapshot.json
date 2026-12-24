@@ -683,7 +683,7 @@
     ]
   },
   "litellm": {
-    "total_registry_keys": 7770,
+    "total_registry_keys": 7775,
     "tracked_models": [
       "aiand/deepseek-ai/deepseek-v4-flash",
       "aiand/deepseek-ai/deepseek-v4-pro",
@@ -3679,7 +3679,6 @@
       "thinkingmachines/inkling-2-mini:tee",
       "thinkingmachines/inkling-2-small",
       "thinkingmachines/inkling-2-small:tee",
-      "thinkingmachines/inkling-small",
       "thinkingmachines/inkling-small:batch",
       "tngtech/deepseek-r1t2-chimera",
       "typesafe/jev-router",
@@ -3997,7 +3996,7 @@
       "~z-ai/glm-flash-latest",
       "~z-ai/glm-flash-latest:tee"
     ],
-    "total_count": 490
+    "total_count": 489
   },
-  "updated_at": "2026-12-24T06:29:11Z"
+  "updated_at": "2026-12-24T14:14:16Z"
 }
