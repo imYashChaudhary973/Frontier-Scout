@@ -293,7 +293,7 @@
     </div>
     <div class="live-chip">
       <span class="pulse"></span>
-      Synced · 2026-12-23T19:11:55Z
+      Synced · 2026-12-24T06:29:11Z
     </div>
   </header>
 
@@ -308,7 +308,7 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">OpenRouter Live Models</div>
-      <div class="kpi-val">489</div>
+      <div class="kpi-val">490</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Stealth / Preview Flagged</div>
@@ -316,11 +316,11 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">LiteLLM Cloud Keys</div>
-      <div class="kpi-val">7757</div>
+      <div class="kpi-val">7770</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
-      <div class="kpi-val">24</div>
+      <div class="kpi-val">30</div>
     </div>
   </section>
 
@@ -343,8 +343,8 @@
     <section class="card anthropic" data-provider="anthropic">
       <div class="card-head"><h3>Anthropic (Claude)</h3><code>GCS + SDK + Sitemap</code></div>
       <div class="kv">
-        Claude Code: <code>2.1.357</code> · stable <code>2.1.352</code> · next <code>2.1.357</code><br/>
-        SDK: <code>@anthropic-ai/sdk@1.25.0</code> · Sitemap pages: <code>535</code>
+        Claude Code: <code>2.1.358</code> · stable <code>2.1.352</code> · next <code>2.1.358</code><br/>
+        SDK: <code>@anthropic-ai/sdk@1.25.0</code> · Sitemap pages: <code>536</code>
       </div>
       <div class="pills"><span class="pill">claude-opus-4-6</span><span class="pill">claude-opus-4-7</span><span class="pill">claude-opus-4-8</span><span class="pill">claude-opus-5</span><span class="pill">claude-opus-5-5</span><span class="pill pill-hi">claude-opus-5-6</span><span class="pill">claude-sonnet-4-6</span><span class="pill">claude-sonnet-5</span><span class="pill">claude-sonnet-5-5</span><span class="pill pill-hi">claude-sonnet-5-6</span></div>
     </section>
@@ -352,7 +352,7 @@
     <section class="card openai" data-provider="openai">
       <div class="card-head"><h3>OpenAI (GPT / Codex)</h3><code>CLI + OpenAPI + SDK</code></div>
       <div class="kv">
-        Codex: <code>0.180.0</code> · alpha <code>0.181.0-alpha.10</code><br/>
+        Codex: <code>0.180.0</code> · alpha <code>0.181.0-alpha.15</code><br/>
         SDK: <code>openai@7.82.1</code> · OpenAPI enums: <code>165</code>
       </div>
       <div class="pills"><span class="pill">codex-auto-review</span><span class="pill">gpt-5.5</span><span class="pill pill-hi">gpt-5.6-luna</span><span class="pill pill-hi">gpt-5.6-sol</span><span class="pill pill-hi">gpt-5.6-terra</span><span class="pill">gpt-6-astra</span><span class="pill">gpt-6-luna</span><span class="pill">gpt-6-sol</span><span class="pill">gpt-6.1-sol</span><span class="pill">gpt-6.1-terra</span><span class="pill">gpt-6.2-astra</span><span class="pill">gpt-6.2-sol</span><span class="pill pill-muted">+3 more</span></div>
@@ -388,6 +388,126 @@
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
   <div id="alertsList">
+        <article class="alert-card" data-provider="google" data-search="new cloud / api model entries in litellm (google) vertex_ai/gemini-helium-cyber-permissive" style="border-left-color:#4285f4">
+          <div class="alert-head">
+            <div>
+              <h3>New Cloud / API Model Entries in LiteLLM (Google)</h3>
+              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-24T06:29:10Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Google) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — vertex_ai/gemini-helium-cyber-permissive [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Registry Update:</strong> Added 1 new pricing &amp; context window entry(ies).</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">vertex_ai/gemini-helium-cyber-permissive</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="open_weights" data-search="new cloud / api model entries in litellm (open_weights) cysuo/deepseek-v4-flash-0731 cysuo/deepseek-v4-pro-0813 cysuo/deepseek-v4.1-flash cysuo/deepseek-v4.1-flash-1017" style="border-left-color:#ec4899">
+          <div class="alert-head">
+            <div>
+              <h3>New Cloud / API Model Entries in LiteLLM (Open_Weights)</h3>
+              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-24T06:29:10Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Open_Weights) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — cysuo/deepseek-v4-flash-0731 | cysuo/deepseek-v4-pro-0813 | cysuo/deepseek-v4.1-flash | cysuo/deepseek-v4.1-flash-1017 [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Registry Update:</strong> Added 4 new pricing &amp; context window entry(ies).</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">cysuo/deepseek-v4-flash-0731</span><span class="pill">cysuo/deepseek-v4-pro-0813</span><span class="pill">cysuo/deepseek-v4.1-flash</span><span class="pill">cysuo/deepseek-v4.1-flash-1017</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="openrouter" data-search="new openrouter model(s) live on openrouter tencent/hy4.1-flash" style="border-left-color:#8b5cf6">
+          <div class="alert-head">
+            <div>
+              <h3>New Openrouter Model(s) Live on OpenRouter</h3>
+              <div class="subtitle">OpenRouter Public Catalog (<code>/api/v1/models</code>) · 2026-12-24T06:29:10Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Openrouter Model(s) Live on OpenRouter (OpenRouter Public Catalog (`/api/v1/models`)) — tencent/hy4.1-flash [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Tencent: Hy4.1 flash</strong> (<code>tencent/hy4.1-flash</code>) · ctx <code>1048576</code> · $0.04/$0.14 per 1M</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">tencent/hy4.1-flash</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://openrouter.ai/models" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="openai" data-search="new openai codex alpha release " style="border-left-color:#10a37f">
+          <div class="alert-head">
+            <div>
+              <h3>New OpenAI Codex Alpha Release</h3>
+              <div class="subtitle"><code>0.181.0-alpha.10</code> → <code>0.181.0-alpha.15</code> · 2026-12-24T06:29:11Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-info">INFO</span>
+              <button class="copy-btn" data-copy="New OpenAI Codex Alpha Release (`0.181.0-alpha.10` → `0.181.0-alpha.15`) —  [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Pre-Release CLI Build:</strong> New <code>@openai/codex</code> alpha published to npm.</li></ul>
+          
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://www.npmjs.com/package/@openai/codex" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="anthropic" data-search="new anthropic news / research page published " style="border-left-color:#d97757">
+          <div class="alert-head">
+            <div>
+              <h3>New Anthropic News / Research Page Published</h3>
+              <div class="subtitle"><code>anthropic.com/sitemap.xml</code> · 2026-12-24T06:29:11Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Anthropic News / Research Page Published (`anthropic.com/sitemap.xml`) —  [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>New Page:</strong> https://www.anthropic.com/research/tools-for-a-golden-library</li></ul>
+          
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://www.anthropic.com/research/tools-for-a-golden-library" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="anthropic" data-search="claude code promoted new latest build " style="border-left-color:#d97757">
+          <div class="alert-head">
+            <div>
+              <h3>Claude Code Promoted New Latest Build</h3>
+              <div class="subtitle"><code>2.1.357</code> → <code>2.1.358</code> · GCS Manifest · 2026-12-24T06:29:11Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-info">INFO</span>
+              <button class="copy-btn" data-copy="Claude Code Promoted New Latest Build (`2.1.357` → `2.1.358` · GCS Manifest) —  [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Channel Promotion:</strong> <code>claude-code-releases/latest</code> moved from <code>2.1.357</code> to <code>2.1.358</code>.</li></ul>
+          
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://downloads.claude.ai/claude-code-releases/2.1.358/manifest.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
         <article class="alert-card" data-provider="meta" data-search="new cloud / api model entries in litellm (meta) ollama/deepseek-v4-pro ollama/deepseek-v4-pro:cloud ollama/deepseek-v4.1-flash ollama/deepseek-v4.1-flash:cloud ollama_chat/deepseek-v4-pro ollama_chat/deepseek-v4-pro:cloud ollama_chat/deepseek-v4.1-flash ollama_chat/deepseek-v4.1-flash:cloud" style="border-left-color:#0668e1">
           <div class="alert-head">
             <div>
@@ -767,106 +887,6 @@
             <a href="https://www.npmjs.com/package/@anthropic-ai/sdk" target="_blank">Inspect Source ↗</a>
           </div>
         </article>
-        
-        <article class="alert-card" data-provider="anthropic" data-search="claude code promoted new latest build " style="border-left-color:#d97757">
-          <div class="alert-head">
-            <div>
-              <h3>Claude Code Promoted New Latest Build</h3>
-              <div class="subtitle"><code>2.1.353</code> → <code>2.1.357</code> · GCS Manifest · 2026-12-23T07:53:20Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-info">INFO</span>
-              <button class="copy-btn" data-copy="Claude Code Promoted New Latest Build (`2.1.353` → `2.1.357` · GCS Manifest) —  [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Channel Promotion:</strong> <code>claude-code-releases/latest</code> moved from <code>2.1.353</code> to <code>2.1.357</code>.</li></ul>
-          
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://downloads.claude.ai/claude-code-releases/2.1.357/manifest.json" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
-        
-        <article class="alert-card" data-provider="open_weights" data-search="new cloud / api model entries in litellm (open_weights) dashscope/qwen4-max empiriolabs/qwen4-35b-a3b empiriolabs/qwen4-max fireworks_ai/accounts/fireworks/models/qwen4-max fireworks_ai/accounts/fireworks/routers/qwen4-max-spot novita/qwen/qwen4-max nvidia_nim/qwen/qwen4-35b-a3b opencode_go/qwen4-max together_ai/qwen/qwen4-max wandb/qwen/qwen4-35b-a3b" style="border-left-color:#ec4899">
-          <div class="alert-head">
-            <div>
-              <h3>New Cloud / API Model Entries in LiteLLM (Open_Weights)</h3>
-              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-21T19:23:04Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-high">HIGH</span>
-              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Open_Weights) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — dashscope/qwen4-max | empiriolabs/qwen4-35b-a3b | empiriolabs/qwen4-max | fireworks_ai/accounts/fireworks/models/qwen4-max | fireworks_ai/accounts/fireworks/routers/qwen4-max-spot | novita/qwen/qwen4-max [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Registry Update:</strong> Added 10 new pricing &amp; context window entry(ies).</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">dashscope/qwen4-max</span><span class="pill">empiriolabs/qwen4-35b-a3b</span><span class="pill">empiriolabs/qwen4-max</span><span class="pill">fireworks_ai/accounts/fireworks/models/qwen4-max</span><span class="pill">fireworks_ai/accounts/fireworks/routers/qwen4-max-spot</span><span class="pill">novita/qwen/qwen4-max</span><span class="pill">nvidia_nim/qwen/qwen4-35b-a3b</span><span class="pill">opencode_go/qwen4-max</span><span class="pill">together_ai/Qwen/Qwen4-Max</span><span class="pill">wandb/Qwen/Qwen4-35B-A3B</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
-        
-        <article class="alert-card" data-provider="openai" data-search="new cloud / api model entries in litellm (openai) chatgpt/gpt-6.3-astra-law gpt-6.3-astra-law" style="border-left-color:#10a37f">
-          <div class="alert-head">
-            <div>
-              <h3>New Cloud / API Model Entries in LiteLLM (Openai)</h3>
-              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-21T19:23:04Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-high">HIGH</span>
-              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Openai) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — chatgpt/gpt-6.3-astra-law | gpt-6.3-astra-law [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Registry Update:</strong> Added 2 new pricing &amp; context window entry(ies).</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">chatgpt/gpt-6.3-astra-law</span><span class="pill">gpt-6.3-astra-law</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
-        
-        <article class="alert-card" data-provider="google" data-search="new google open-weight models on huggingface google/embeddinggemma-2 google/gemma-4-12b google/gemma-4-12b-it-assistant" style="border-left-color:#4285f4">
-          <div class="alert-head">
-            <div>
-              <h3>New Google Open-Weight Models on HuggingFace</h3>
-              <div class="subtitle"><code>huggingface.co/google</code> · 2026-12-21T19:22:50Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-high">HIGH</span>
-              <button class="copy-btn" data-copy="New Google Open-Weight Models on HuggingFace (`huggingface.co/google`) — google/embeddinggemma-2 | google/gemma-4-12B | google/gemma-4-12B-it-assistant [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Open Weights Drop:</strong> Detected 3 new Gemma/Google repo(s).</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">google/embeddinggemma-2</span><span class="pill">google/gemma-4-12B</span><span class="pill">google/gemma-4-12B-it-assistant</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://huggingface.co/google" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
-        
-        <article class="alert-card" data-provider="anthropic" data-search="new claude code staged binary insights anthropic.claude-opus-4-1-20250805-v1 anthropic.claude-opus-5 anthropic.claude-sonnet-5 claude-opus-5-6 claude-opus-5-6.md claude-sonnet-5-6.md" style="border-left-color:#d97757">
-          <div class="alert-head">
-            <div>
-              <h3>New Claude Code Staged Binary Insights</h3>
-              <div class="subtitle">2.1.353 → 2.1.354 · GCS Manifest · 2026-12-21T19:03:06Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-critical">CRITICAL</span>
-              <button class="copy-btn" data-copy="New Claude Code Staged Binary Insights (2.1.353 → 2.1.354 · GCS Manifest) — anthropic.claude-opus-4-1-20250805-v1 | anthropic.claude-opus-5 | anthropic.claude-sonnet-5 | claude-opus-5-6 | claude-opus-5-6.md | claude-sonnet-5-6.md [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li>New model IDs: anthropic.claude-opus-4-1-20250805-v1, anthropic.claude-opus-5, anthropic.claude-sonnet-5, claude-opus-5-6, claude-opus-5-6.md, claude-sonnet-5-6.md</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">anthropic.claude-opus-4-1-20250805-v1</span><span class="pill">anthropic.claude-opus-5</span><span class="pill">anthropic.claude-sonnet-5</span><span class="pill pill-hi">claude-opus-5-6</span><span class="pill pill-hi">claude-opus-5-6.md</span><span class="pill pill-hi">claude-sonnet-5-6.md</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://downloads.claude.ai/claude-code-releases/2.1.354/manifest.json" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
         </div>
 
   <h2 class="section-title">Newest Cross-Lab Drops &amp; Stealth Models (OpenRouter)</h2>
@@ -882,6 +902,14 @@
         </tr>
       </thead>
       <tbody>
+        <tr data-provider="openrouter" data-stealth="false" data-search="tencent/hy4.1-flash tencent: hy4.1 flash">
+          <td><code>tencent/hy4.1-flash</code> </td>
+          <td>Tencent: Hy4.1 flash</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.04 / $0.14</td>
+        </tr>
+        
         <tr data-provider="openai" data-stealth="false" data-search="openai/gpt-6.2-cyber openai: gpt-6.2 cyber">
           <td><code>openai/gpt-6.2-cyber</code> </td>
           <td>OpenAI: GPT-6.2 Cyber</td>
@@ -992,14 +1020,6 @@
           <td><span class="prov-dot" style="background:#ec4899"></span>open_weights</td>
           <td class="mono">1,048,576</td>
           <td class="mono">$0.04 / $0.12</td>
-        </tr>
-        
-        <tr data-provider="openrouter" data-stealth="false" data-search="nex-agi/nex-ic nex agi: nex-ic">
-          <td><code>nex-agi/nex-ic</code> </td>
-          <td>Nex AGI: Nex-IC</td>
-          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
-          <td class="mono">262,144</td>
-          <td class="mono">$0.60 / $2.40</td>
         </tr>
         </tbody>
     </table>
