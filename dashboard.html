@@ -293,7 +293,7 @@
     </div>
     <div class="live-chip">
       <span class="pulse"></span>
-      Synced · 2026-12-25T06:36:29Z
+      Synced · 2026-12-25T18:53:27Z
     </div>
   </header>
 
@@ -308,7 +308,7 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">OpenRouter Live Models</div>
-      <div class="kpi-val">489</div>
+      <div class="kpi-val">490</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Stealth / Preview Flagged</div>
@@ -316,11 +316,11 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">LiteLLM Cloud Keys</div>
-      <div class="kpi-val">7916</div>
+      <div class="kpi-val">7917</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
-      <div class="kpi-val">39</div>
+      <div class="kpi-val">41</div>
     </div>
   </section>
 
@@ -388,6 +388,46 @@
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
   <div id="alertsList">
+        <article class="alert-card" data-provider="open_weights" data-search="new cloud / api model entries in litellm (open_weights) huawei_maas/deepseek-v4.1-flash-1214" style="border-left-color:#ec4899">
+          <div class="alert-head">
+            <div>
+              <h3>New Cloud / API Model Entries in LiteLLM (Open_Weights)</h3>
+              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-25T18:53:26Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Open_Weights) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — huawei_maas/deepseek-v4.1-flash-1214 [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Registry Update:</strong> Added 1 new pricing &amp; context window entry(ies).</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">huawei_maas/deepseek-v4.1-flash-1214</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="openrouter" data-search="new openrouter model(s) live on openrouter moonshotai/kimi-k3.2-flash" style="border-left-color:#8b5cf6">
+          <div class="alert-head">
+            <div>
+              <h3>New Openrouter Model(s) Live on OpenRouter</h3>
+              <div class="subtitle">OpenRouter Public Catalog (<code>/api/v1/models</code>) · 2026-12-25T18:53:26Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Openrouter Model(s) Live on OpenRouter (OpenRouter Public Catalog (`/api/v1/models`)) — moonshotai/kimi-k3.2-flash [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>MoonshotAI: Kimi K3.2 Flash</strong> (<code>moonshotai/kimi-k3.2-flash</code>) · ctx <code>1048576</code> · $0.30/$1.20 per 1M</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">moonshotai/kimi-k3.2-flash</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://openrouter.ai/models" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
         <article class="alert-card" data-provider="meta" data-search="new cloud / api model entries in litellm (meta) empiriolabs/muse-glimmer-1-5-30b" style="border-left-color:#0668e1">
           <div class="alert-head">
             <div>
@@ -847,46 +887,6 @@
             <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
           </div>
         </article>
-        
-        <article class="alert-card" data-provider="anthropic" data-search="new cloud / api model entries in litellm (anthropic) anthropic.claude-opus-5-6 anthropic.claude-sonnet-5-6 anthropic_google_cloud/claude-opus-5-6 anthropic_google_cloud/claude-sonnet-5-6 azure_ai/claude-opus-5-6 azure_ai/claude-sonnet-5-6 bedrock/claude_platform/claude-opus-5-6 bedrock/claude_platform/claude-sonnet-5-6 bedrock/us-gov-east-1/anthropic.claude-opus-5-6 bedrock/us-gov-east-1/anthropic.claude-sonnet-5-6 bedrock/us-gov-west-1/anthropic.claude-opus-5-6 bedrock/us-gov-west-1/anthropic.claude-sonnet-5-6 claude-opus-5-6 claude-sonnet-5-6 databricks/system.ai.claude-opus-5-6 databricks/system.ai.claude-sonnet-5-6 github_copilot/claude-opus-5.6 github_copilot/claude-sonnet-5.6 global.anthropic.claude-opus-5-6 global.anthropic.claude-sonnet-5-6 in.anthropic.claude-sonnet-5-6 us-gov.anthropic.claude-opus-5-6 us-gov.anthropic.claude-sonnet-5-6 us.anthropic.claude-opus-5-6 us.anthropic.claude-sonnet-5-6 vertex_ai/claude-opus-5-6 vertex_ai/claude-opus-5-6@default vertex_ai/claude-sonnet-5-6 vertex_ai/claude-sonnet-5-6@default" style="border-left-color:#d97757">
-          <div class="alert-head">
-            <div>
-              <h3>New Cloud / API Model Entries in LiteLLM (Anthropic)</h3>
-              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-23T07:53:19Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-high">HIGH</span>
-              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Anthropic) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — anthropic.claude-opus-5-6 | anthropic.claude-sonnet-5-6 | anthropic_google_cloud/claude-opus-5-6 | anthropic_google_cloud/claude-sonnet-5-6 | azure_ai/claude-opus-5-6 | azure_ai/claude-sonnet-5-6 [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Registry Update:</strong> Added 29 new pricing &amp; context window entry(ies).</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill pill-hi">anthropic.claude-opus-5-6</span><span class="pill pill-hi">anthropic.claude-sonnet-5-6</span><span class="pill pill-hi">anthropic_google_cloud/claude-opus-5-6</span><span class="pill pill-hi">anthropic_google_cloud/claude-sonnet-5-6</span><span class="pill pill-hi">azure_ai/claude-opus-5-6</span><span class="pill pill-hi">azure_ai/claude-sonnet-5-6</span><span class="pill pill-hi">bedrock/claude_platform/claude-opus-5-6</span><span class="pill pill-hi">bedrock/claude_platform/claude-sonnet-5-6</span><span class="pill pill-hi">bedrock/us-gov-east-1/anthropic.claude-opus-5-6</span><span class="pill pill-hi">bedrock/us-gov-east-1/anthropic.claude-sonnet-5-6</span><span class="pill pill-hi">bedrock/us-gov-west-1/anthropic.claude-opus-5-6</span><span class="pill pill-hi">bedrock/us-gov-west-1/anthropic.claude-sonnet-5-6</span><span class="pill pill-hi">claude-opus-5-6</span><span class="pill pill-hi">claude-sonnet-5-6</span><span class="pill pill-muted">+15 more</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
-        
-        <article class="alert-card" data-provider="openrouter" data-search="new openrouter model(s) live on openrouter particle-ai/particle-1:free" style="border-left-color:#8b5cf6">
-          <div class="alert-head">
-            <div>
-              <h3>New Openrouter Model(s) Live on OpenRouter</h3>
-              <div class="subtitle">OpenRouter Public Catalog (<code>/api/v1/models</code>) · 2026-12-23T07:53:19Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-high">HIGH</span>
-              <button class="copy-btn" data-copy="New Openrouter Model(s) Live on OpenRouter (OpenRouter Public Catalog (`/api/v1/models`)) — particle-ai/particle-1:free [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Particle AI: Particle-1 (free)</strong> (<code>particle-ai/particle-1:free</code>) · ctx <code>1048576</code> · Free/Free per 1M</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">particle-ai/particle-1:free</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://openrouter.ai/models" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
         </div>
 
   <h2 class="section-title">Newest Cross-Lab Drops &amp; Stealth Models (OpenRouter)</h2>
@@ -902,6 +902,14 @@
         </tr>
       </thead>
       <tbody>
+        <tr data-provider="openrouter" data-stealth="false" data-search="moonshotai/kimi-k3.2-flash moonshotai: kimi k3.2 flash">
+          <td><code>moonshotai/kimi-k3.2-flash</code> </td>
+          <td>MoonshotAI: Kimi K3.2 Flash</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.30 / $1.20</td>
+        </tr>
+        
         <tr data-provider="openrouter" data-stealth="false" data-search="tencent/hy4.1-flash tencent: hy4.1 flash">
           <td><code>tencent/hy4.1-flash</code> </td>
           <td>Tencent: Hy4.1 flash</td>
@@ -1012,14 +1020,6 @@
           <td><span class="prov-dot" style="background:#ec4899"></span>open_weights</td>
           <td class="mono">1,048,576</td>
           <td class="mono">$0.08 / $0.24</td>
-        </tr>
-        
-        <tr data-provider="open_weights" data-stealth="false" data-search="mistralai/mistral-5-nano mistral: mistral 5 nano">
-          <td><code>mistralai/mistral-5-nano</code> </td>
-          <td>Mistral: Mistral 5 Nano</td>
-          <td><span class="prov-dot" style="background:#ec4899"></span>open_weights</td>
-          <td class="mono">1,048,576</td>
-          <td class="mono">$0.04 / $0.12</td>
         </tr>
         </tbody>
     </table>

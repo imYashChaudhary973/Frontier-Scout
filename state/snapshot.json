@@ -683,7 +683,7 @@
     ]
   },
   "litellm": {
-    "total_registry_keys": 7916,
+    "total_registry_keys": 7917,
     "tracked_models": [
       "aiand/deepseek-ai/deepseek-v4-flash",
       "aiand/deepseek-ai/deepseek-v4-pro",
@@ -1994,6 +1994,7 @@
       "hostinger_router/gpt-5.2",
       "huawei_maas/deepseek-v4.1-flash",
       "huawei_maas/deepseek-v4.1-flash-1017",
+      "huawei_maas/deepseek-v4.1-flash-1214",
       "hyperbolic/deepseek-ai/DeepSeek-R1",
       "hyperbolic/deepseek-ai/DeepSeek-R1-0528",
       "hyperbolic/deepseek-ai/DeepSeek-V3",
@@ -2882,6 +2883,10 @@
   "meta": {
     "github_repos": [
       {
+        "name": "meta-llama/llama-models",
+        "pushed_at": "2026-12-25T07:00:40Z"
+      },
+      {
         "name": "meta-llama/PurpleLlama",
         "pushed_at": "2026-12-23T05:50:04Z"
       },
@@ -2904,10 +2909,6 @@
       {
         "name": "meta-llama/llama-verifications",
         "pushed_at": "2026-02-11T17:03:58Z"
-      },
-      {
-        "name": "meta-llama/llama-models",
-        "pushed_at": "2026-02-11T16:38:31Z"
       },
       {
         "name": "meta-llama/synthetic-data-kit",
@@ -3546,6 +3547,7 @@
       "moonshotai/kimi-k3.1-pro",
       "moonshotai/kimi-k3.1-pro:batch",
       "moonshotai/kimi-k3.1-pro:tee",
+      "moonshotai/kimi-k3.2-flash",
       "moonshotai/kimi-k3:batch",
       "moonshotai/kimi-k3:tee",
       "morph/morph-v3-fast",
@@ -3831,6 +3833,16 @@
     ],
     "newest_20": [
       {
+        "completion_price": "$1.20",
+        "context_length": 1048576,
+        "created": 1798207066,
+        "id": "moonshotai/kimi-k3.2-flash",
+        "name": "MoonshotAI: Kimi K3.2 Flash",
+        "prompt_price": "$0.30",
+        "provider": "openrouter",
+        "stealth": false
+      },
+      {
         "completion_price": "$0.14",
         "context_length": 1048576,
         "created": 1798084902,
@@ -4019,16 +4031,6 @@
         "prompt_price": "$0.04",
         "provider": "openrouter",
         "stealth": false
-      },
-      {
-        "completion_price": "$0.21",
-        "context_length": 1048576,
-        "created": 1797250980,
-        "id": "deepseek/deepseek-v4.1-flash-1214",
-        "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
-        "prompt_price": "$0.01",
-        "provider": "open_weights",
-        "stealth": false
       }
     ],
     "stealth_count": 43,
@@ -4074,7 +4076,7 @@
       "~z-ai/glm-flash-latest",
       "~z-ai/glm-flash-latest:tee"
     ],
-    "total_count": 489
+    "total_count": 490
   },
-  "updated_at": "2026-12-25T06:36:29Z"
+  "updated_at": "2026-12-25T18:53:27Z"
 }
