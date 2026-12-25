@@ -293,7 +293,7 @@
     </div>
     <div class="live-chip">
       <span class="pulse"></span>
-      Synced · 2026-12-24T23:07:48Z
+      Synced · 2026-12-25T06:36:29Z
     </div>
   </header>
 
@@ -316,11 +316,11 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">LiteLLM Cloud Keys</div>
-      <div class="kpi-val">7908</div>
+      <div class="kpi-val">7916</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
-      <div class="kpi-val">37</div>
+      <div class="kpi-val">39</div>
     </div>
   </section>
 
@@ -352,7 +352,7 @@
     <section class="card openai" data-provider="openai">
       <div class="card-head"><h3>OpenAI (GPT / Codex)</h3><code>CLI + OpenAPI + SDK</code></div>
       <div class="kv">
-        Codex: <code>0.180.0</code> · alpha <code>0.181.0-alpha.19</code><br/>
+        Codex: <code>0.180.0</code> · alpha <code>0.181.0-alpha.22</code><br/>
         SDK: <code>openai@7.82.1</code> · OpenAPI enums: <code>165</code>
       </div>
       <div class="pills"><span class="pill">codex-auto-review</span><span class="pill">gpt-5.5</span><span class="pill pill-hi">gpt-5.6-luna</span><span class="pill pill-hi">gpt-5.6-sol</span><span class="pill pill-hi">gpt-5.6-terra</span><span class="pill">gpt-6-astra</span><span class="pill">gpt-6-luna</span><span class="pill">gpt-6-sol</span><span class="pill">gpt-6.1-sol</span><span class="pill">gpt-6.1-terra</span><span class="pill">gpt-6.2-astra</span><span class="pill">gpt-6.2-sol</span><span class="pill pill-muted">+3 more</span></div>
@@ -388,6 +388,46 @@
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
   <div id="alertsList">
+        <article class="alert-card" data-provider="meta" data-search="new cloud / api model entries in litellm (meta) empiriolabs/muse-glimmer-1-5-30b" style="border-left-color:#0668e1">
+          <div class="alert-head">
+            <div>
+              <h3>New Cloud / API Model Entries in LiteLLM (Meta)</h3>
+              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-25T06:36:27Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Meta) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — empiriolabs/muse-glimmer-1-5-30b [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Registry Update:</strong> Added 1 new pricing &amp; context window entry(ies).</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">empiriolabs/muse-glimmer-1-5-30b</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
+        <article class="alert-card" data-provider="openai" data-search="new openai codex alpha release " style="border-left-color:#10a37f">
+          <div class="alert-head">
+            <div>
+              <h3>New OpenAI Codex Alpha Release</h3>
+              <div class="subtitle"><code>0.181.0-alpha.19</code> → <code>0.181.0-alpha.22</code> · 2026-12-25T06:36:28Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-info">INFO</span>
+              <button class="copy-btn" data-copy="New OpenAI Codex Alpha Release (`0.181.0-alpha.19` → `0.181.0-alpha.22`) —  [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Pre-Release CLI Build:</strong> New <code>@openai/codex</code> alpha published to npm.</li></ul>
+          
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://www.npmjs.com/package/@openai/codex" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
         <article class="alert-card" data-provider="meta" data-search="new cloud / api model entries in litellm (meta) opencode/muse-ember-1.0 opencode/muse-ember-1.1 opencode/muse-ember-1.1-free opencode/muse-spark-1.2 opencode/muse-spark-1.3 opencode/muse-wonder-1.0 opencode_go/muse-ember-1.1" style="border-left-color:#0668e1">
           <div class="alert-head">
             <div>
@@ -841,46 +881,6 @@
           </div>
           <ul><li><strong>Particle AI: Particle-1 (free)</strong> (<code>particle-ai/particle-1:free</code>) · ctx <code>1048576</code> · Free/Free per 1M</li></ul>
           <div class="row-label">Models</div><div class="pills"><span class="pill">particle-ai/particle-1:free</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://openrouter.ai/models" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
-        
-        <article class="alert-card" data-provider="openai" data-search="new openai model(s) live on openrouter openai/gpt-6.2-cyber" style="border-left-color:#10a37f">
-          <div class="alert-head">
-            <div>
-              <h3>New Openai Model(s) Live on OpenRouter</h3>
-              <div class="subtitle">OpenRouter Public Catalog (<code>/api/v1/models</code>) · 2026-12-23T07:53:19Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-critical">CRITICAL</span>
-              <button class="copy-btn" data-copy="New Openai Model(s) Live on OpenRouter (OpenRouter Public Catalog (`/api/v1/models`)) — openai/gpt-6.2-cyber [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>OpenAI: GPT-6.2 Cyber</strong> (<code>openai/gpt-6.2-cyber</code>) · ctx <code>1050000</code> · $40.00/$200.00 per 1M</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">openai/gpt-6.2-cyber</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://openrouter.ai/models" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
-        
-        <article class="alert-card" data-provider="google" data-search="new google model(s) live on openrouter google/gemini-nano-banana-3:batch" style="border-left-color:#4285f4">
-          <div class="alert-head">
-            <div>
-              <h3>New Google Model(s) Live on OpenRouter</h3>
-              <div class="subtitle">OpenRouter Public Catalog (<code>/api/v1/models</code>) · 2026-12-23T07:53:19Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-critical">CRITICAL</span>
-              <button class="copy-btn" data-copy="New Google Model(s) Live on OpenRouter (OpenRouter Public Catalog (`/api/v1/models`)) — google/gemini-nano-banana-3:batch [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Google: Nano Banana 3 (batch)</strong> (<code>google/gemini-nano-banana-3:batch</code>) · ctx <code>131072</code> · $0.75/$3.75 per 1M</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">google/gemini-nano-banana-3:batch</span></div>
           
           <div class="card-foot">
             <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>

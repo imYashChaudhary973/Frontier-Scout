@@ -683,7 +683,7 @@
     ]
   },
   "litellm": {
-    "total_registry_keys": 7908,
+    "total_registry_keys": 7916,
     "tracked_models": [
       "aiand/deepseek-ai/deepseek-v4-flash",
       "aiand/deepseek-ai/deepseek-v4-pro",
@@ -1520,6 +1520,7 @@
       "empiriolabs/deepseek-v4-pro:variant3",
       "empiriolabs/gemma-4-26b-a4b",
       "empiriolabs/muse-ember-1-1",
+      "empiriolabs/muse-glimmer-1-5-30b",
       "empiriolabs/muse-glimmer-30b",
       "empiriolabs/muse-spark-1-1",
       "empiriolabs/muse-spark-1-2",
@@ -2110,7 +2111,6 @@
       "meta_llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
       "meta_llama/Llama-4-Scout-17B-16E-Instruct-FP8",
       "mistral/deepseek-v4-1-flash-1017",
-      "mistral/deepseek-v4-1-flash-1214",
       "nebius/deepseek-ai/DeepSeek-R1",
       "nebius/deepseek-ai/DeepSeek-R1-0528",
       "nebius/deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
@@ -3042,7 +3042,7 @@
       "gpt-daybreak-red-latest"
     ],
     "codex_npm_tags": {
-      "alpha": "0.181.0-alpha.19",
+      "alpha": "0.181.0-alpha.22",
       "beta": "0.1.2505172116",
       "latest": "0.180.0"
     },
@@ -4021,12 +4021,12 @@
         "stealth": false
       },
       {
-        "completion_price": "$0.10",
+        "completion_price": "$0.21",
         "context_length": 1048576,
         "created": 1797250980,
         "id": "deepseek/deepseek-v4.1-flash-1214",
         "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
-        "prompt_price": "$0.02",
+        "prompt_price": "$0.01",
         "provider": "open_weights",
         "stealth": false
       }
@@ -4076,5 +4076,5 @@
     ],
     "total_count": 489
   },
-  "updated_at": "2026-12-24T23:07:48Z"
+  "updated_at": "2026-12-25T06:36:29Z"
 }
