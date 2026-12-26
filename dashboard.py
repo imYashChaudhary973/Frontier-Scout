@@ -227,6 +227,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
     --google: #4285f4;
     --meta: #0668e1;
     --open_weights: #ec4899;
+    --xai: #9ca3af;
+    --moonshot: #2dd4bf;
     --accent: #6366f1;
     --warn: #f59e0b;
   }}
@@ -391,6 +393,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
   .card.google {{ border-top-color: var(--google); }}
   .card.meta {{ border-top-color: var(--meta); }}
   .card.open_weights {{ border-top-color: var(--open_weights); }}
+  .card.xai {{ border-top-color: var(--xai); }}
+  .card.moonshot {{ border-top-color: var(--moonshot); }}
   .card-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
   .card h3 {{ margin: 0; font-size: 15.5px; }}
   .kv {{ font-size: 12.5px; color: var(--muted); line-height: 1.65; }}
@@ -497,7 +501,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       {brand_lg}
       <div>
         <h1>Frontier AI Model &amp; Leak Tracker</h1>
-        <div class="brand-sub">Tracker by {_esc(BRAND_NAME)} · {handle_sm} · Anthropic, OpenAI, Google, Meta, DeepSeek, Qwen &amp; Mistral · Official sources + OpenRouter &amp; LiteLLM</div>
+        <div class="brand-sub">Tracker by {_esc(BRAND_NAME)} · {handle_sm} · Anthropic, OpenAI, Google, Meta, xAI, Moonshot, DeepSeek, Qwen &amp; Mistral · Official sources + OpenRouter &amp; LiteLLM</div>
       </div>
     </div>
     <div class="live-chip">
@@ -546,6 +550,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       <button class="tab" data-filter="openai">OpenAI</button>
       <button class="tab" data-filter="google">Google</button>
       <button class="tab" data-filter="meta">Meta</button>
+      <button class="tab" data-filter="xai">Grok</button>
+      <button class="tab" data-filter="moonshot">Kimi</button>
       <button class="tab" data-filter="open_weights">DeepSeek / Qwen / Mistral</button>
       <button class="tab" data-filter="unannounced">Not Announced</button>
     </div>
@@ -591,6 +597,22 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
         GitHub <code>meta-llama</code> repos: <code>{len(meta.get('repos', []))}</code>
       </div>
       <div class="pills">{_pills(sorted(models.get('meta', {}), reverse=True), 12)}</div>
+    </section>
+
+    <section class="card xai" data-provider="xai">
+      <div class="card-head"><h3>xAI (Grok)</h3><code>Builds + SDK + Docs</code></div>
+      <div class="kv">
+        Grok CLI scanned: <code>{_esc(version('grok_cli'))}</code> (alpha builds included) · SDK: <code>{_esc(version('xai_pypi'))}</code>
+      </div>
+      <div class="pills">{_pills(sorted(models.get('xai', {}), reverse=True), 12)}</div>
+    </section>
+
+    <section class="card moonshot" data-provider="moonshot">
+      <div class="card-head"><h3>Moonshot (Kimi)</h3><code>Kimi Code + Docs + HF</code></div>
+      <div class="kv">
+        Kimi Code: <code>{_esc(version('kimi_code'))}</code> · HF repos: <code>{len(hf.get('moonshotai', []))}</code>
+      </div>
+      <div class="pills">{_pills(sorted(models.get('moonshot', {}), reverse=True), 12)}</div>
     </section>
 
     <section class="card open_weights" data-provider="open_weights">

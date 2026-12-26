@@ -3,6 +3,7 @@
 import io
 import sys
 import tarfile
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -11,7 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import official as o  # noqa: E402
 import collectors as c  # noqa: E402
+import notifiers as n  # noqa: E402
+import tracker  # noqa: E402
 from collectors import Feeds  # noqa: E402
+from common import AlertEvent, PROVIDER_COLORS, PROVIDER_LABELS  # noqa: E402
 
 
 def ids(text: str, provider: str, mode: str) -> set[str]:
@@ -83,6 +87,38 @@ class Extraction(unittest.TestCase):
         known = {"gemini-4-neon", "gemini-3.1-pro"}
         out = o.unclear_ids(b"\0gemini-4-neoninvalid\0gemini-3.1-pro-lowsystem\0gemini-4-neon-2Error\0gemini-4-xenonerror\0", "google", known)
         self.assertEqual(set(out), {"gemini-4-neon-2", "gemini-4-xenonerror"})
+
+
+    def test_deepseek_major_version_is_kept(self):
+        self.assertEqual(ids('"deepseek-v5" "deepseek-r3"', "open_weights", "code"), {"deepseek-v5", "deepseek-r3"})
+        self.assertEqual(c.base_model("deepseek/deepseek-v5"), "deepseek-v5")
+
+    def test_grok_and_kimi_spellings(self):
+        self.assertEqual(ids('"grok-4-7" "grok-4.7-latest" "x-ai/grok-5" "grok-code-fast-1" "grok-4-0709"', "xai", "code"),
+                         {"grok-4.7", "grok-5", "grok-code-fast-1", "grok-4"})
+        self.assertEqual(ids('"kimi-k3-2-flash" "moonshotai/kimi-k4" "kimi-k3-1-pro-quickstart" "kimi-code-cli"', "moonshot", "code"),
+                         {"kimi-k3.2-flash", "kimi-k4"})
+        self.assertEqual(ids('"grok-0.1.150" "grok-pager-0.1.5" "grok-linux-x64"', "xai", "code"), set())
+
+    def test_rust_binary_needs_real_delimiters(self):
+        blob = b'\0grok-4-1-fast-no0\0\0grok-4.7dropping\0{"id": "grok-5"}\0'
+        found, unclear = o.scan_rust(blob, "xai", "grok")
+        self.assertEqual(set(found), {"grok-5"})
+        self.assertIn("grok-4-1-fast-no0", unclear)
+
+    def test_alerts_name_the_lab(self):
+        self.assertEqual(o.lab_name("open_weights", ["deepseek/deepseek-v5"]), "DeepSeek")
+        self.assertEqual(o.lab_name("open_weights", ["qwen5-max", "deepseek-v5"]), "Open-Weight")
+        self.assertEqual(o.lab_name("moonshot", ["kimi-k4"]), "Kimi")
+
+    def test_a_tool_only_counts_for_its_own_lab(self):
+        self.assertEqual(set(o._keep({"qwen4-max": {}, "deepseek-v4-pro": {}}, "qwen")), {"qwen4-max"})
+
+    def test_every_lab_is_wired_up(self):
+        for lab in {s.provider for s in o.SOURCES}:
+            for table in (o.VERSIONED, o.ANNOUNCEMENTS, o.LAB_NAMES, PROVIDER_LABELS, PROVIDER_COLORS):
+                self.assertIn(lab, table)
+            self.assertIn(lab, tracker.ALL_PROVIDERS)
 
 
 class Announced(unittest.TestCase):
@@ -178,6 +214,43 @@ class FeedFailures(unittest.TestCase):
         self.assertEqual(Feeds({"pages": ["a"]}).new_items("pages", lambda: ["a", "b"]), ["b"])
 
 
+class Delivery(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.log = Path(tmp.name) / "events.jsonl"
+        env = mock.patch.dict("os.environ", {"DISCORD_WEBHOOK_URL": "https://discord.test/x", "SLACK_WEBHOOK_URL": ""})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def dispatch(self, events, **kw):
+        with mock.patch.object(n, "_post_json", **kw) as post, mock.patch("builtins.print"):
+            n.dispatch_alerts(events, self.log, quiet=True)
+        return [e["title"] for call in post.call_args_list for e in call.args[1]["embeds"]]
+
+    def test_only_model_finds_reach_discord(self):
+        find = AlertEvent("xai", "s", "find", "", models=["grok-5"], severity="critical")
+        build = AlertEvent("anthropic", "s", "build", "", bullets=["Claude Code 2.1.400"], severity="info")
+        news = AlertEvent("google", "s", "news", "", bullets=["Introducing Gemini 5"], severity="high")
+        other = AlertEvent("anthropic", "s", "other", "", bullets=["https://www.anthropic.com/news/new-office"], severity="high")
+        self.assertEqual(self.dispatch([find, build, news, other]), ["find", "news"])
+        self.assertEqual(len(self.log.read_text().splitlines()), 4)
+
+    def test_large_batches_are_split_to_fit_discord(self):
+        big = [AlertEvent("xai", "s", f"find {i}", "", bullets=["x" * 1900], models=["grok-5"]) for i in range(5)]
+        with mock.patch.object(n, "_post_json") as post:
+            n.send_discord("https://discord.test/x", big)
+        sizes = [sum(len(e["description"]) for e in call.args[1]["embeds"]) for call in post.call_args_list]
+        self.assertEqual(len(sizes), 3)
+        self.assertLess(max(sizes), 6000)
+
+    def test_failed_delivery_is_sent_once_on_the_next_run(self):
+        find = AlertEvent("moonshot", "s", "find", "", models=["kimi-k4"])
+        self.dispatch([find], side_effect=OSError("down"))
+        self.assertEqual(self.dispatch([]), ["find"])
+        self.assertEqual(self.dispatch([]), [])
+
+
 class Catalogs(unittest.TestCase):
     def test_resellers_and_spellings_are_one_model(self):
         for listing in ("us.anthropic.claude-opus-5-6-v1:0", "opencode/claude-opus-5.6", "~anthropic/claude-opus-5.6:batch", "claude-opus-5-6"):
@@ -193,7 +266,7 @@ class Catalogs(unittest.TestCase):
         state, events = self.litellm(state, ["claude-opus-5-6", "coreweave/claude-opus-5-6"])
         self.assertEqual(events, [])
         _, events = self.litellm(state, ["claude-opus-5-6", "azure/gpt-7-sol", "gpt-7-sol", "grok-9"])
-        self.assertEqual([(e.provider, e.models) for e in events], [("openai", ["gpt-7-sol"]), ("litellm", ["grok-9"])])
+        self.assertEqual([(e.provider, e.models) for e in events], [("openai", ["gpt-7-sol"]), ("xai", ["grok-9"])])
         self.assertIn("Also in the lab's own", events[0].bullets[-1])
         self.assertIn("Not seen", events[1].bullets[-1])
 

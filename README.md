@@ -10,7 +10,11 @@ Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, so
 | **OpenAI** | Codex source, Codex desktop app, `openai` (npm and PyPI), SDK repo, `openapi.yaml` | Model docs, Hugging Face |
 | **Google** | Antigravity desktop app and CLI, `google-antigravity`, `@google/genai`, `google-genai` (PyPI), Gemini CLI and SDK repos | Gemini API docs and changelog, Google blog, Hugging Face |
 | **Meta** | `github.com/meta-llama` | Muse model docs, Hugging Face |
-| **DeepSeek, Qwen, Mistral** | | Model docs, Hugging Face |
+| **xAI (Grok)** | Grok CLI builds (including alpha and staged ones), `xai-sdk` (PyPI), SDK and `grok-build` repos | Model docs, release notes, Hugging Face |
+| **Moonshot (Kimi)** | Kimi Code (including canary builds) and its repo | Model docs, API pricing, Hugging Face |
+| **DeepSeek** | | Model docs, update log, Hugging Face |
+| **Qwen** | Qwen Code (including nightly builds) | Model docs, Hugging Face |
+| **Mistral** | | Model docs, Hugging Face |
 
 ## Third-Party Catalogs
 
@@ -19,10 +23,14 @@ Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, so
 
 Each listing says whether the same model is in the lab's own sources.
 
+## Notifications
+
+GitHub Actions runs a scan every 30 minutes. Discord and Slack get model finds and lab news that names a model. Routine build notices stay on the dashboard. If a message cannot be delivered, it is sent on the next run.
+
 ## How It Stays Accurate
 
 - **Every version is read.** If five builds ship between two runs, all five are scanned.
-- **Downloads are verified** against the publisher's checksum where one exists (Claude Code, npm, PyPI, Antigravity).
+- **Downloads are verified** against the publisher's checksum where one exists (Claude Code, Grok CLI, npm, PyPI, Antigravity).
 - **Test files are skipped.** Labs put fake models such as `gpt-99-sol` in them.
 - **Each new ID is checked against the lab's own docs and news** before it is called unannounced.
 - **A failed scan is never saved as "no models".** It is shown as failed and retried on the next run.

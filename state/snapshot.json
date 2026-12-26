@@ -4333,6 +4333,28 @@
    "mistralai/Mistral-7B-Instruct-v0.1",
    "mistralai/Mistral-7B-v0.1"
   ],
+  "moonshotai": [
+   "moonshotai/Kimi-K3.1-Pro",
+   "moonshotai/Kimi-K3",
+   "moonshotai/Kimi-K2.7-Code",
+   "moonshotai/Kimi-K2.6",
+   "moonshotai/Kimi-K2.5",
+   "moonshotai/Kimi-K2-Thinking",
+   "moonshotai/Kimi-Linear-48B-A3B-Base",
+   "moonshotai/Kimi-Linear-48B-A3B-Instruct",
+   "moonshotai/Kimi-K2-Instruct-0905",
+   "moonshotai/Kimi-K2-Instruct",
+   "moonshotai/Kimi-K2-Base",
+   "moonshotai/Kimi-VL-A3B-Thinking-2506",
+   "moonshotai/Kimi-Dev-72B",
+   "moonshotai/Kimi-Audio-7B",
+   "moonshotai/Kimi-Audio-7B-Instruct",
+   "moonshotai/MoonViT-SO-400M",
+   "moonshotai/Kimi-VL-A3B-Thinking",
+   "moonshotai/Kimi-VL-A3B-Instruct",
+   "moonshotai/Moonlight-16B-A3B-Instruct",
+   "moonshotai/Moonlight-16B-A3B"
+  ],
   "openai": [
    "openai/privacy-filter",
    "openai/circuit-sparsity",
@@ -4373,6 +4395,10 @@
    "openai/clip-vit-large-patch14",
    "openai/clip-vit-base-patch32",
    "openai/clip-vit-base-patch16"
+  ],
+  "xai-org": [
+   "xai-org/grok-2",
+   "xai-org/grok-1"
   ]
  },
  "litellm": {
@@ -8595,7 +8621,7 @@
     "id": "moonshotai/kimi-k3.2-flash",
     "name": "MoonshotAI: Kimi K3.2 Flash",
     "prompt_price": "$0.30",
-    "provider": "openrouter",
+    "provider": "moonshot",
     "stealth": false
    },
    {
@@ -8792,5 +8818,5 @@
   "stealth_count": 43,
   "total_count": 493
  },
- "updated_at": "2026-12-26T19:55:19Z"
+ "updated_at": "2026-12-26T22:46:16Z"
 }

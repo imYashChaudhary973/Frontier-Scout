@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Frontier AI Model & Staged Release Tracker — Tracker by imYash973.
 
-Reads what Anthropic, OpenAI, Google, Meta, DeepSeek, Qwen and Mistral publish themselves, plus the
-OpenRouter and LiteLLM catalogs. Python 3.14 standard library only, no logins.
+Reads what Anthropic, OpenAI, Google, Meta, xAI, Moonshot, DeepSeek, Qwen and Mistral publish themselves,
+plus the OpenRouter and LiteLLM catalogs. Python 3.14 standard library only, no logins.
 
 Commands:
   python3 tracker.py scan [--providers all]
@@ -45,7 +45,7 @@ EVENTS_LOG = BASE_DIR / "state" / "events.jsonl"
 DASHBOARD_FILE = BASE_DIR / "dashboard.html"
 CARDS_DIR = BASE_DIR / "cards"
 
-ALL_PROVIDERS = {"anthropic", "openai", "google", "meta", "open_weights", "openrouter", "litellm"}
+ALL_PROVIDERS = {"anthropic", "openai", "google", "meta", "xai", "moonshot", "open_weights", "openrouter", "litellm"}
 CATALOGS = {"openrouter": collect_openrouter, "litellm": collect_litellm}  # third-party
 RETIRED = {"openai", "open_weights"}  # snapshot keys from feeds that official.py replaced
 
@@ -114,8 +114,8 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
     save_json(LEDGER_FILE, ledger)
     save_json(STATE_FILE, snapshot)
 
+    dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet)  # also resends anything Discord missed last time
     if all_events:
-        dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet)
         latest_card = render_alert_card_html(all_events[-1].to_dict(), CARDS_DIR / "latest_alert_card.html")
         if not quiet:
             print(f"[card] Exported shareable alert card: {latest_card}")
@@ -167,7 +167,7 @@ def print_status() -> int:
 MODEL_PREFIXES = {
     "claude": "anthropic", "gpt": "openai", "codex": "openai", "sora": "openai", "gemini": "google", "gemma": "google",
     "veo": "google", "imagen": "google", "lyria": "google", "muse": "meta", "llama": "meta", "deepseek": "open_weights",
-    "qwen": "open_weights", "mistral": "open_weights",
+    "qwen": "open_weights", "mistral": "open_weights", "grok": "xai", "kimi": "moonshot",
 }
 
 

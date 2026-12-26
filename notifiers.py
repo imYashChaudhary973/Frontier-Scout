@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
 from common import AlertEvent, BRAND_TAGLINE, PROVIDER_LABELS, USER_AGENT
 
@@ -23,6 +26,8 @@ ANSI_COLORS = {
     "google": "\033[38;5;33m",
     "meta": "\033[38;5;27m",
     "open_weights": "\033[38;5;205m",
+    "xai": "\033[38;5;250m",
+    "moonshot": "\033[38;5;43m",
     "openrouter": "\033[38;5;135m",
     "litellm": "\033[38;5;214m",
 }
@@ -65,17 +70,43 @@ def _post_json(url: str, payload: dict) -> tuple[int, str]:
         method="POST",
         headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return resp.status, resp.read().decode("utf-8", errors="replace")
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return resp.status, resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            if attempt == 3 or exc.code not in (429, 500, 502, 503, 504):
+                raise
+            wait = exc.headers.get("Retry-After") if exc.headers else None
+            time.sleep(min(float(wait), 30) if wait and re.fullmatch(r"[\d.]+", wait) else 2 * (attempt + 1))
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
+    raise AssertionError("unreachable")
+
+
+MODEL_NAME = re.compile(r"claude|opus|sonnet|haiku|gpt|codex|gemini|gemma|veo|imagen|llama|muse|deepseek|qwen|grok|kimi|mistral", re.I)
+
+
+def is_model_alert(ev: AlertEvent) -> bool:
+    """Model finds, plus lab news that names a model. Routine build notices stay on the dashboard."""
+    if ev.models:
+        return True
+    return ev.severity != "info" and any(MODEL_NAME.search(b) for b in ev.bullets)
 
 
 def send_discord(webhook_url: str, events: Iterable[AlertEvent]) -> None:
     batch: list[dict] = []
+    size = 0
     for ev in events:
-        batch.append(ev.to_discord_embed())
-        if len(batch) == 10:
+        embed = ev.to_discord_embed()
+        length = len(embed["title"]) + len(embed["description"]) + len(embed["footer"]["text"])
+        if batch and (len(batch) == 10 or size + length > 5800):  # Discord allows 10 embeds and 6,000 characters
             _post_json(webhook_url, {"username": "imYash973 AI Tracker", "embeds": batch})
-            batch = []
+            batch, size = [], 0
+        batch.append(embed)
+        size += length
     if batch:
         _post_json(webhook_url, {"username": "imYash973 AI Tracker", "embeds": batch})
 
@@ -95,10 +126,24 @@ def send_slack(webhook_url: str, events: Iterable[AlertEvent]) -> None:
         _post_json(webhook_url, {"text": "\n".join(lines)})
 
 
-def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False) -> None:
-    if not events:
+def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent]], None], events: list[AlertEvent], queue: Path) -> None:
+    """Send new alerts, plus any that could not be delivered last time. Failures wait for the next run."""
+    waiting = [AlertEvent(**row) for row in json.loads(queue.read_text(encoding="utf-8"))] if queue.exists() else []
+    batch = waiting + [ev for ev in events if is_model_alert(ev)]
+    if not batch:
         return
+    try:
+        send(url, batch)
+    except Exception as exc:
+        queue.write_text(json.dumps([ev.to_dict() for ev in batch[-50:]], indent=1), encoding="utf-8")
+        reason = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+        print(f"[warn] {name} delivery failed ({reason}). {len(batch)} alert(s) will be sent on the next run.")
+    else:
+        queue.unlink(missing_ok=True)
+        print(f"[{name.lower()}] Sent {len(batch)} alert(s)")
 
+
+def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False) -> None:
     events_log.parent.mkdir(parents=True, exist_ok=True)
     with events_log.open("a", encoding="utf-8") as fh:
         for ev in events:
@@ -111,14 +156,8 @@ def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = Fa
 
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if discord_url:
-        try:
-            send_discord(discord_url, events)
-        except Exception as exc:
-            print(f"[warn] Discord webhook delivery failed: {exc}")
+        _deliver("Discord", discord_url, send_discord, events, events_log.with_name("undelivered_discord.json"))
 
     slack_url = os.environ.get("SLACK_WEBHOOK_URL", "").strip()
     if slack_url:
-        try:
-            send_slack(slack_url, events)
-        except Exception as exc:
-            print(f"[warn] Slack webhook delivery failed: {exc}")
+        _deliver("Slack", slack_url, send_slack, events, events_log.with_name("undelivered_slack.json"))

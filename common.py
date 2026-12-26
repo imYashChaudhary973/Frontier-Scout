@@ -28,6 +28,8 @@ PROVIDER_COLORS = {
     "google": 0x4285F4,       # Google blue
     "meta": 0x0668E1,         # Meta blue
     "open_weights": 0xEC4899, # Frontier open weights (DeepSeek/Qwen/Mistral)
+    "xai": 0x9CA3AF,          # xAI grey
+    "moonshot": 0x2DD4BF,     # Moonshot teal
     "openrouter": 0x8B5CF6,   # Cross-lab purple
     "litellm": 0xF59E0B,      # Registry amber
 }
@@ -40,6 +42,8 @@ PROVIDER_LABELS = {
     "google": "Google (Gemini / Gemma)",
     "meta": "Meta (Llama / Muse)",
     "open_weights": "Frontier Open Weights",
+    "xai": "xAI (Grok)",
+    "moonshot": "Moonshot (Kimi)",
     "openrouter": "OpenRouter Multi-Lab",
     "litellm": "LiteLLM Registry",
 }

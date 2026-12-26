@@ -2362,6 +2362,168 @@
     "version": "d03ac2183181"
    }
   },
+  "moonshot": {
+   "kimi-k2-0711-preview": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "` | Deprecated | | `kimi-k2-0905-preview` | Deprecated | | `kimi-k2-0711-preview` | Deprecated | | `kimi-k2-turbo-preview` | Deprecated | |",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k2-0905-preview": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "ted | | `moonshot-v1-128k-vision-preview` | Deprecated | | `kimi-k2-0905-preview` | Deprecated | | `kimi-k2-0711-preview` | Deprecated | | `",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k2-thinking": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "| Deprecated | | `kimi-k2-turbo-preview` | Deprecated | | `kimi-k2-thinking` | Deprecated | | `kimi-k2-thinking-turbo` | Deprecated | |",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k2-thinking-turbo": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "view` | Deprecated | | `kimi-k2-thinking` | Deprecated | | `kimi-k2-thinking-turbo` | Deprecated | | `kimi-latest` | Deprecated | | `kimi-thin",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k2-turbo-preview": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "` | Deprecated | | `kimi-k2-0711-preview` | Deprecated | | `kimi-k2-turbo-preview` | Deprecated | | `kimi-k2-thinking` | Deprecated | | `kimi",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k2.5": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "using it. Deprecation expected in late December 2026. | | `kimi-k2.5` | Deprecated | | `moonshot-v1-8k` | Deprecated | | `moonsh",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k2.6": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "using it. Deprecation expected in late December 2026. | | `kimi-k2.6` | No longer available to newly registered users; users reg",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k2.7-code": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "eprecated Models | Model Name | Description | | - | - | | `kimi-k2.7-code` | No longer available to newly registered users; users reg",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k2.7-code-highspeed": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "using it. Deprecation expected in late December 2026. | | `kimi-k2.7-code-highspeed` | No longer available to newly registered users; users reg",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k3": {
+    "baseline": true,
+    "file": "web-dist/assets/index-DF9q4mLh.js",
+    "first_seen": "2026-12-24T03:32:27Z",
+    "seen_in": {
+     "kimi_code": "2.12.0-canary.20261224025742-024c2ec",
+     "kimi_docs": "78e27610af11",
+     "kimi_github": "5196b4b0298f",
+     "kimi_pricing": "2b6236a6fdcd"
+    },
+    "snippet": "\"Context\",colDisplayName:\"Display name\",modelIdPlaceholder:\"kimi-k3\",modelContextPlaceholder:\"1048576\",modelNamePlaceholder:\"Op",
+    "source": "kimi_code",
+    "url": "https://www.npmjs.com/package/@moonshot-ai/kimi-code/v/2.12.0-canary.20261224025742-024c2ec",
+    "version": "2.12.0-canary.20261224025742-024c2ec"
+   },
+   "kimi-k3.1-pro": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11",
+     "kimi_pricing": "2b6236a6fdcd"
+    },
+    "snippet": "ulti-modal Model | Model Name | Description | | - | - | | `kimi-k3.1-pro` | The first model of the new K3.1 series and Kimi's most c",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k3.1-pro-highspeed": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_docs": "78e27610af11"
+    },
+    "snippet": "ing, 3D creation, and financial research and modeling. | | `kimi-k3.1-pro-highspeed` | The high-speed variant of Kimi K3.1 Pro same intelli",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "78e27610af11"
+   },
+   "kimi-k3.2-flash": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/pricing/chat.md",
+    "first_seen": "2026-12-26T22:44:22Z",
+    "seen_in": {
+     "kimi_pricing": "2b6236a6fdcd"
+    },
+    "snippet": "series models support a 1,048,576-token context window. **`kimi-k3.2-flash` isn't available on the Kimi API Platform yet. Please [cont",
+    "source": "kimi_pricing",
+    "url": "https://platform.kimi.ai/docs/pricing/chat.md",
+    "version": "2b6236a6fdcd"
+   }
+  },
   "open_weights": {
    "codestral": {
     "baseline": true,
@@ -2399,17 +2561,198 @@
     "url": "https://docs.mistral.ai/llms.txt",
     "version": "fc366d0a2bf5"
    },
+   "deepseek-r1": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "i>For details, please refer to: <a href=\"/news/news250120/\">DeepSeek-R1 Release</a></li> <li>For guides, please refer to: <a href=\"",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-r1-0528": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "<p><strong><code>deepseek-reasoner</code> Model Upgraded to DeepSeek-R1-0528:</strong></p> <ul> <li><strong>Enhanced Reasoning Capabilit",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v2-0517": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "p>The <code>deepseek-chat</code> model has been upgraded to DeepSeek-V2-0517. The model has seen a significant improvement in following",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v2-0628": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "p>The <code>deepseek-chat</code> model has been upgraded to DeepSeek-V2-0628.</p> <p>Model&#x27;s reasoning capabilities have improved,",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v2.5-1210": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "h3> <p>The deepseek-chat model has been upgraded to <strong>DeepSeek-V2.5-1210</strong>, with improvements across various capabilities. Re",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v3": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "ils, please refer to: <a href=\"/news/news1226/\">introducing DeepSeek-V3</a></li> </ul> <hr> <h2 class=\"anchor anchorWithStickyNavba",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v3-0324": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "h3> <p><strong><code>deepseek-chat</code> Model Upgraded to DeepSeek-V3-0324:</strong></p> <ul> <li> <p><strong>Enhanced Reasoning Capab",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v3.1": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "deepseek-v31\" class=\"table-of-contents__link toc-highlight\">DeepSeek-V3.1</a></li></ul></li><li><a href=\"#date-2025-05-28\" class=\"tab",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v3.1-terminus": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "v31-terminus\" class=\"table-of-contents__link toc-highlight\">DeepSeek-V3.1-Terminus</a></li></ul></li><li><a href=\"#date-2025-08-21\" class=\"tab",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v3.1-think": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "easoning efficiency</strong>: Compared to DeepSeek-R1-0528, DeepSeek-V3.1-Think provides answers in significantly less time</li> <li><stron",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v3.2": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "deepseek-v32\" class=\"table-of-contents__link toc-highlight\">DeepSeek-V3.2</a></li><li><a href=\"#deepseek-v32-speciale\" class=\"table-o",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v3.2-exp": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "seek-v32-exp\" class=\"table-of-contents__link toc-highlight\">DeepSeek-V3.2-Exp</a></li></ul></li><li><a href=\"#date-2025-09-22\" class=\"tab",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v3.2-speciale": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "v32-speciale\" class=\"table-of-contents__link toc-highlight\">DeepSeek-V3.2-Speciale</a></li></ul></li><li><a href=\"#date-2025-09-29\" class=\"tab",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v4": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "#deepseek-v4\" class=\"table-of-contents__link toc-highlight\">DeepSeek-V4</a></li></ul></li><li><a href=\"#date-2025-12-01\" class=\"tab",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
    "deepseek-v4-flash": {
     "baseline": true,
     "file": "https://api-docs.deepseek.com/quick_start/pricing",
     "first_seen": "2026-12-26T19:45:23Z",
     "seen_in": {
-     "deepseek_docs": "8ebeb35085f7"
+     "deepseek_docs": "8ebeb35085f7",
+     "deepseek_updates": "3f3177e639d3"
     },
     "snippet": "he calling method remains unchanged. The legacy names <code>deepseek-v4-flash</code> and <code>deepseek-v4-flash-vision-exp</code> are st",
     "source": "deepseek_docs",
     "url": "https://api-docs.deepseek.com/quick_start/pricing",
     "version": "8ebeb35085f7"
+   },
+   "deepseek-v4-flash-0731": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "nt_integrations/codex/\">documentation</a>.</b> <br> <br> <b>DeepSeek-V4-Flash-0731 keeps the same model architecture and size as DeepSeek-V4-F",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
    },
    "deepseek-v4-flash-1017": {
     "baseline": true,
@@ -2423,12 +2766,25 @@
     "url": "https://docs.mistral.ai/llms.txt",
     "version": "fc366d0a2bf5"
    },
+   "deepseek-v4-flash-preview": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "V4-Flash-0731 keeps the same model architecture and size as DeepSeek-V4-Flash-Preview, and was only re-post-trained.</b> <br> <br> <b>Note: This",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
    "deepseek-v4-flash-vision-exp": {
     "baseline": true,
     "file": "https://api-docs.deepseek.com/quick_start/pricing",
     "first_seen": "2026-12-26T19:45:23Z",
     "seen_in": {
-     "deepseek_docs": "8ebeb35085f7"
+     "deepseek_docs": "8ebeb35085f7",
+     "deepseek_updates": "3f3177e639d3"
     },
     "snippet": ". The legacy names <code>deepseek-v4-flash</code> and <code>deepseek-v4-flash-vision-exp</code> are still accepted, but the corresponding models hav",
     "source": "deepseek_docs",
@@ -2440,7 +2796,8 @@
     "file": "https://api-docs.deepseek.com/quick_start/pricing",
     "first_seen": "2026-12-26T19:45:23Z",
     "seen_in": {
-     "deepseek_docs": "8ebeb35085f7"
+     "deepseek_docs": "8ebeb35085f7",
+     "deepseek_updates": "3f3177e639d3"
     },
     "snippet": ":center\">MODEL</td><td>deepseek-flash<sup>(1)</sup></td><td>deepseek-v4-pro</td></tr><tr><td colspan=\"3\">BASE URL (OpenAI Format)</td><",
     "source": "deepseek_docs",
@@ -2459,11 +2816,36 @@
     "url": "https://www.alibabacloud.com/help/en/model-studio/models",
     "version": "ee260444ab9a"
    },
+   "deepseek-v4.1-flash": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "lash-release\" class=\"table-of-contents__link toc-highlight\">DeepSeek-V4.1-Flash Release</a></li></ul></li><li><a href=\"#date-2026-08-21\" cl",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
+   "deepseek-v4.1-flash-1017": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/updates",
+    "first_seen": "2026-12-26T22:44:21Z",
+    "seen_in": {
+     "deepseek_updates": "3f3177e639d3"
+    },
+    "snippet": "-1017-update\" class=\"table-of-contents__link toc-highlight\">DeepSeek-V4.1-Flash-1017 Update</a></li></ul></li><li><a href=\"#date-2026-09-10\" cla",
+    "source": "deepseek_updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "version": "3f3177e639d3"
+   },
    "deepseek-v4.1-flash-1214": {
     "baseline": true,
     "file": "https://www.alibabacloud.com/help/en/model-studio/models",
     "first_seen": "2026-12-26T19:45:28Z",
     "seen_in": {
+     "deepseek_updates": "3f3177e639d3",
      "qwen_docs": "ee260444ab9a"
     },
     "snippet": "console.alibabacloud.com/ap-southeast-1/model/market/detail/deepseek-v4.1-flash-1214\" data-layout=\"default\"><div class=\"adoc-help-center-card-co",
@@ -3335,6 +3717,330 @@
     "url": "https://www.alibabacloud.com/help/en/model-studio/models",
     "version": "ee260444ab9a"
    },
+   "qwen2.5-14b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ruct\":{context:131072,output:8192,modalities:{image:true}},\"qwen2.5-14b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-32b-in",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-32b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "5-14b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-32b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-72b-in",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-72b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "5-32b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-72b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-7b-ins",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-7b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "5-72b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-7b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-coder-",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-coder-32b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": ".5-7b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-coder-32b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-coder-",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-coder-7b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "r-32b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-coder-7b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-math-7",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-math-72b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "er-7b-instruct\":{context:131072,output:8192,modalities:{}},\"qwen2.5-math-72b-instruct\":{output:3072,modalities:{}},\"qwen2.5-math-7b-instruct\":{ou",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-math-7b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "}},\"qwen2.5-math-72b-instruct\":{output:3072,modalities:{}},\"qwen2.5-math-7b-instruct\":{output:3072,modalities:{}},\"qwen2.5-omni-7b\":{context:327",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-omni-7b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "{}},\"qwen2.5-math-7b-instruct\":{output:3072,modalities:{}},\"qwen2.5-omni-7b\":{context:32768,output:2048,modalities:{image:true,audio:tr",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-vl-72b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "output:2048,modalities:{image:true,audio:true,video:true}},\"qwen2.5-vl-72b-instruct\":{context:131072,output:8192,modalities:{image:true}},\"qwen",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen2.5-vl-7b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ruct\":{context:131072,output:8192,modalities:{image:true}},\"qwen2.5-vl-7b-instruct\":{context:131072,output:8192,modalities:{image:true}},\"qwen",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-14b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ruct\":{context:131072,output:8192,modalities:{image:true}},\"qwen3-14b\":{context:131072,output:8192,modalities:{}},\"qwen3-235b-a22",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-235b-a22b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "e}},\"qwen3-14b\":{context:131072,output:8192,modalities:{}},\"qwen3-235b-a22b\":{context:131072,output:16384,modalities:{}},\"qwen3-32b\":{c",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-32b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "en3-235b-a22b\":{context:131072,output:16384,modalities:{}},\"qwen3-32b\":{context:131072,output:16384,modalities:{}},\"qwen3-5-122b-",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-8b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "tput:131072,modalities:{image:true,audio:true,video:true}},\"qwen3-8b\":{context:131072,output:8192,modalities:{}},\"qwen3-coder-30",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-asr-flash-realtime": {
+    "baseline": true,
+    "file": "chunks/server-SAP6BDHR.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "output_audio_format:\"pcm\",input_audio_transcription:{model:\"qwen3-asr-flash-realtime\"},instructions:config.instructions??buildQwenRealtimeInstru",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-coder": {
+    "baseline": true,
+    "file": "chunks/chunk-7AMJ7DKF.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "del pricing for cost estimation in /stats model. Example: {\"qwen3-coder\": {\"inputPerMillionTokens\": 0.30, \"outputPerMillionTokens\":",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-coder-30b-a3b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ue}},\"qwen3-8b\":{context:131072,output:8192,modalities:{}},\"qwen3-coder-30b-a3b-instruct\":{context:262144,output:65536,modalities:{}},\"qwen3-coder-4",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-coder-480b-a35b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "-a3b-instruct\":{context:262144,output:65536,modalities:{}},\"qwen3-coder-480b-a35b-instruct\":{context:262144,output:65536,modalities:{}},\"qwen3-coder-f",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-coder-flash": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "a35b-instruct\":{context:262144,output:65536,modalities:{}},\"qwen3-coder-flash\":{context:1e6,output:65536,modalities:{}},\"qwen3-coder-plus",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-coder-next": {
+    "baseline": true,
+    "file": "chunks/chunk-FFTODQI5.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ng:true},{id:\"qwen3-coder-plus\",contextWindowSize:1e6},{id:\"qwen3-coder-next\",contextWindowSize:262144},{id:\"qwen3-max-2026-01-23\",capab",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-coder-plus": {
+    "baseline": true,
+    "file": "chunks/chunk-FFTODQI5.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ax-M2.5\",contextWindowSize:196608,enableThinking:true},{id:\"qwen3-coder-plus\",contextWindowSize:1e6},{id:\"qwen3-coder-next\",contextWindo",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-max": {
+    "baseline": true,
+    "file": "chunks/chunk-7AMJ7DKF.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "n concurrently on a given model, keyed by model ID (e.g. { \"qwen3-max\": 2 }). Bounds both background and foreground launches: a f",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-next-80b-a3b-instruct": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "}},\"qwen3-max\":{context:262144,output:65536,modalities:{}},\"qwen3-next-80b-a3b-instruct\":{context:131072,output:32768,modalities:{}},\"qwen3-next-80",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-next-80b-a3b-thinking": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "-a3b-instruct\":{context:131072,output:32768,modalities:{}},\"qwen3-next-80b-a3b-thinking\":{context:131072,output:32768,modalities:{}},\"qwen3-omni-fl",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-omni-flash": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "-a3b-thinking\":{context:131072,output:32768,modalities:{}},\"qwen3-omni-flash\":{context:65536,output:16384,modalities:{image:true,audio:t",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-omni-flash-realtime": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "utput:16384,modalities:{image:true,audio:true,video:true}},\"qwen3-omni-flash-realtime\":{context:65536,output:16384,modalities:{image:true,audio:t",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
    "qwen3-rerank": {
     "baseline": true,
     "file": "https://www.alibabacloud.com/help/en/model-studio/models",
@@ -3347,11 +4053,108 @@
     "url": "https://www.alibabacloud.com/help/en/model-studio/models",
     "version": "ee260444ab9a"
    },
+   "qwen3-vl-235b-a22b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "utput:16384,modalities:{image:true,audio:true,video:true}},\"qwen3-vl-235b-a22b\":{context:131072,output:32768,modalities:{image:true}},\"qwe",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-vl-30b-a3b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "22b\":{context:131072,output:32768,modalities:{image:true}},\"qwen3-vl-30b-a3b\":{context:131072,output:32768,modalities:{image:true}},\"qwe",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3-vl-plus": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "a3b\":{context:131072,output:32768,modalities:{image:true}},\"qwen3-vl-plus\":{context:262144,output:32768,modalities:{image:true}},\"qwe",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.5-122b-a10b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "lus\":{context:262144,output:32768,modalities:{image:true}},\"qwen3.5-122b-a10b\":{context:262144,output:65536,modalities:{image:true,audio:",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.5-27b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "utput:65536,modalities:{image:true,audio:true,video:true}},\"qwen3.5-27b\":{context:262144,output:65536,modalities:{image:true,audio:",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.5-35b-a3b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "utput:65536,modalities:{image:true,audio:true,video:true}},\"qwen3.5-35b-a3b\":{context:262144,output:65536,modalities:{image:true,audio:",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.5-397b-a17b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "utput:65536,modalities:{image:true,audio:true,video:true}},\"qwen3.5-397b-a17b\":{context:262144,output:65536,modalities:{image:true,audio:",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.5-flash": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "utput:65536,modalities:{image:true,audio:true,video:true}},\"qwen3.5-flash\":{context:1e6,output:65536,modalities:{image:true,video:tru",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
    "qwen3.5-omni-plus": {
     "baseline": true,
     "file": "https://www.alibabacloud.com/help/en/model-studio/models",
     "first_seen": "2026-12-26T19:45:28Z",
     "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4",
      "qwen_docs": "ee260444ab9a"
     },
     "snippet": "console.alibabacloud.com/ap-southeast-1/model/market/detail/qwen3.5-omni-plus\" data-layout=\"default\"><div class=\"adoc-help-center-card-co",
@@ -3359,11 +4162,108 @@
     "url": "https://www.alibabacloud.com/help/en/model-studio/models",
     "version": "ee260444ab9a"
    },
+   "qwen3.5-omni-plus-realtime": {
+    "baseline": true,
+    "file": "chunks/chunk-7AMJ7DKF.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "del\",category:\"Experimental\",requiresRestart:false,default:\"qwen3.5-omni-plus-realtime\",description:\"Realtime model used for Live Voice: a modelId",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.5-plus": {
+    "baseline": true,
+    "file": "chunks/chunk-FFTODQI5.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ntl.dashscope.aliyuncs.com/v1\";var MODELSTUDIO_MODELS=[{id:\"qwen3.5-plus\",capabilities:{reasoning:{thinking:true,toggleOnly:true,dis",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.6-27b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ntext:1e6,output:65536,modalities:{image:true,video:true}},\"qwen3.6-27b\":{context:262144,output:65536,modalities:{image:true,audio:",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.6-35b-a3b": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "utput:65536,modalities:{image:true,audio:true,video:true}},\"qwen3.6-35b-a3b\":{context:262144,output:65536,modalities:{image:true,audio:",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.6-flash": {
+    "baseline": true,
+    "file": "chunks/chunk-FFTODQI5.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "textWindowSize:1e6,modalities:{image:true,video:true}},{id:\"qwen3.6-flash\",capabilities:{reasoning:{thinking:true,toggleOnly:true,dis",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.6-plus": {
+    "baseline": true,
+    "file": "chunks/chunk-FFTODQI5.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "nableThinking:true,modalities:{image:true,video:true}},{id:\"qwen3.6-plus\",capabilities:{reasoning:{thinking:true,toggleOnly:true,dis",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.7-flash": {
+    "baseline": true,
+    "file": "chunks/chunk-NRA5U3LG.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "ntext:1e6,output:65536,modalities:{image:true,video:true}},\"qwen3.7-flash\":{context:991808,output:131072,modalities:{image:true,video",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.7-max": {
+    "baseline": true,
+    "file": "chunks/chunk-FFTODQI5.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "nableThinking:true,modalities:{image:true,video:true}},{id:\"qwen3.7-max\",capabilities:{reasoning:{thinking:true,toggleOnly:true,dis",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
    "qwen3.7-plus": {
     "baseline": true,
     "file": "https://www.alibabacloud.com/help/en/model-studio/models",
     "first_seen": "2026-12-26T19:45:28Z",
     "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4",
      "qwen_docs": "ee260444ab9a"
     },
     "snippet": "console.alibabacloud.com/ap-southeast-1/model/market/detail/qwen3.7-plus\" data-layout=\"default\"><div class=\"adoc-help-center-card-co",
@@ -3388,6 +4288,7 @@
     "file": "https://www.alibabacloud.com/help/en/model-studio/models",
     "first_seen": "2026-12-26T19:45:28Z",
     "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4",
      "qwen_docs": "ee260444ab9a"
     },
     "snippet": "console.alibabacloud.com/ap-southeast-1/model/market/detail/qwen3.8-flash\" data-layout=\"default\"><div class=\"adoc-help-center-card-co",
@@ -3395,11 +4296,36 @@
     "url": "https://www.alibabacloud.com/help/en/model-studio/models",
     "version": "ee260444ab9a"
    },
+   "qwen3.8-max": {
+    "baseline": true,
+    "file": "chunks/chunk-AHMSBNOA.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "n model;const name=reasoningModelName(model);return name===\"qwen3.8-max\"||name===\"qwen3.8-flash\"||isTieredEffortQwenPrefix(name)?na",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "qwen3.8-max-0902": {
+    "baseline": true,
+    "file": "chunks/chunk-FFTODQI5.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "easoning_effort\"}},modalities:{image:true,video:true}},{id:\"qwen3.8-max-0902\",contextWindowSize:1e6,capabilities:{reasoning:{thinking:tr",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
    "qwen3.8-omni-flash": {
     "baseline": true,
     "file": "https://www.alibabacloud.com/help/en/model-studio/models",
     "first_seen": "2026-12-26T19:45:28Z",
     "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4",
      "qwen_docs": "ee260444ab9a"
     },
     "snippet": "console.alibabacloud.com/ap-southeast-1/model/market/detail/qwen3.8-omni-flash\" data-layout=\"default\"><div class=\"adoc-help-center-card-co",
@@ -3419,11 +4345,24 @@
     "url": "https://www.alibabacloud.com/help/en/model-studio/models",
     "version": "ee260444ab9a"
    },
+   "qwen4-35b": {
+    "baseline": true,
+    "file": "chunks/chunk-AHMSBNOA.js",
+    "first_seen": "2026-12-26T22:21:26Z",
+    "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4"
+    },
+    "snippet": "normalized.startsWith(\"qwen4-max\")||normalized.startsWith(\"qwen4-35b\")}__name(isQwen4NativeEffortModel,\"isQwen4NativeEffortModel",
+    "source": "qwen_code",
+    "url": "https://www.npmjs.com/package/@qwen-code/qwen-code/v/0.32.0-nightly.20261226.5f94f7f4",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
    "qwen4-max": {
     "baseline": true,
     "file": "https://www.alibabacloud.com/help/en/model-studio/models",
     "first_seen": "2026-12-26T19:45:28Z",
     "seen_in": {
+     "qwen_code": "0.32.0-nightly.20261226.5f94f7f4",
      "qwen_docs": "ee260444ab9a"
     },
     "snippet": "console.alibabacloud.com/ap-southeast-1/model/market/detail/qwen4-max\" data-layout=\"default\"><div class=\"adoc-help-center-card-co",
@@ -5841,13 +6780,641 @@
     "url": "https://developers.openai.com/api/docs/models/all.md",
     "version": "bd7f045e3716"
    }
+  },
+  "xai": {
+   "grok-3": {
+    "baseline": true,
+    "file": "crates/codegen/xai-grok-shell/src/upload/trace.rs",
+    "first_seen": "2026-09-29T16:57:09Z",
+    "seen_in": {
+     "grok_github": "2bdd1d6a6369",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "rted_at: \"2026-01-01T00:00:00Z\".into(), model: \"grok-3\".into(), host_os: \"linux\".into(), h",
+    "source": "grok_github",
+    "url": "https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "version": "2bdd1d6a6369"
+   },
+   "grok-3-fast": {
+    "baseline": true,
+    "file": "crates/codegen/xai-grok-shell/src/leader/mod.rs",
+    "first_seen": "2026-09-29T16:57:09Z",
+    "seen_in": {
+     "grok_github": "2bdd1d6a6369",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "ies { //! yolo_mode: true, //! default_model: Some(\"grok-3-fast\".to_string()), //! }; //! let conn = connect_or_spawn(\"my-c",
+    "source": "grok_github",
+    "url": "https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "version": "2bdd1d6a6369"
+   },
+   "grok-3-mini": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "\"grok-build-0.1\", \"grok-3\", \"grok-3-latest\", \"grok-3-mini\", \"grok-3-fast\", \"grok-3-fast-latest\", \"grok-3-",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-3-mini-fast": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "-3-mini\", \"grok-3-fast\", \"grok-3-fast-latest\", \"grok-3-mini-fast\", \"grok-3-mini-fast-latest\", ] ImageGenerationModel: T",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4": {
+    "baseline": true,
+    "file": "crates/codegen/xai-grok-config/src/remote_settings.rs",
+    "first_seen": "2026-09-29T16:57:09Z",
+    "seen_in": {
+     "grok_cli": "1.0.121",
+     "grok_github": "2bdd1d6a6369",
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "ialize)] pub struct GoalRoleModel { /// Model id, e.g. \"grok-4\". It resolves against available models at spawn time; unkno",
+    "source": "grok_github",
+    "url": "https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "version": "2bdd1d6a6369"
+   },
+   "grok-4-fast": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "-reasoning\", \"grok-4-1-fast-non-reasoning-latest\", \"grok-4-fast\", \"grok-4-fast-reasoning\", \"grok-4-fast-reasoning-l",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4-fast-non-reasoning": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "4-fast-reasoning\", \"grok-4-fast-reasoning-latest\", \"grok-4-fast-non-reasoning\", \"grok-4-fast-non-reasoning-latest\", \"grok-4.20-03",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4-fast-reasoning": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "rok-4-1-fast-non-reasoning-latest\", \"grok-4-fast\", \"grok-4-fast-reasoning\", \"grok-4-fast-reasoning-latest\", \"grok-4-fast-non-",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.1": {
+    "baseline": true,
+    "file": "src/xai_sdk/chat.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "This role is only supported by model versions higher than `grok-4.1`/`grok-4-1` (not included). Using the `developer` role",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.1-fast": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "\"grok-4\", \"grok-4-0709\", \"grok-4-latest\", \"grok-4-1-fast\", \"grok-4-1-fast-reasoning\", \"grok-4-1-fast-reasoni",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.1-fast-non-reasoning": {
+    "baseline": true,
+    "file": "crates/codegen/xai-grok-shell/src/util/config/resolve/prompt_suggest.rs",
+    "first_seen": "2026-09-29T16:57:09Z",
+    "seen_in": {
+     "grok_github": "2bdd1d6a6369",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "ub(crate) const NON_REASONING_PROMPT_SUGGEST_MODEL: &str = \"grok-4-1-fast-non-reasoning\"; pub(crate) fn prompt_suggest_reasoning_is_off(configured",
+    "source": "grok_github",
+    "url": "https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "version": "2bdd1d6a6369"
+   },
+   "grok-4.1-fast-reasoning": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "rok-4-0709\", \"grok-4-latest\", \"grok-4-1-fast\", \"grok-4-1-fast-reasoning\", \"grok-4-1-fast-reasoning-latest\", \"grok-4-1-fast-",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.20": {
+    "baseline": true,
+    "file": "crates/common/xai-grok-compaction/src/intra_compaction/config.rs",
+    "first_seen": "2026-09-29T16:57:09Z",
+    "seen_in": {
+     "grok_github": "2bdd1d6a6369",
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "EL_NAME`]. pub const DEFAULT_COMPACTION_MODEL_NAME: &str = \"grok-4.20\"; impl IntraCompactionConfig { /// Agent field; blank/",
+    "source": "grok_github",
+    "url": "https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "version": "2bdd1d6a6369"
+   },
+   "grok-4.20-0309-non-reasoning": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "\"grok-4.20-0309\", \"grok-4.20-reasoning-latest\", \"grok-4.20-0309-non-reasoning\", \"grok-4.20-non-reasoning\", \"grok-4.20-non-reasoni",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.20-0309-reasoning": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "grok_cli": "1.0.121",
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "on-reasoning\", \"grok-4-fast-non-reasoning-latest\", \"grok-4.20-0309-reasoning\", \"grok-4.20\", \"grok-4.20-0309\", \"grok-4.20-rea",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.20-beta": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "easoning\",\"grok-4.20-0309\",\"grok-4.20-beta-0309-reasoning\",\"grok-4.20-beta\",\"grok-4.20-beta-0309\",\"grok-4.20-beta-latest\",\"grok-4.20-b",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-beta-0309-non-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "soning\",\"grok-4.20-experimental-beta-non-reasoning-latest\",\"grok-4.20-beta-0309-non-reasoning\",\"grok-4.20-non-reasoning-gv2\"],\"features\":{\"functionCallin",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-beta-0309-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "latest\",\"grok-4.20\",\"grok-4.20-reasoning\",\"grok-4.20-0309\",\"grok-4.20-beta-0309-reasoning\",\"grok-4.20-beta\",\"grok-4.20-beta-0309\",\"grok-4.20-beta-lat",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-beta-latest-non-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "-4.20-non-reasoning-latest\",\"grok-4.20-beta-non-reasoning\",\"grok-4.20-beta-latest-non-reasoning\",\"grok-4.20-experimental-beta-0304-non-reasoning\",\"grok-4.2",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-beta-latest-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "k-4.20-beta\",\"grok-4.20-beta-0309\",\"grok-4.20-beta-latest\",\"grok-4.20-beta-latest-reasoning\",\"grok-4.20-beta-reasoning\",\"grok-4.20-experimental-beta-03",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-beta-non-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "\"grok-4.20-non-reasoning\",\"grok-4.20-non-reasoning-latest\",\"grok-4.20-beta-non-reasoning\",\"grok-4.20-beta-latest-non-reasoning\",\"grok-4.20-experimen",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-beta-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": ",\"grok-4.20-beta-latest\",\"grok-4.20-beta-latest-reasoning\",\"grok-4.20-beta-reasoning\",\"grok-4.20-experimental-beta-0304-reasoning\",\"grok-4.20-ex",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-experimental-beta": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "ta-reasoning\",\"grok-4.20-experimental-beta-0304-reasoning\",\"grok-4.20-experimental-beta-0304\",\"grok-4.20-experimental-beta-reasoning-latest\",\"grok-4.20-",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-experimental-beta-0304-non-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "-beta-non-reasoning\",\"grok-4.20-beta-latest-non-reasoning\",\"grok-4.20-experimental-beta-0304-non-reasoning\",\"grok-4.20-experimental-beta-non-reasoning-latest\",\"grok-4",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-experimental-beta-0304-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "rok-4.20-beta-latest-reasoning\",\"grok-4.20-beta-reasoning\",\"grok-4.20-experimental-beta-0304-reasoning\",\"grok-4.20-experimental-beta-0304\",\"grok-4.20-experimental",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-experimental-beta-non-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "easoning\",\"grok-4.20-experimental-beta-0304-non-reasoning\",\"grok-4.20-experimental-beta-non-reasoning-latest\",\"grok-4.20-beta-0309-non-reasoning\",\"grok-4.20-non-reasoni",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-experimental-beta-reasoning": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "al-beta-0304-reasoning\",\"grok-4.20-experimental-beta-0304\",\"grok-4.20-experimental-beta-reasoning-latest\",\"grok-4.20-experimental-beta-latest\",\"grok-4.20-reasoning-",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-multi-agent": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "-non-reasoning\", \"grok-4.20-non-reasoning-latest\", \"grok-4.20-multi-agent\", \"grok-4.20-multi-agent-0309\", \"grok-4.20-multi-ag",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.20-multi-agent-beta": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "s\":[\"grok-4.20-multi-agent\",\"grok-4.20-multi-agent-latest\",\"grok-4.20-multi-agent-beta-latest\",\"grok-4.20-multi-agent-experimental-beta-0304\",\"grok-4.20-",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-multi-agent-experimental-beta": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "20-multi-agent-latest\",\"grok-4.20-multi-agent-beta-latest\",\"grok-4.20-multi-agent-experimental-beta-0304\",\"grok-4.20-multi-agent-experimental-beta-latest\",\"grok-4.2",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-non-reasoning": {
+    "baseline": true,
+    "file": "src/xai_sdk/chat.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "chat = client.chat.create( model=\"grok-4.20-non-reasoning\", messages=[ system(\"Yo",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.20-non-reasoning-gv2": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "-non-reasoning-latest\",\"grok-4.20-beta-0309-non-reasoning\",\"grok-4.20-non-reasoning-gv2\"],\"features\":{\"functionCalling\":true,\"structuredOutputs\":tr",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.20-reasoning": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "309-reasoning\", \"grok-4.20\", \"grok-4.20-0309\", \"grok-4.20-reasoning-latest\", \"grok-4.20-0309-non-reasoning\", \"grok-4.20-non-re",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.20-reasoning-gv2": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "eta-reasoning-latest\",\"grok-4.20-experimental-beta-latest\",\"grok-4.20-reasoning-gv2\"],\"features\":{\"functionCalling\":true,\"structuredOutputs\":tr",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-4.3": {
+    "baseline": true,
+    "file": "src/xai_sdk/aio/chat.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "gs: model: Model to use for compaction, e.g. ``\"grok-4.3\"``. messages: The conversation messages to comp",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-4.5": {
+    "baseline": true,
+    "file": "crates/codegen/xai-grok-models/default_models.json",
+    "first_seen": "2026-09-29T16:57:09Z",
+    "seen_in": {
+     "grok_cli": "1.0.121",
+     "grok_github": "2bdd1d6a6369",
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "mplementations\" } ] }, { \"id\": \"grok-4.5\", \"model\": \"grok-4.5\", \"model_family\": \"xai\",",
+    "source": "grok_github",
+    "url": "https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "version": "2bdd1d6a6369"
+   },
+   "grok-4.6": {
+    "baseline": true,
+    "file": "crates/codegen/xai-grok-config/src/remote_settings.rs",
+    "first_seen": "2026-09-29T16:57:09Z",
+    "seen_in": {
+     "grok_cli": "1.0.121",
+     "grok_github": "2bdd1d6a6369",
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "ml. /// It sits above the client hint and the built-in `grok-4.6` default. /// When the effective model is not in the sh",
+    "source": "grok_github",
+    "url": "https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "version": "2bdd1d6a6369"
+   },
+   "grok-4.7": {
+    "baseline": true,
+    "file": "grok",
+    "first_seen": "2026-12-26T17:31:58Z",
+    "seen_in": {
+     "grok_cli": "1.0.121",
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "ting is picked in the id as `name[setting=value]`, such as `grok-4.7[fast=true]`. The same id works with `-m` and as the saved d",
+    "source": "grok_cli",
+    "url": "https://www.npmjs.com/package/@xai-official/grok/v/1.0.121",
+    "version": "1.0.121"
+   },
+   "grok-4.7-high-fast": {
+    "baseline": true,
+    "file": "grok",
+    "first_seen": "2026-12-26T17:31:58Z",
+    "seen_in": {
+     "grok_cli": "1.0.121"
+    },
+    "snippet": "ort. Such an agent may also take its own flat ids, such as `grok-4.7-high-fast`, each naming one variant; a window or effort typed after o",
+    "source": "grok_cli",
+    "url": "https://www.npmjs.com/package/@xai-official/grok/v/1.0.121",
+    "version": "1.0.121"
+   },
+   "grok-build-0.1": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "k-4.5-latest\", \"grok-4.6\", \"grok-code-fast-1\", \"grok-build-0.1\", \"grok-3\", \"grok-3-latest\", \"grok-3-mini\",",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-code-fast-1": {
+    "baseline": true,
+    "file": "src/xai_sdk/types/model.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "\"grok-4.5\", \"grok-4.5-latest\", \"grok-4.6\", \"grok-code-fast-1\", \"grok-build-0.1\", \"grok-3\", \"grok-3-latest\",",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-imagine-image-2.0": {
+    "baseline": true,
+    "file": "src/xai_sdk/aio/image.py",
+    "first_seen": "2026-10-23T19:46:58Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": "m\"``. The parameter is only supported for ``grok-imagine-image-2.0``. storage_options: Persist the result to the F",
+    "source": "xai_pypi",
+    "url": "https://pypi.org/project/xai-sdk/1.21.0/",
+    "version": "1.21.0"
+   },
+   "grok-imagine-video-1.5": {
+    "baseline": true,
+    "file": "crates/codegen/xai-grok-tools/src/implementations/grok_build/video_gen/mod.rs",
+    "first_seen": "2026-09-29T16:57:09Z",
+    "seen_in": {
+     "grok_github": "2bdd1d6a6369",
+     "xai_docs": "e09c98421d83",
+     "xai_github": "884ba42c7440",
+     "xai_pypi": "1.21.0"
+    },
+    "snippet": ":{ToolKind, ToolNamespace}; const XAI_VIDEO_MODEL: &str = \"grok-imagine-video-1.5\"; const VIDEO_START_TIMEOUT_SECS: u64 = 60; const VIDEO_GEN",
+    "source": "grok_github",
+    "url": "https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "version": "2bdd1d6a6369"
+   },
+   "grok-imagine-video-1.5-lite": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": ":\"480\",\"queryMultiplier\":\"2\"},\"batchEnabled\":true},{\"name\":\"grok-imagine-video-1.5-lite\",\"version\":\"1.0\",\"inputModalities\":[\"TEXT\",\"IMAGE\"],\"output",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-imagine-video-1.5-preview": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "\"],\"rps\":\"10\",\"rpm\":\"480\",\"cluster\":\"us-east-1\",\"aliases\":[\"grok-imagine-video-1.5-preview\",\"grok-imagine-video-1.5-2026-05-30\"],\"resolutionPricing\":[",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-voice-2.0": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": ":\"50\",\"rpm\":\"3000\",\"concurrentSessions\":\"500\"}]}]},{\"name\":\"grok-voice-2.0\",\"version\":\"1.0\",\"inputModalities\":[\"TEXT\",\"AUDIO\"],\"output",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-voice-3.0": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "\":\"200\"},{\"tier\":5,\"concurrentSessions\":\"400\"}]}]},{\"name\":\"grok-voice-3.0\",\"version\":\"1.0\",\"inputModalities\":[\"TEXT\",\"AUDIO\"],\"output",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   },
+   "grok-voice-transcribe-2.0": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/models",
+    "first_seen": "2026-12-26T22:44:20Z",
+    "seen_in": {
+     "xai_docs": "e09c98421d83"
+    },
+    "snippet": "000\",\"rpm\":\"60000\",\"concurrentSessions\":\"500\"}]}]},{\"name\":\"grok-voice-transcribe-2.0\",\"version\":\"1.0\",\"inputModalities\":[\"AUDIO\"],\"outputModalit",
+    "source": "xai_docs",
+    "url": "https://docs.grok.com/developers/models",
+    "version": "e09c98421d83"
+   }
   }
  },
  "sources": {
   "anthropic_github": {
    "floor": "2026-12-22T18:31:56Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 21,
     "label": "github.com/anthropics/anthropic-sdk-typescript",
@@ -5862,7 +7429,7 @@
   "anthropic_npm": {
    "floor": "2026-12-22T18:40:05Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 21,
     "label": "@anthropic-ai/sdk (npm)",
@@ -5877,7 +7444,7 @@
   "anthropic_pypi": {
    "floor": "2026-12-22T18:34:01Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 23,
     "label": "anthropic (PyPI)",
@@ -5892,7 +7459,7 @@
   "antigravity_app": {
    "floor": "",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:34Z",
     "error": "",
     "ids": 3,
     "label": "Antigravity desktop app",
@@ -5912,7 +7479,7 @@
   "antigravity_cli": {
    "floor": "",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:34Z",
     "error": "",
     "ids": 5,
     "label": "Antigravity CLI",
@@ -5931,7 +7498,7 @@
   "antigravity_pypi": {
    "floor": "2026-11-19T15:44:26Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:34Z",
     "error": "",
     "ids": 3,
     "label": "google-antigravity (PyPI)",
@@ -5946,7 +7513,7 @@
   "claude_agent_sdk": {
    "floor": "2026-12-24T03:48:44Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 28,
     "label": "@anthropic-ai/claude-agent-sdk (npm)",
@@ -5970,7 +7537,7 @@
    },
    "floor": "2026-12-24T03:45:46Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 34,
     "label": "Claude Code build",
@@ -5985,7 +7552,7 @@
   "claude_desktop": {
    "floor": "2026-12-24T17:49:49Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 32,
     "label": "Claude desktop app",
@@ -6000,7 +7567,7 @@
   "claude_docs": {
    "floor": "2026-12-26T19:45:15Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 4,
     "label": "Claude model docs",
@@ -6015,7 +7582,7 @@
   "codex_app": {
    "floor": "2026-12-23T02:09:34Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:33Z",
     "error": "",
     "ids": 21,
     "label": "Codex desktop app",
@@ -6030,7 +7597,7 @@
   "codex_github": {
    "floor": "2026-12-26T10:15:52Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 30,
     "label": "github.com/openai/codex",
@@ -6043,9 +7610,9 @@
    ]
   },
   "deepseek_docs": {
-   "floor": "2026-12-26T19:45:23Z",
+   "floor": "2026-12-26T22:44:19Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:35Z",
     "error": "",
     "ids": 3,
     "label": "DeepSeek API docs",
@@ -6057,10 +7624,25 @@
     "8ebeb35085f7"
    ]
   },
+  "deepseek_updates": {
+   "floor": "2026-12-26T22:44:21Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:37Z",
+    "error": "",
+    "ids": 22,
+    "label": "DeepSeek update log",
+    "ok": true,
+    "provider": "open_weights",
+    "version": "3f3177e639d3"
+   },
+   "scanned": [
+    "3f3177e639d3"
+   ]
+  },
   "gemini_changelog": {
    "floor": "2026-12-26T19:51:39Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:34Z",
     "error": "",
     "ids": 99,
     "label": "Gemini API changelog",
@@ -6075,7 +7657,7 @@
   "gemini_cli_github": {
    "floor": "2026-12-24T01:27:36Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:33Z",
     "error": "",
     "ids": 22,
     "label": "github.com/google-gemini/gemini-cli",
@@ -6090,7 +7672,7 @@
   "gemini_docs": {
    "floor": "2026-12-26T19:51:39Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:34Z",
     "error": "",
     "ids": 57,
     "label": "Gemini API model docs",
@@ -6105,7 +7687,7 @@
   "genai_github": {
    "floor": "2026-12-23T21:01:55Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:34Z",
     "error": "",
     "ids": 71,
     "label": "github.com/googleapis/js-genai",
@@ -6120,7 +7702,7 @@
   "genai_npm": {
    "floor": "2026-12-18T17:01:45Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:33Z",
     "error": "",
     "ids": 57,
     "label": "@google/genai (npm)",
@@ -6135,7 +7717,7 @@
   "genai_pypi": {
    "floor": "2026-12-18T16:51:05Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:33Z",
     "error": "",
     "ids": 61,
     "label": "google-genai (PyPI)",
@@ -6147,10 +7729,104 @@
     "3.12.0"
    ]
   },
+  "grok_cli": {
+   "floor": "2026-12-26T17:31:58Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:39Z",
+    "error": "",
+    "ids": 6,
+    "label": "Grok CLI build",
+    "ok": true,
+    "provider": "xai",
+    "version": "1.0.121"
+   },
+   "scanned": [
+    "1.0.121"
+   ],
+   "unclear": {
+    "grok-4-1-fast-no0": "+ f 7 Z grok-4-1-fast-no0 <memory-context",
+    "grok-4-1-fast-non-reasoningdropping": "o # ]xEc d # grok-4-1-fast-non-reasoningdropping unknown manager permission st"
+   }
+  },
+  "grok_github": {
+   "floor": "2026-09-29T16:57:09Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:38Z",
+    "error": "",
+    "ids": 8,
+    "label": "github.com/xai-org/grok-build",
+    "ok": true,
+    "provider": "xai",
+    "version": "2bdd1d6a6369"
+   },
+   "scanned": [
+    "2bdd1d6a6369"
+   ]
+  },
+  "kimi_code": {
+   "floor": "2026-12-24T03:32:27Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:39Z",
+    "error": "",
+    "ids": 1,
+    "label": "@moonshot-ai/kimi-code (npm)",
+    "ok": true,
+    "provider": "moonshot",
+    "version": "2.12.0-canary.20261224025742-024c2ec"
+   },
+   "scanned": [
+    "2.12.0-canary.20261224025742-024c2ec"
+   ]
+  },
+  "kimi_docs": {
+   "floor": "2026-12-26T22:44:22Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:40Z",
+    "error": "",
+    "ids": 12,
+    "label": "Kimi model docs",
+    "ok": true,
+    "provider": "moonshot",
+    "version": "78e27610af11"
+   },
+   "scanned": [
+    "78e27610af11"
+   ]
+  },
+  "kimi_github": {
+   "floor": "2026-12-26T17:43:28Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:39Z",
+    "error": "",
+    "ids": 1,
+    "label": "github.com/MoonshotAI/kimi-code",
+    "ok": true,
+    "provider": "moonshot",
+    "version": "5196b4b0298f"
+   },
+   "scanned": [
+    "5196b4b0298f"
+   ]
+  },
+  "kimi_pricing": {
+   "floor": "2026-12-26T22:44:22Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:40Z",
+    "error": "",
+    "ids": 3,
+    "label": "Kimi API pricing",
+    "ok": true,
+    "provider": "moonshot",
+    "version": "2b6236a6fdcd"
+   },
+   "scanned": [
+    "2b6236a6fdcd"
+   ]
+  },
   "meta_docs": {
    "floor": "2026-12-26T19:45:24Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:35Z",
     "error": "",
     "ids": 11,
     "label": "Meta model docs",
@@ -6165,7 +7841,7 @@
   "mistral_docs": {
    "floor": "2026-12-26T19:45:25Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:36Z",
     "error": "",
     "ids": 87,
     "label": "Mistral model docs",
@@ -6180,7 +7856,7 @@
   "openai_docs": {
    "floor": "2026-12-26T19:45:17Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:33Z",
     "error": "",
     "ids": 112,
     "label": "OpenAI model docs",
@@ -6195,7 +7871,7 @@
   "openai_github": {
    "floor": "2026-12-24T20:51:54Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:33Z",
     "error": "",
     "ids": 112,
     "label": "github.com/openai/openai-node",
@@ -6210,7 +7886,7 @@
   "openai_npm": {
    "floor": "2026-12-23T03:12:49Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 106,
     "label": "openai (npm)",
@@ -6225,7 +7901,7 @@
   "openai_openapi": {
    "floor": "2026-12-23T21:36:39Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:33Z",
     "error": "",
     "ids": 105,
     "label": "OpenAI API spec (openapi.yaml)",
@@ -6240,7 +7916,7 @@
   "openai_pypi": {
    "floor": "2026-12-23T03:13:13Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:32Z",
     "error": "",
     "ids": 106,
     "label": "openai (PyPI)",
@@ -6252,19 +7928,79 @@
     "3.76.1"
    ]
   },
-  "qwen_docs": {
-   "floor": "2026-12-26T19:45:28Z",
+  "qwen_code": {
+   "floor": "2026-12-26T22:21:26Z",
    "health": {
-    "checked_at": "2026-12-26T19:55:16Z",
+    "checked_at": "2026-12-26T22:45:36Z",
     "error": "",
-    "ids": 22,
+    "ids": 51,
+    "label": "@qwen-code/qwen-code (npm)",
+    "ok": true,
+    "provider": "open_weights",
+    "version": "0.32.0-nightly.20261226.5f94f7f4"
+   },
+   "scanned": [
+    "0.32.0-nightly.20261226.5f94f7f4"
+   ]
+  },
+  "qwen_docs": {
+   "floor": "2026-12-26T22:44:22Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:36Z",
+    "error": "",
+    "ids": 20,
     "label": "Qwen model docs",
     "ok": true,
     "provider": "open_weights",
-    "version": "ee260444ab9a"
+    "version": "e846cf87cc88"
    },
    "scanned": [
-    "ee260444ab9a"
+    "e846cf87cc88"
+   ]
+  },
+  "xai_docs": {
+   "floor": "2026-12-26T22:44:20Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:38Z",
+    "error": "",
+    "ids": 34,
+    "label": "Grok model docs",
+    "ok": true,
+    "provider": "xai",
+    "version": "e09c98421d83"
+   },
+   "scanned": [
+    "e09c98421d83"
+   ]
+  },
+  "xai_github": {
+   "floor": "2026-10-30T16:14:09Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:38Z",
+    "error": "",
+    "ids": 25,
+    "label": "github.com/xai-org/xai-sdk-python",
+    "ok": true,
+    "provider": "xai",
+    "version": "884ba42c7440"
+   },
+   "scanned": [
+    "884ba42c7440"
+   ]
+  },
+  "xai_pypi": {
+   "floor": "2026-10-23T19:46:58Z",
+   "health": {
+    "checked_at": "2026-12-26T22:45:37Z",
+    "error": "",
+    "ids": 25,
+    "label": "xai-sdk (PyPI)",
+    "ok": true,
+    "provider": "xai",
+    "version": "1.21.0"
+   },
+   "scanned": [
+    "1.21.0"
    ]
   }
  }

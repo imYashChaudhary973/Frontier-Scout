@@ -76,9 +76,14 @@ VERSIONED: dict[str, bytes] = {
     ),
     "meta": rb"(?:muse-[a-z]{3,12}(?:-[a-z]{3,12})?-\d\.\d" + _WORDS + rb"{0,2}|llama-\d(?:\.\d)?(?:-[a-z0-9]{2,14}){1,4})",
     "open_weights": (
-        rb"(?:deepseek-v\d(?:\.\d)?(?!\d)(?:-[a-z0-9]{2,14}){0,3}"
+        rb"(?:deepseek-[vr]\d(?:\.\d)?(?!\d)(?:-[a-z0-9]{2,14}){0,3}"
         rb"|qwen\d(?:\.\d)?(?:-[a-z0-9]{2,14}){1,4}|qwen-[a-z]{2,12}-\d(?:\.\d)?(?:-[a-z0-9]{2,14}){0,3})"
     ),
+    "xai": (
+        rb"(?:grok-[1-9](?:[.-]\d{1,2}(?!\d))?(?:-(?:[a-z][a-z0-9]{1,14}|\d{4}(?!\d))){0,5}"
+        rb"|grok(?:-[a-z]{3,12}){1,3}-\d(?:\.\d)?(?!\d)" + _WORDS + rb"{0,2})"
+    ),
+    "moonshot": rb"kimi-k\d{1,2}(?:[.-]\d(?!\d))?(?:-(?:[a-z][a-z0-9]{1,14}|\d{4}(?!\d))){0,4}",
 }
 
 # Codename-style IDs without a version, such as `gemini-helium` or `gpt-daybreak-red-latest`. Too close
@@ -93,7 +98,8 @@ NOT_MODELS = re.compile(
     r"^(?:claude-(?:code|desktop|agent|api|sdk|cli|web|app|tag|plugin|skill|user|test)-"
     r"|gemini-(?:cli|ide|api|test|sandbox|extension|code|runtime|enterprise|project|app)\b"
     r"|(?:gpt|codex|chatgpt|gemini)-(?:test|synthetic|foo|bar|dev|local|custom|example|model|models|default|account|cli|api)\b"
-    r"|.*-(?:filled|outline|icon|base|md|json|html|js|ts|png|svg|test|tests|example|models|model|guide|prompting)$)"
+    r"|grok-(?:pager|shell|cli|update|install|desktop|web|bot|agent|config|sdk|api|test)-"
+    r"|.*-(?:quickstart|update|filled|outline|icon|base|md|json|html|js|ts|png|svg|test|tests|example|models|model|guide|prompting)$)"
 )
 
 TEST_PATH = re.compile(
@@ -105,7 +111,7 @@ TEST_PATH = re.compile(
 )
 
 _QUOTE = rb"[\"'`]"
-_VENDOR = rb"(?:(?:[a-z]{2,6}\.)?(?:anthropic|openai|google|meta)[./])?"
+_VENDOR = rb"(?:(?:[a-z]{2,6}\.)?(?:anthropic|openai|google|meta|x-ai|xai|moonshotai|moonshot)[./])?"
 _LEFT_BINARY = rb"(?<![A-Za-z0-9_.\-])"
 _RIGHT_BINARY = rb"(?=[\"'`\x00\s,;:)\]}|@<]|\.md[\"'`\x00\s)])"
 _LEFT_DOC = rb"(?<![A-Za-z0-9_.\-#])"
@@ -123,6 +129,8 @@ def _pattern(provider: str, mode: str) -> re.Pattern[bytes]:
         return re.compile(rb"^\s*-\s+[\"']?(" + VERSIONED[provider] + rb"|" + CODENAMES[provider] + rb")[\"']?\s*$", re.M)
     if mode == "binary":
         return re.compile(_LEFT_BINARY + _VENDOR + rb"(" + body + rb")" + _RIGHT_BINARY)
+    if mode == "rust":  # strings have no end marker here, so only IDs inside quoted or written text are certain
+        return re.compile(rb"(?<=[\"'`\s])" + _VENDOR + rb"(" + body + rb")(?=[\"'`\s,;)\]\[}])")
     if mode == "docs":
         if provider in CODENAMES:  # in prose a codename must be written as code or as a models/ path
             body = body + rb"|(?:(?<=`)|(?<=/models/)|(?<=models/))" + CODENAMES[provider] + rb"(?=[`)\s\"])"
@@ -134,12 +142,16 @@ def canonical_id(raw: str) -> str:
     """Collapse dated snapshots and cloud spellings onto one model ID."""
     s = raw.lower().split("@")[0]
     s = re.sub(r"\.md$", "", s)
-    s = re.sub(r"-v\d$", "", s)
+    if not re.fullmatch(r"deepseek-v\d", s):  # here the v is the model's own version
+        s = re.sub(r"-v\d$", "", s)
     if s.startswith(("claude-", "gpt-", "gemini-")):
         s = re.sub(r"-(?:minimal|low|medium|high|xhigh)$", "", s)  # reasoning effort, not a model
     s = re.sub(r"-(?:20\d{6}|20\d\d-\d\d-\d\d|\d\d-20\d\d|\d\d-\d\d)$", "", s)
     if s.startswith("claude-"):
         s = re.sub(r"-latest$", "", s.replace(".", "-"))
+    if s.startswith(("grok-", "kimi-")):
+        s = re.sub(r"^(grok-\d|kimi-k\d{1,2})-(\d{1,2})(?=-|$)", r"\1.\2", s)  # grok-4-7 is grok-4.7
+        s = re.sub(r"(?:-latest|-\d{4})$", "", s)
     return s
 
 
@@ -170,7 +182,7 @@ def unclear_ids(buf: bytes, provider: str, known: set[str]) -> dict[str, str]:
     Go and Rust store strings back to back with no separator, so these are listed for a person to
     check and never raise an alert.
     """
-    vendor = {"google": rb"gemini", "openai": rb"gpt", "anthropic": rb"claude"}[provider]
+    vendor = {"google": rb"gemini", "openai": rb"gpt", "anthropic": rb"claude", "xai": rb"grok"}[provider]
     out: dict[str, str] = {}
     for m in re.finditer(rb"(?<![a-z0-9_.\-])" + vendor + rb"-\d[a-z0-9.\-]{2,48}", buf):
         text = m.group(0).decode("ascii")
@@ -413,7 +425,12 @@ def _npm(package: str) -> dict[str, Any]:
     return data
 
 
-def npm_source(sid: str, provider: str, package: str, typed: str = "") -> Source:
+def _keep(ids: Findings, own: str) -> Findings:
+    """A lab's tool can list other labs' models too. `own` limits it to the names that lab decides."""
+    return {m: e for m, e in ids.items() if m.startswith(own)}
+
+
+def npm_source(sid: str, provider: str, package: str, typed: str = "", own: str = "", heavy: bool = False) -> Source:
     def versions() -> list[Version]:
         data = _npm(package)
         out = [
@@ -426,9 +443,9 @@ def npm_source(sid: str, provider: str, package: str, typed: str = "") -> Source
         blob = fetch(v.meta["url"], timeout=120)
         algo, _, want = v.meta["integrity"].partition("-")
         verified = check_digest(blob, algo, want, v.meta["url"]) if want else ""
-        return ScanResult(scan_archive(blob, provider, typed), verified, f"https://www.npmjs.com/package/{package}/v/{v.name}")
+        return ScanResult(_keep(scan_archive(blob, provider, typed), own), verified, f"https://www.npmjs.com/package/{package}/v/{v.name}")
 
-    return Source(sid, provider, f"{package} (npm)", versions, scan)
+    return Source(sid, provider, f"{package} (npm)", versions, scan, heavy=heavy)
 
 
 def pypi_source(sid: str, provider: str, package: str, typed: str = "") -> Source:
@@ -470,7 +487,7 @@ def github_source(sid: str, provider: str, repo: str, branch: str = "main", type
     return Source(sid, provider, label, versions, scan)
 
 
-def docs_source(sid: str, provider: str, label: str, url: str, pattern: str = "") -> Source:
+def docs_source(sid: str, provider: str, label: str, url: str, pattern: str = "", own: str = "") -> Source:
     """An official model page. The version is a hash of the IDs on it, so layout changes are ignored."""
 
     def read() -> Findings:
@@ -478,9 +495,9 @@ def docs_source(sid: str, provider: str, label: str, url: str, pattern: str = ""
         if pattern:
             return {
                 canonical_id(m.group(1).decode()): {"file": url, "snippet": _snippet(blob, m.start(1), m.end(1))}
-                for m in re.finditer(pattern.encode(), blob)
+                for m in re.finditer(pattern.encode(), blob) if not NOT_MODELS.match(canonical_id(m.group(1).decode()))
             }
-        return extract_ids(blob, provider, "docs", url)
+        return _keep(extract_ids(blob, provider, "docs", url), own)
 
     cache: dict[str, Findings] = {}
 
@@ -533,6 +550,58 @@ def _claude_scan(version: str) -> ScanResult:
     verified = check_digest(blob, "sha256", info["checksum"], url)
     ids, extras = scan_claude_build(blob)
     return ScanResult(ids, verified, f"{CLAUDE_RELEASES}/{version}/manifest.json", extras)
+
+
+# --- Grok CLI: xAI's own release bucket, including alpha builds and builds that are not announced yet ---
+
+GROK_RELEASES = "https://storage.googleapis.com/grok-build-public-artifacts/cli"
+
+
+def _grok_url(version: str) -> str:
+    return f"{GROK_RELEASES}/grok-{version}-linux-x86_64"
+
+
+def _head(url: str) -> Optional[dict[str, str]]:
+    """Response headers, or None when the file does not exist."""
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            out: dict[str, str] = {}
+            for k, v in resp.headers.items():  # x-goog-hash is sent twice
+                out[k.lower()] = f"{out[k.lower()]},{v}" if k.lower() in out else v
+            return out
+    except urllib.error.HTTPError as exc:
+        if exc.code in (403, 404):
+            return None
+        raise SourceError(f"HTTP {exc.code} from {url}") from exc
+
+
+def grok_versions() -> list[Version]:
+    data = _npm("@xai-official/grok")
+    out = [Version(v, _iso(data["time"].get(v, ""))) for v in data["versions"] if re.fullmatch(r"\d+\.\d+\.\d+", v)]
+    out.sort(key=lambda v: tuple(int(x) for x in v.name.split(".")))
+    for cand in _staged_candidates(out[-1].name):
+        if head := _head(_grok_url(cand)):
+            out.append(Version(cand, _iso(head.get("last-modified", "")), {"staged": True}))
+    return out
+
+
+def scan_rust(data: bytes, provider: str, where: str) -> tuple[Findings, dict[str, str]]:
+    found = extract_ids(data, provider, "rust", where)
+    return found, unclear_ids(data, provider, set(found))
+
+
+def _grok_scan(v: Version) -> ScanResult:
+    url = _grok_url(v.name)
+    head = _head(url)
+    if head is None:
+        raise VersionGone(f"Grok {v.name} is not in the release bucket")
+    blob = fetch_ranges(url, int(head["content-length"]))
+    md5 = re.search(r"md5=([A-Za-z0-9+/=]+)", head.get("x-goog-hash", ""))
+    verified = check_digest(blob, "md5", md5.group(1), url) if md5 else ""
+    ids, unclear = scan_rust(blob, "xai", "grok")
+    page = url if v.meta.get("staged") else f"https://www.npmjs.com/package/@xai-official/grok/v/{v.name}"
+    return ScanResult(ids, verified, page, unclear=unclear)
 
 
 # --- Desktop apps and Antigravity ---
@@ -639,7 +708,21 @@ SOURCES: list[Source] = [
     docs_source("meta_docs", "meta", "Meta model docs", "https://dev.meta.ai/docs/models"),
     docs_source("deepseek_docs", "open_weights", "DeepSeek API docs", "https://api-docs.deepseek.com/quick_start/pricing"),
     docs_source("mistral_docs", "open_weights", "Mistral model docs", "https://docs.mistral.ai/llms.txt", r"/models/([a-z0-9.-]+?)\.md"),
-    docs_source("qwen_docs", "open_weights", "Qwen model docs", "https://www.alibabacloud.com/help/en/model-studio/models"),
+    docs_source("qwen_docs", "open_weights", "Qwen model docs", "https://www.alibabacloud.com/help/en/model-studio/models", own="qwen"),
+    npm_source("qwen_code", "open_weights", "@qwen-code/qwen-code", own="qwen", heavy=True),
+    docs_source("deepseek_updates", "open_weights", "DeepSeek update log", "https://api-docs.deepseek.com/updates",
+                r"(?i)(?<![\w/.-])(deepseek-[vr]\d(?:\.\d)?(?:-[a-z0-9]{2,14}){0,3})(?![\w-])"),
+
+    Source("grok_cli", "xai", "Grok CLI build", grok_versions, _grok_scan, heavy=True),
+    pypi_source("xai_pypi", "xai", "xai-sdk"),
+    github_source("xai_github", "xai", "xai-org/xai-sdk-python"),
+    github_source("grok_github", "xai", "xai-org/grok-build", only=r"^crates/"),
+    docs_source("xai_docs", "xai", "Grok model docs", "https://docs.grok.com/developers/models"),
+
+    npm_source("kimi_code", "moonshot", "@moonshot-ai/kimi-code"),
+    github_source("kimi_github", "moonshot", "MoonshotAI/kimi-code"),
+    docs_source("kimi_docs", "moonshot", "Kimi model docs", "https://platform.kimi.ai/docs/models"),
+    docs_source("kimi_pricing", "moonshot", "Kimi API pricing", "https://platform.kimi.ai/docs/pricing/chat.md"),
 ]
 
 # Pages that settle whether a lab has already announced something.
@@ -667,10 +750,22 @@ ANNOUNCEMENTS: dict[str, list[str]] = {
         "https://deepmind.google/blog/rss.xml",
     ],
     "meta": ["https://dev.meta.ai/docs/models", "https://dev.meta.ai/llms.txt"],
-    "open_weights": ["https://api-docs.deepseek.com/quick_start/pricing", "https://api-docs.deepseek.com/updates", "https://docs.mistral.ai/llms.txt", "https://www.alibabacloud.com/help/en/model-studio/models"],
+    "open_weights": ["https://api-docs.deepseek.com/quick_start/pricing", "https://api-docs.deepseek.com/updates", "https://docs.mistral.ai/llms.txt", "https://www.alibabacloud.com/help/en/model-studio/models",
+                     "https://docs.qwencloud.com/developer-guides/getting-started/text-generation-models"],
+    "xai": ["https://docs.grok.com/developers/models", "https://docs.grok.com/developers/release-notes.md", "https://docs.grok.com/llms.txt"],
+    "moonshot": ["https://platform.kimi.ai/docs/models", "https://platform.kimi.ai/docs/pricing/chat.md", "https://platform.kimi.ai/docs/platform-changelog.md", "https://platform.kimi.ai/docs/llms.txt"],
 }
 
-LAB_NAMES = {"anthropic": "Claude", "openai": "OpenAI", "google": "Gemini", "meta": "Meta", "open_weights": "Open-Weight"}
+LAB_NAMES = {"anthropic": "Claude", "openai": "OpenAI", "google": "Gemini", "meta": "Meta", "open_weights": "Open-Weight", "xai": "Grok", "moonshot": "Kimi"}
+
+
+def lab_name(provider: str, mids: list[str]) -> str:
+    """`DeepSeek` or `Qwen` instead of the shared open-weights group, when every model is from one lab."""
+    if provider == "open_weights":
+        for word, name in (("deepseek", "DeepSeek"), ("qwen", "Qwen"), ("mistral", "Mistral")):
+            if all(word in m.lower() for m in mids):
+                return name
+    return LAB_NAMES[provider]
 
 
 # ---------------------------------------------------------------------------
@@ -831,7 +926,7 @@ def _merge(ledger: dict[str, Any], scans: list[Scanned]) -> tuple[dict[str, list
 
 
 def _event(sc: Scanned, mids: list[str], status: Announced, fresh: dict[str, list[tuple[Scanned, str]]], extras: dict[str, list[str]]) -> AlertEvent:
-    lab = LAB_NAMES[sc.source.provider]
+    lab = lab_name(sc.source.provider, mids)
     v, res = sc.version, sc.result
     title, severity = {
         "documented": (f"New {lab} Model in Official Sources", "high"),
@@ -923,7 +1018,7 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
     for provider, mids in confirmed.items():
         entries = [ledger["models"][provider][m] for m in mids]
         events.append(AlertEvent(
-            provider=provider, source="official_confirmation", title=f"{LAB_NAMES[provider]} Models Now Official" if len(mids) > 1 else f"{LAB_NAMES[provider]} Model Now Official",
+            provider=provider, source="official_confirmation", title=f"{lab_name(provider, mids)} Model{'s' if len(mids) > 1 else ''} Now Official",
             subtitle="On the lab's own site", models=mids, url=entries[0]["announced_url"], severity="high",
             bullets=[f"**`{m}`:** first spotted {e['first_seen']} in {labels.get(e['source'], e['source'])} `{e['version']}`, now at {e['announced_url']}"
                      for m, e in zip(mids, entries)],

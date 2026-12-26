@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 from typing import Any, Callable
 
 from common import AlertEvent, PROVIDER_LABELS, http_get_json, http_get_paged, http_get_text, is_stealth_or_preview
-from official import CLAUDE_RELEASES, _npm, _staged_candidates, canonical_id, claude_manifest
+from official import CLAUDE_RELEASES, _npm, _staged_candidates, canonical_id, claude_manifest, lab_name
 
 Result = tuple[dict[str, Any], list[AlertEvent]]
 
@@ -195,6 +195,7 @@ def collect_meta(prev: dict[str, Any]) -> Result:
 HF_ORGS = {
     "openai": "openai", "google": "google", "meta-llama": "meta", "facebook": "meta",
     "deepseek-ai": "open_weights", "Qwen": "open_weights", "mistralai": "open_weights",
+    "xai-org": "xai", "moonshotai": "moonshot",
 }
 HF_FILTER = {"google": re.compile(r"gemma|gemini", re.I)}  # google also publishes hundreds of small research models
 
@@ -235,7 +236,7 @@ LITELLM_FAMILIES = re.compile(r"claude-|gpt-\d|gemini-|gemma-|llama-\d|muse-|gro
 def base_model(listing: str) -> str:
     """`us.anthropic.claude-opus-5-6-v1:0` and `opencode/claude-opus-5.6:batch` are both `claude-opus-5-6`."""
     name = listing.lower().lstrip("~").split("/")[-1].split(":")[0]
-    return canonical_id(re.sub(r"^(?:[a-z]{2,6}\.)?(?:anthropic|openai|google|meta|deepseek|mistral|qwen|xai)\.", "", name))
+    return canonical_id(re.sub(r"^(?:[a-z]{2,6}\.)?(?:anthropic|openai|google|meta|deepseek|mistral|qwen|xai|moonshotai|moonshot)\.", "", name))
 
 
 def infer_provider(model_id: str, default: str) -> str:
@@ -243,6 +244,7 @@ def infer_provider(model_id: str, default: str) -> str:
     for provider, words in (
         ("anthropic", ("claude",)), ("openai", ("openai/", "gpt-", "codex")), ("google", ("gemini", "gemma", "google/")),
         ("meta", ("llama", "muse-", "meta/")), ("open_weights", ("deepseek", "qwen", "mistral")),
+        ("xai", ("grok-", "x-ai/")), ("moonshot", ("kimi-", "moonshotai/")),
     ):
         if any(w in low for w in words):
             return provider
@@ -292,7 +294,7 @@ def _catalog_events(catalog: str, url: str, new: list[str], official: set[str], 
             bullets.append("**Official check:** Also in the lab's own releases or docs: " + ", ".join(f"`{m}`" for m in known[:6]))
         if unseen:
             bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " + ", ".join(f"`{m}`" for m in unseen[:6]))
-        lab = PROVIDER_LABELS[provider].split(" (")[0] if provider != catalog.lower() else "Other-Lab"
+        lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != catalog.lower() else "Other-Lab"
         events.append(AlertEvent(
             provider=provider, source=catalog.lower(), title=f"New {lab} Model Listed on {catalog}",
             subtitle=f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
