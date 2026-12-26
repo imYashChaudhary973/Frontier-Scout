@@ -293,7 +293,7 @@
     </div>
     <div class="live-chip">
       <span class="pulse"></span>
-      Synced · 2026-12-25T18:53:27Z
+      Synced · 2026-12-26T06:20:35Z
     </div>
   </header>
 
@@ -308,7 +308,7 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">OpenRouter Live Models</div>
-      <div class="kpi-val">490</div>
+      <div class="kpi-val">491</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Stealth / Preview Flagged</div>
@@ -316,11 +316,11 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">LiteLLM Cloud Keys</div>
-      <div class="kpi-val">7917</div>
+      <div class="kpi-val">7918</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
-      <div class="kpi-val">41</div>
+      <div class="kpi-val">42</div>
     </div>
   </section>
 
@@ -388,6 +388,26 @@
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
   <div id="alertsList">
+        <article class="alert-card" data-provider="openrouter" data-search="new openrouter model(s) live on openrouter tencent/hy4.1-flash:tee" style="border-left-color:#8b5cf6">
+          <div class="alert-head">
+            <div>
+              <h3>New Openrouter Model(s) Live on OpenRouter</h3>
+              <div class="subtitle">OpenRouter Public Catalog (<code>/api/v1/models</code>) · 2026-12-26T06:20:35Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Openrouter Model(s) Live on OpenRouter (OpenRouter Public Catalog (`/api/v1/models`)) — tencent/hy4.1-flash:tee [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Tencent: Hy4.1 flash (TEE)</strong> (<code>tencent/hy4.1-flash:tee</code>) · ctx <code>1048576</code> · $0.15/$0.60 per 1M</li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">tencent/hy4.1-flash:tee</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://openrouter.ai/models" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
         <article class="alert-card" data-provider="open_weights" data-search="new cloud / api model entries in litellm (open_weights) huawei_maas/deepseek-v4.1-flash-1214" style="border-left-color:#ec4899">
           <div class="alert-head">
             <div>
@@ -867,26 +887,6 @@
             <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
           </div>
         </article>
-        
-        <article class="alert-card" data-provider="openai" data-search="new cloud / api model entries in litellm (openai) bedrock_mantle/openai.gpt-6.2-cyber global.openai.gpt-6.2-cyber gpt-6.2-cyber us.openai.gpt-6.2-cyber" style="border-left-color:#10a37f">
-          <div class="alert-head">
-            <div>
-              <h3>New Cloud / API Model Entries in LiteLLM (Openai)</h3>
-              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-23T07:53:19Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-high">HIGH</span>
-              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Openai) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — bedrock_mantle/openai.gpt-6.2-cyber | global.openai.gpt-6.2-cyber | gpt-6.2-cyber | us.openai.gpt-6.2-cyber [Tracker by imYash973 · @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Registry Update:</strong> Added 4 new pricing &amp; context window entry(ies).</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">bedrock_mantle/openai.gpt-6.2-cyber</span><span class="pill">global.openai.gpt-6.2-cyber</span><span class="pill">gpt-6.2-cyber</span><span class="pill">us.openai.gpt-6.2-cyber</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Tracker by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
         </div>
 
   <h2 class="section-title">Newest Cross-Lab Drops &amp; Stealth Models (OpenRouter)</h2>
@@ -916,6 +916,14 @@
           <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
           <td class="mono">1,048,576</td>
           <td class="mono">$0.04 / $0.14</td>
+        </tr>
+        
+        <tr data-provider="openrouter" data-stealth="false" data-search="tencent/hy4.1-flash:tee tencent: hy4.1 flash (tee)">
+          <td><code>tencent/hy4.1-flash:tee</code> </td>
+          <td>Tencent: Hy4.1 flash (TEE)</td>
+          <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
+          <td class="mono">1,048,576</td>
+          <td class="mono">$0.15 / $0.60</td>
         </tr>
         
         <tr data-provider="openai" data-stealth="false" data-search="openai/gpt-6.2-cyber openai: gpt-6.2 cyber">
@@ -1012,14 +1020,6 @@
           <td><span class="prov-dot" style="background:#4285f4"></span>google</td>
           <td class="mono">1,048,576</td>
           <td class="mono">$0.75 / $3.75</td>
-        </tr>
-        
-        <tr data-provider="open_weights" data-stealth="false" data-search="mistralai/mistral-5-flash mistral: mistral 5 flash">
-          <td><code>mistralai/mistral-5-flash</code> </td>
-          <td>Mistral: Mistral 5 Flash</td>
-          <td><span class="prov-dot" style="background:#ec4899"></span>open_weights</td>
-          <td class="mono">1,048,576</td>
-          <td class="mono">$0.08 / $0.24</td>
         </tr>
         </tbody>
     </table>

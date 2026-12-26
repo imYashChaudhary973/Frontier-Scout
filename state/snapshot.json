@@ -683,7 +683,7 @@
     ]
   },
   "litellm": {
-    "total_registry_keys": 7917,
+    "total_registry_keys": 7918,
     "tracked_models": [
       "aiand/deepseek-ai/deepseek-v4-flash",
       "aiand/deepseek-ai/deepseek-v4-pro",
@@ -3751,6 +3751,7 @@
       "tencent/hy4",
       "tencent/hy4-flash",
       "tencent/hy4.1-flash",
+      "tencent/hy4.1-flash:tee",
       "thedrummer/cydonia-24b-v4.1",
       "thedrummer/skyfall-36b-v2",
       "thedrummer/unslopnemo-12b",
@@ -3849,6 +3850,16 @@
         "id": "tencent/hy4.1-flash",
         "name": "Tencent: Hy4.1 flash",
         "prompt_price": "$0.04",
+        "provider": "openrouter",
+        "stealth": false
+      },
+      {
+        "completion_price": "$0.60",
+        "context_length": 1048576,
+        "created": 1798084902,
+        "id": "tencent/hy4.1-flash:tee",
+        "name": "Tencent: Hy4.1 flash (TEE)",
+        "prompt_price": "$0.15",
         "provider": "openrouter",
         "stealth": false
       },
@@ -4021,16 +4032,6 @@
         "prompt_price": "$4.00",
         "provider": "openrouter",
         "stealth": false
-      },
-      {
-        "completion_price": "Free",
-        "context_length": 100000,
-        "created": 1797356898,
-        "id": "scaledown/toolcall-fast",
-        "name": "ScaleDown: Toolcall Fast",
-        "prompt_price": "$0.04",
-        "provider": "openrouter",
-        "stealth": false
       }
     ],
     "stealth_count": 43,
@@ -4076,7 +4077,7 @@
       "~z-ai/glm-flash-latest",
       "~z-ai/glm-flash-latest:tee"
     ],
-    "total_count": 490
+    "total_count": 491
   },
-  "updated_at": "2026-12-25T18:53:27Z"
+  "updated_at": "2026-12-26T06:20:35Z"
 }
