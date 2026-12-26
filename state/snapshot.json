@@ -3043,7 +3043,7 @@
       "gpt-daybreak-red-latest"
     ],
     "codex_npm_tags": {
-      "alpha": "0.181.0-alpha.22",
+      "alpha": "0.181.0-alpha.23",
       "beta": "0.1.2505172116",
       "latest": "0.180.0"
     },
@@ -4079,5 +4079,5 @@
     ],
     "total_count": 491
   },
-  "updated_at": "2026-12-26T06:20:35Z"
+  "updated_at": "2026-12-26T13:30:35Z"
 }
