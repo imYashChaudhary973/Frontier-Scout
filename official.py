@@ -1,0 +1,950 @@
+"""First-party model tracking: only files the labs publish themselves.
+
+How a model ID gets reported:
+  1. Every new version of every official source is scanned, not only the newest one, so a build
+     that ships and is replaced between two runs is still read.
+  2. The download is checked against the publisher's own checksum when one is published.
+  3. IDs must match the lab's naming grammar and be cleanly delimited. Test files, fixtures and
+     docs samples are skipped, because labs put fake models such as `gpt-99-sol` in them.
+  4. A new ID is looked up in the lab's own docs and news before it is called unannounced.
+  5. A scan that fails, or finds no model that is already known, counts as a failure. It is retried
+     on the next run and never saved as "no models".
+
+Tracker by imYash973.
+"""
+
+from __future__ import annotations
+
+import base64
+import concurrent.futures
+import functools
+import hashlib
+import html
+import io
+import re
+import tarfile
+import urllib.error
+import urllib.request
+import zipfile
+import zlib
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from typing import Any, Callable, Iterable, Optional
+
+try:
+    from compression import zstd  # Python 3.14+
+except ImportError:
+    zstd = None
+
+from common import AlertEvent, USER_AGENT, http_get, http_get_json, http_get_text, utc_now_iso
+
+Finding = dict[str, str]          # {"file": ..., "snippet": ...}
+Findings = dict[str, Finding]     # canonical model ID -> where it was found
+
+
+class SourceError(RuntimeError):
+    """An official source could not be read or verified."""
+
+
+class VersionGone(SourceError):
+    """The publisher removed this version, so retrying will never work."""
+
+
+# ---------------------------------------------------------------------------
+# Model ID grammar
+# ---------------------------------------------------------------------------
+
+_WORDS = rb"(?:-[a-z][a-z0-9]{1,14})"
+_DATE = rb"(?:-(?:20\d{6}|20\d\d-\d\d-\d\d|\d\d-20\d\d|\d\d-\d\d))?"
+
+# IDs that carry a version number. Safe to read from any official file.
+VERSIONED: dict[str, bytes] = {
+    "anthropic": (
+        rb"claude-(?:[a-z]{3,12}-\d{1,2}(?:[-.]\d{1,2}(?!\d))?|\d(?:-\d)?-[a-z]{3,12})"
+        rb"(?:-20\d{6})?" + _WORDS + rb"{0,2}(?:-v\d)?"
+    ),
+    "openai": (
+        rb"(?:gpt-\d(?:\.\d{1,2})?o?" + _WORDS + rb"{0,3}" + _DATE
+        + rb"|gpt-(?:image|realtime|audio|live|oss|transcribe)-\d{1,3}(?:\.\d)?b?" + _WORDS + rb"{0,2}" + _DATE
+        + rb"|sora-\d(?:\.\d)?" + _WORDS + rb"{0,2}" + _DATE + rb")"
+    ),
+    "google": (
+        rb"(?:gemini-\d(?:\.\d{1,2})?" + _WORDS + rb"{1,5}" + _DATE
+        + rb"|gemini-[a-z]{2,12}" + _WORDS + rb"{0,2}-\d(?:\.\d)?" + _WORDS + rb"{0,3}" + _DATE
+        + rb"|(?:veo|imagen|lyria|gemma)-\d(?:\.\d)?(?:-[a-z0-9]{1,14}){0,4})"
+    ),
+    "meta": rb"(?:muse-[a-z]{3,12}(?:-[a-z]{3,12})?-\d\.\d" + _WORDS + rb"{0,2}|llama-\d(?:\.\d)?(?:-[a-z0-9]{2,14}){1,4})",
+    "open_weights": (
+        rb"(?:deepseek-v\d(?:\.\d)?(?!\d)(?:-[a-z0-9]{2,14}){0,3}"
+        rb"|qwen\d(?:\.\d)?(?:-[a-z0-9]{2,14}){1,4}|qwen-[a-z]{2,12}-\d(?:\.\d)?(?:-[a-z0-9]{2,14}){0,3})"
+    ),
+}
+
+# Codename-style IDs without a version, such as `gemini-helium` or `gpt-daybreak-red-latest`. Too close
+# to ordinary strings to trust everywhere, so only files that define the lab's model list may add them.
+CODENAMES: dict[str, bytes] = {
+    "openai": rb"(?:(?:gpt|chatgpt|codex)(?:-[a-z][a-z0-9]{1,14}){1,3}|o\d(?:-[a-z]{2,10}){0,3})" + _DATE,
+    "google": rb"(?:gemini|nano-banana)(?:-[a-z][a-z0-9]{2,14}){1,3}",
+}
+
+# Real products, beta headers and placeholders that fit the grammar but are not models.
+NOT_MODELS = re.compile(
+    r"^(?:claude-(?:code|desktop|agent|api|sdk|cli|web|app|tag|plugin|skill|user|test)-"
+    r"|gemini-(?:cli|ide|api|test|sandbox|extension|code|runtime|enterprise|project|app)\b"
+    r"|(?:gpt|codex|chatgpt|gemini)-(?:test|synthetic|foo|bar|dev|local|custom|example|model|models|default|account|cli|api)\b"
+    r"|.*-(?:filled|outline|icon|base|md|json|html|js|ts|png|svg|test|tests|example|models|model|guide|prompting)$)"
+)
+
+TEST_PATH = re.compile(
+    r"(?:^|/)(?:tests?|__tests__|testing|test[-_]?utils|testdata|fixtures?|mocks?|__mocks__|evals?|examples?|samples?"
+    r"|docs?|benchmarks?|snapshots?|integration-tests|\.github)(?:/|$)"
+    r"|(?:[._-]tests?|\.spec|_test|\.integration)\.[a-z]+$|(?:^|/)(?:test_[^/]*|tests?\.rs|conftest\.py)$"
+    r"|(?:CHANGELOG|README|HISTORY|CONTRIBUTING)[^/]*$|\.(?:map|snap|lock|png|jpg|svg|wasm|woff2?)$",
+    re.IGNORECASE,
+)
+
+_QUOTE = rb"[\"'`]"
+_VENDOR = rb"(?:(?:[a-z]{2,6}\.)?(?:anthropic|openai|google|meta)[./])?"
+_LEFT_BINARY = rb"(?<![A-Za-z0-9_.\-])"
+_RIGHT_BINARY = rb"(?=[\"'`\x00\s,;:)\]}|@<]|\.md[\"'`\x00\s)])"
+_LEFT_DOC = rb"(?<![A-Za-z0-9_.\-#])"
+_RIGHT_DOC = rb"(?![A-Za-z0-9_\-]|\.[0-9])"
+
+
+@functools.lru_cache(maxsize=None)
+def _pattern(provider: str, mode: str) -> re.Pattern[bytes]:
+    body = VERSIONED[provider]
+    if mode == "typed" and provider in CODENAMES:
+        body = rb"(?:" + body + rb"|" + CODENAMES[provider] + rb")"
+    if mode in ("typed", "code"):
+        return re.compile(rb"(?<=[\"'`])" + _VENDOR + rb"(" + body + rb")(?=" + _QUOTE + rb"|@20)")
+    if mode == "enum":  # YAML enum entries are not quoted
+        return re.compile(rb"^\s*-\s+[\"']?(" + VERSIONED[provider] + rb"|" + CODENAMES[provider] + rb")[\"']?\s*$", re.M)
+    if mode == "binary":
+        return re.compile(_LEFT_BINARY + _VENDOR + rb"(" + body + rb")" + _RIGHT_BINARY)
+    if mode == "docs":
+        if provider in CODENAMES:  # in prose a codename must be written as code or as a models/ path
+            body = body + rb"|(?:(?<=`)|(?<=/models/)|(?<=models/))" + CODENAMES[provider] + rb"(?=[`)\s\"])"
+        return re.compile(_LEFT_DOC + rb"(" + body + rb")" + _RIGHT_DOC)
+    raise ValueError(mode)
+
+
+def canonical_id(raw: str) -> str:
+    """Collapse dated snapshots and cloud spellings onto one model ID."""
+    s = raw.lower().split("@")[0]
+    s = re.sub(r"\.md$", "", s)
+    s = re.sub(r"-v\d$", "", s)
+    if s.startswith(("claude-", "gpt-", "gemini-")):
+        s = re.sub(r"-(?:minimal|low|medium|high|xhigh)$", "", s)  # reasoning effort, not a model
+    s = re.sub(r"-(?:20\d{6}|20\d\d-\d\d-\d\d|\d\d-20\d\d|\d\d-\d\d)$", "", s)
+    if s.startswith("claude-"):
+        s = re.sub(r"-latest$", "", s.replace(".", "-"))
+    return s
+
+
+def _snippet(buf: bytes, start: int, end: int, pad: int = 60) -> str:
+    text = buf[max(0, start - pad): end + pad].decode("utf-8", "replace")
+    return re.sub(r"\s+", " ", re.sub(r"[^\x20-\x7e]+", " ", text)).strip()
+
+
+def extract_ids(buf: bytes, provider: str, mode: str, where: str = "") -> Findings:
+    """Return every well-formed model ID in `buf`, with the text around its first appearance."""
+    found: Findings = {}
+    for m in _pattern(provider, mode).finditer(buf):
+        mid = canonical_id(m.group(1).decode("ascii"))
+        if mid in found or NOT_MODELS.match(mid):
+            continue
+        found[mid] = {"file": where, "snippet": _snippet(buf, m.start(1), m.end(1))}
+    return found
+
+
+def is_glued(mid: str, known: Iterable[str]) -> bool:
+    """True for `gemini-3.5-flash-liteinvalid`: a known ID with the next string in the binary stuck to it."""
+    return any(mid != k and mid.startswith(k) and mid[len(k)].isalpha() for k in known)
+
+
+def unclear_ids(buf: bytes, provider: str, known: set[str]) -> dict[str, str]:
+    """Names in a compiled binary that look new but whose end cannot be read with certainty.
+
+    Go and Rust store strings back to back with no separator, so these are listed for a person to
+    check and never raise an alert.
+    """
+    vendor = {"google": rb"gemini", "openai": rb"gpt", "anthropic": rb"claude"}[provider]
+    out: dict[str, str] = {}
+    for m in re.finditer(rb"(?<![a-z0-9_.\-])" + vendor + rb"-\d[a-z0-9.\-]{2,48}", buf):
+        text = m.group(0).decode("ascii")
+        base = max((k for k in known if text.startswith(k)), key=len, default="")
+        rest = text[len(base):]
+        if base and (not re.match(r"[-.][a-z0-9]", rest) or re.match(r"-(?:minimal|low|medium|high|xhigh)", rest)):
+            continue
+        if re.match(VERSIONED[provider], m.group(0)) and canonical_id(text) not in known:
+            out.setdefault(text, _snippet(buf, m.start(), m.end(), 30))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Download and verification
+# ---------------------------------------------------------------------------
+
+def fetch(url: str, timeout: int = 60) -> bytes:
+    status, data = http_get(url, timeout=timeout)
+    if status in (404, 410):
+        raise VersionGone(f"HTTP {status} from {url}")
+    if status != 200 or not data:
+        raise SourceError(f"HTTP {status} from {url}")
+    return data
+
+
+def fetch_ranges(url: str, size: int, workers: int = 6, timeout: int = 120) -> bytes:
+    """Download a large file in parallel, then join it so nothing is split at a chunk border."""
+    step = max(1, -(-size // workers))
+
+    def part(start: int) -> bytes:
+        end = min(size, start + step) - 1
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Range": f"bytes={start}-{end}"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = resp.read()
+        if len(data) != end - start + 1:
+            raise SourceError(f"Short read from {url}")
+        return data
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        return b"".join(pool.map(part, range(0, size, step)))
+
+
+def check_digest(data: bytes, algo: str, expected: str, url: str) -> str:
+    """Compare with the publisher's checksum (hex, or base64 as npm and Electron publish it)."""
+    digest = hashlib.new(algo, data)
+    if expected.lower() != digest.hexdigest() and expected != base64.b64encode(digest.digest()).decode():
+        raise SourceError(f"{algo} mismatch for {url}")
+    return algo.upper().replace("SHA", "SHA-")
+
+
+class RemoteFile(io.RawIOBase):
+    """Read-only HTTP file, so single members can be pulled out of a very large ZIP."""
+
+    def __init__(self, url: str) -> None:
+        self.url, self.pos = url, 0
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            self.size = int(resp.headers["Content-Length"])
+
+    def seekable(self) -> bool:
+        return True
+
+    def readable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.pos
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        self.pos = offset + (0, self.pos, self.size)[whence]
+        return self.pos
+
+    def readinto(self, buf: Any) -> int:
+        if self.pos >= self.size:
+            return 0
+        end = min(self.size, self.pos + len(buf)) - 1
+        req = urllib.request.Request(self.url, headers={"User-Agent": USER_AGENT, "Range": f"bytes={self.pos}-{end}"})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = resp.read()
+        buf[: len(data)] = data
+        self.pos += len(data)
+        return len(data)
+
+
+# ---------------------------------------------------------------------------
+# Scanners: bytes in, model IDs out
+# ---------------------------------------------------------------------------
+
+ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
+
+CLAUDE_EXTRAS = {
+    "doc_guides": re.compile(rb"prompting-claude-[a-z]{3,12}-[0-9][0-9a-z-]{0,20}\.md"),
+    "prompt_bundles": re.compile(rb"\b[a-z][a-z0-9_]{2,40}_prompt_bundle\b"),
+    "fast_mode_flags": re.compile(rb"\b(?:opus|sonnet|haiku|fable|mythos)[0-9]{1,3}[A-Z][A-Za-z0-9_]{3,40}\b"),
+}
+
+
+def zstd_frames(data: bytes) -> Iterable[bytes]:
+    """Decompress every complete zstd frame embedded in a binary."""
+    if zstd is None:
+        raise SourceError("Python 3.14+ is needed to read compressed docs inside Claude Code")
+    pos = data.find(ZSTD_MAGIC)
+    while pos != -1:
+        for window in (2_000_000, 40_000_000):
+            dec = zstd.ZstdDecompressor()
+            try:
+                out = dec.decompress(data[pos: pos + window])
+            except zstd.ZstdError:
+                break
+            if dec.eof:
+                if len(out) >= 64:
+                    yield out
+                break
+        pos = data.find(ZSTD_MAGIC, pos + 4)
+
+
+def scan_claude_build(data: bytes) -> tuple[Findings, dict[str, list[str]]]:
+    extras: dict[str, set[str]] = {k: set() for k in CLAUDE_EXTRAS}
+    found: Findings = {}
+    for where, buf in [("claude", data)] + [("claude (embedded docs)", f) for f in zstd_frames(data)]:
+        for mid, ev in extract_ids(buf, "anthropic", "binary", where).items():
+            found.setdefault(mid, ev)
+        for key, pat in CLAUDE_EXTRAS.items():
+            extras[key].update(m.decode("ascii") for m in pat.findall(buf))
+    for guide in extras["doc_guides"]:
+        mid = canonical_id(guide.removeprefix("prompting-"))
+        found.setdefault(mid, {"file": "claude (embedded docs)", "snippet": guide})
+    return found, {k: sorted(v) for k, v in extras.items()}
+
+
+def _strip_rust_tests(buf: bytes) -> bytes:
+    cut = re.search(rb"#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*mod\s+\w+\s*\{", buf)
+    return buf[: cut.start()] if cut else buf
+
+
+def scan_archive(data: bytes, provider: str, typed: str = "", only: str = "") -> Findings:
+    """Scan an npm/PyPI/GitHub archive. `typed` marks files that define the lab's model list."""
+    found: Findings = {}
+    typed_re, only_re = re.compile(typed or r"(?!)"), re.compile(only or "")
+
+    def add(name: str, buf: bytes) -> None:
+        rel = name.split("/", 1)[-1]
+        if TEST_PATH.search(rel) or not only_re.search(rel):
+            return
+        if rel.endswith(".rs"):
+            buf = _strip_rust_tests(buf)
+        for mid, ev in extract_ids(buf, provider, "typed" if typed_re.search(rel) else "code", rel).items():
+            found.setdefault(mid, ev)
+
+    if data[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            for info in zf.infolist():
+                if not info.is_dir():
+                    add("wheel/" + info.filename, zf.read(info))
+    else:
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tf:
+            for member in tf:
+                if member.isfile() and (fh := tf.extractfile(member)):
+                    add(member.name, fh.read())
+    return found
+
+
+def scan_compiled(files: Iterable[tuple[str, bytes]], provider: str) -> tuple[Findings, dict[str, str]]:
+    """Scan compiled programs. Returns certain IDs, and unclear ones that need a person to look."""
+    found: Findings = {}
+    unclear: dict[str, str] = {}
+    for name, buf in files:
+        for mid, ev in extract_ids(buf, provider, "binary", name).items():
+            found.setdefault(mid, ev)
+        unclear.update(unclear_ids(buf, provider, set(found)))
+    return {m: e for m, e in found.items() if not is_glued(m, found)}, unclear
+
+
+def tar_files(data: bytes, min_size: int = 100_000) -> Iterable[tuple[str, bytes]]:
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tf:
+        for member in tf:
+            if member.isfile() and member.size > min_size and (fh := tf.extractfile(member)):
+                yield member.name, fh.read()
+
+
+def scan_app_zip(url: str, provider: str, members: str) -> Findings:
+    """Read only the app code out of a desktop app ZIP. Each member's CRC is checked on read."""
+    want, found = re.compile(members), {}
+    with zipfile.ZipFile(io.BufferedReader(RemoteFile(url), 16 << 20)) as zf:
+        names = [i.filename for i in zf.infolist() if want.search(i.filename)]
+        if not names:
+            raise SourceError(f"App layout changed: no {members} in {url}")
+        for name in names:
+            for mid, ev in extract_ids(zf.read(name), provider, "code", name).items():
+                found.setdefault(mid, ev)
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Sources
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Version:
+    name: str
+    published: str = ""
+    meta: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ScanResult:
+    ids: Findings
+    verified: str = ""
+    url: str = ""
+    extras: dict[str, list[str]] = field(default_factory=dict)
+    unclear: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
+class Source:
+    id: str
+    provider: str
+    label: str
+    versions: Callable[[], list[Version]]            # oldest first
+    scan: Callable[[Version], ScanResult]
+    heavy: bool = False
+    page: bool = False                               # a live page: one rolling version
+
+
+def _iso(ts: str) -> str:
+    try:
+        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        try:
+            dt = parsedate_to_datetime(ts)
+        except (TypeError, ValueError):
+            return ts
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _npm(package: str) -> dict[str, Any]:
+    status, data = http_get_json(f"https://registry.npmjs.org/{package}", timeout=40)
+    if status != 200 or not isinstance(data, dict) or not data.get("versions"):
+        raise SourceError(f"npm registry HTTP {status} for {package}")
+    return data
+
+
+def npm_source(sid: str, provider: str, package: str, typed: str = "") -> Source:
+    def versions() -> list[Version]:
+        data = _npm(package)
+        out = [
+            Version(v, _iso(data["time"].get(v, "")), {"url": d["dist"]["tarball"], "integrity": d["dist"].get("integrity", "")})
+            for v, d in data["versions"].items()
+        ]
+        return sorted(out, key=lambda v: v.published)
+
+    def scan(v: Version) -> ScanResult:
+        blob = fetch(v.meta["url"], timeout=120)
+        algo, _, want = v.meta["integrity"].partition("-")
+        verified = check_digest(blob, algo, want, v.meta["url"]) if want else ""
+        return ScanResult(scan_archive(blob, provider, typed), verified, f"https://www.npmjs.com/package/{package}/v/{v.name}")
+
+    return Source(sid, provider, f"{package} (npm)", versions, scan)
+
+
+def pypi_source(sid: str, provider: str, package: str, typed: str = "") -> Source:
+    def versions() -> list[Version]:
+        status, data = http_get_json(f"https://pypi.org/pypi/{package}/json", timeout=40)
+        if status != 200 or not data:
+            raise SourceError(f"PyPI HTTP {status} for {package}")
+        out = []
+        for name, files in data["releases"].items():
+            files = [f for f in files if not f.get("yanked")]
+            pick = next((f for f in files if f["packagetype"] == "sdist"), files[0] if files else None)
+            if pick:
+                out.append(Version(name, _iso(pick["upload_time_iso_8601"]), {"url": pick["url"], "sha256": pick["digests"]["sha256"]}))
+        return sorted(out, key=lambda v: v.published)
+
+    def scan(v: Version) -> ScanResult:
+        blob = fetch(v.meta["url"], timeout=120)
+        verified = check_digest(blob, "sha256", v.meta["sha256"], v.meta["url"])
+        return ScanResult(scan_archive(blob, provider, typed), verified, f"https://pypi.org/project/{package}/{v.name}/")
+
+    return Source(sid, provider, f"{package} (PyPI)", versions, scan)
+
+
+def github_source(sid: str, provider: str, repo: str, branch: str = "main", typed: str = "", only: str = "") -> Source:
+    """The lab's own repository, which usually shows a change before the package ships."""
+
+    def versions() -> list[Version]:
+        feed = fetch(f"https://github.com/{repo}/commits/{branch}.atom", timeout=30).decode("utf-8", "replace")
+        m = re.search(r"Commit/([0-9a-f]{40}).*?<updated>([^<]+)</updated>", feed, re.S)
+        if not m:
+            raise SourceError(f"No commits in the feed for {repo}@{branch}")
+        return [Version(m.group(1)[:12], _iso(m.group(2)), {"sha": m.group(1)})]
+
+    def scan(v: Version) -> ScanResult:
+        blob = fetch(f"https://codeload.github.com/{repo}/tar.gz/{v.meta['sha']}", timeout=120)
+        return ScanResult(scan_archive(blob, provider, typed, only), "", f"https://github.com/{repo}/tree/{v.meta['sha']}")
+
+    label = f"github.com/{repo}" + ("" if branch == "main" else f" ({branch} branch)")
+    return Source(sid, provider, label, versions, scan)
+
+
+def docs_source(sid: str, provider: str, label: str, url: str, pattern: str = "") -> Source:
+    """An official model page. The version is a hash of the IDs on it, so layout changes are ignored."""
+
+    def read() -> Findings:
+        blob = fetch(url, timeout=60)
+        if pattern:
+            return {
+                canonical_id(m.group(1).decode()): {"file": url, "snippet": _snippet(blob, m.start(1), m.end(1))}
+                for m in re.finditer(pattern.encode(), blob)
+            }
+        return extract_ids(blob, provider, "docs", url)
+
+    cache: dict[str, Findings] = {}
+
+    def versions() -> list[Version]:
+        cache["ids"] = read()
+        digest = hashlib.sha256("\n".join(sorted(cache["ids"])).encode()).hexdigest()[:12]
+        return [Version(digest, utc_now_iso())]
+
+    return Source(sid, provider, label, versions, lambda v: ScanResult(cache["ids"], "", url), page=True)
+
+
+# --- Claude Code: Anthropic's own release bucket, including builds that are not public yet ---
+
+CLAUDE_RELEASES = "https://downloads.claude.ai/claude-code-releases"
+
+
+def claude_manifest(version: str) -> Optional[dict[str, Any]]:
+    status, man = http_get_json(f"{CLAUDE_RELEASES}/{version}/manifest.json")
+    if status in (403, 404):
+        return None
+    if status != 200 or not isinstance(man, dict):
+        raise SourceError(f"Claude Code manifest {version}: HTTP {status}")
+    return man
+
+
+def _staged_candidates(newest: str) -> list[str]:
+    major, minor, patch = (int(x) for x in newest.split("."))
+    return [f"{major}.{minor}.{patch + d}" for d in range(1, 6)] + [f"{major}.{minor + 1}.0", f"{major + 1}.0.0"]
+
+
+def claude_code_versions() -> list[Version]:
+    data = _npm("@anthropic-ai/claude-code")
+    out = [Version(v, _iso(data["time"].get(v, ""))) for v in data["versions"] if re.fullmatch(r"\d+\.\d+\.\d+", v)]
+    out.sort(key=lambda v: tuple(int(x) for x in v.name.split(".")))
+    for cand in _staged_candidates(out[-1].name):
+        if man := claude_manifest(cand):
+            out.append(Version(cand, _iso(man.get("buildDate", "")), {"staged": True}))
+    return out
+
+
+@functools.lru_cache(maxsize=2)
+def _claude_scan(version: str) -> ScanResult:
+    man = claude_manifest(version)
+    if man is None:
+        raise VersionGone(f"Claude Code {version} is no longer in the release bucket")
+    platform = "linux-x64" if "linux-x64" in man["platforms"] else next(iter(man["platforms"]))
+    info = man["platforms"][platform]
+    url = f"{CLAUDE_RELEASES}/{version}/{platform}/{info['binary']}"
+    blob = fetch_ranges(url, int(info["size"]))
+    verified = check_digest(blob, "sha256", info["checksum"], url)
+    ids, extras = scan_claude_build(blob)
+    return ScanResult(ids, verified, f"{CLAUDE_RELEASES}/{version}/manifest.json", extras)
+
+
+# --- Desktop apps and Antigravity ---
+
+def _claude_desktop_versions() -> list[Version]:
+    status, data = http_get_json("https://downloads.claude.ai/releases/darwin/universal/RELEASES.json")
+    if status != 200 or not data:
+        raise SourceError(f"Claude Desktop feed HTTP {status}")
+    return [Version(r["version"], _iso(r["updateTo"]["pub_date"]), {"url": r["updateTo"]["url"]}) for r in data["releases"]]
+
+
+def _codex_app_versions() -> list[Version]:
+    feed = fetch("https://persistent.oaistatic.com/codex-app-prod/appcast.xml").decode("utf-8", "replace")
+    out = []
+    for item in re.findall(r"<item>(.*?)</item>", feed, re.S):
+        title = re.search(r"<title>([^<]+)", item)
+        url = re.search(r'url="(https://[^"]+\.zip)"', item)
+        date = re.search(r"<pubDate>([^<]+)", item)
+        if title and url:
+            out.append(Version(title.group(1).strip(), _iso(date.group(1)) if date else "", {"url": url.group(1)}))
+    if not out:
+        raise SourceError("Codex app feed has no releases")
+    return sorted(out, key=lambda v: v.published)
+
+
+def _app_source(sid: str, provider: str, label: str, versions: Callable[[], list[Version]], members: str) -> Source:
+    return Source(sid, provider, label, versions, lambda v: ScanResult(scan_app_zip(v.meta["url"], provider, members), "", v.meta["url"]), heavy=True)
+
+
+def _antigravity_cli_versions() -> list[Version]:
+    url = "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+    status, man = http_get_json(url)
+    if status != 200 or not man:
+        raise SourceError(f"Antigravity CLI manifest HTTP {status}")
+    return [Version(man["version"], "", {"url": man["url"], "sha512": man["sha512"]})]
+
+
+def _antigravity_cli_scan(v: Version) -> ScanResult:
+    blob = fetch(v.meta["url"], timeout=120)
+    verified = check_digest(blob, "sha512", v.meta["sha512"], v.meta["url"])
+    ids, unclear = scan_compiled(tar_files(blob), "google")
+    return ScanResult(ids, verified, v.meta["url"], unclear=unclear)
+
+
+def _antigravity_app_versions() -> list[Version]:
+    url = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-arm64-mac.yml"
+    text = fetch(url).decode("utf-8", "replace")
+    fields = dict(re.findall(r"^\s*(?:- )?(version|url|sha512|size): (\S+)", text, re.M))
+    if not {"version", "url", "sha512", "size"} <= fields.keys():
+        raise SourceError("Antigravity desktop manifest changed format")
+    return [Version(fields["version"], "", fields)]
+
+
+def _antigravity_app_scan(v: Version) -> ScanResult:
+    blob = fetch_ranges(v.meta["url"], int(v.meta["size"]))
+    verified = check_digest(blob, "sha512", v.meta["sha512"], v.meta["url"])
+    with zipfile.ZipFile(io.BytesIO(blob)) as zf:
+        names = [i.filename for i in zf.infolist() if re.search(r"/(?:language_server[^/]*|app\.asar)$", i.filename)]
+        ids, unclear = scan_compiled(((n, zf.read(n)) for n in names), "google")
+    return ScanResult(ids, verified, v.meta["url"], unclear=unclear)
+
+
+def _openapi_source() -> Source:
+    base = github_source("openai_openapi", "openai", "openai/openai-openapi")
+
+    def scan(v: Version) -> ScanResult:
+        blob = fetch(f"https://raw.githubusercontent.com/openai/openai-openapi/{v.meta['sha']}/openapi.yaml")
+        return ScanResult(extract_ids(blob, "openai", "enum", "openapi.yaml"), "", f"https://github.com/openai/openai-openapi/blob/{v.meta['sha']}/openapi.yaml")
+
+    base.scan, base.label = scan, "OpenAI API spec (openapi.yaml)"
+    return base
+
+
+OPENAI_TYPES = r"(?:^|/)resources/.*\.d\.ts$|(?:^|/)src/resources/.*\.ts$|(?:^|/)openai/types/.*\.py$|models-manager/models\.json$"
+GOOGLE_TYPES = r"(?:^|/)dist/genai\.d\.ts$|(?:^|/)src/gaos/models/.*\.ts$|_gaos/types/.*\.py$|(?:^|/)_interactions/.*\.py$"
+
+SOURCES: list[Source] = [
+    Source("claude_code", "anthropic", "Claude Code build", claude_code_versions, lambda v: _claude_scan(v.name), heavy=True),
+    _app_source("claude_desktop", "anthropic", "Claude desktop app", _claude_desktop_versions, r"/Resources/(?:app|ion-dist)\.asar$"),
+    npm_source("claude_agent_sdk", "anthropic", "@anthropic-ai/claude-agent-sdk"),
+    npm_source("anthropic_npm", "anthropic", "@anthropic-ai/sdk"),
+    pypi_source("anthropic_pypi", "anthropic", "anthropic"),
+    github_source("anthropic_github", "anthropic", "anthropics/anthropic-sdk-typescript"),
+    docs_source("claude_docs", "anthropic", "Claude model docs", "https://platform.claude.com/docs/en/models/overview.md"),
+
+    github_source("codex_github", "openai", "openai/codex", typed=OPENAI_TYPES, only=r"^codex-rs/"),
+    _app_source("codex_app", "openai", "Codex desktop app", _codex_app_versions, r"/Resources/(?:app|webview)\.asar$"),
+    npm_source("openai_npm", "openai", "openai", typed=OPENAI_TYPES),
+    pypi_source("openai_pypi", "openai", "openai", typed=OPENAI_TYPES),
+    github_source("openai_github", "openai", "openai/openai-node", typed=OPENAI_TYPES),
+    _openapi_source(),
+    docs_source("openai_docs", "openai", "OpenAI model docs", "https://developers.openai.com/api/docs/models/all.md", r"/models/([a-z0-9.-]+?)(?:\.md)?[)\s]"),
+
+    github_source("gemini_cli_github", "google", "google-gemini/gemini-cli", only=r"^packages/"),
+    npm_source("genai_npm", "google", "@google/genai", typed=GOOGLE_TYPES),
+    pypi_source("genai_pypi", "google", "google-genai", typed=GOOGLE_TYPES),
+    github_source("genai_github", "google", "googleapis/js-genai", typed=GOOGLE_TYPES),
+    pypi_source("antigravity_pypi", "google", "google-antigravity"),
+    Source("antigravity_cli", "google", "Antigravity CLI", _antigravity_cli_versions, _antigravity_cli_scan, heavy=True),
+    Source("antigravity_app", "google", "Antigravity desktop app", _antigravity_app_versions, _antigravity_app_scan, heavy=True),
+    docs_source("gemini_docs", "google", "Gemini API model docs", "https://aistudio.google.com/docs/models.md"),
+    docs_source("gemini_changelog", "google", "Gemini API changelog", "https://aistudio.google.com/docs/changelog.md"),
+
+    docs_source("meta_docs", "meta", "Meta model docs", "https://dev.meta.ai/docs/models"),
+    docs_source("deepseek_docs", "open_weights", "DeepSeek API docs", "https://api-docs.deepseek.com/quick_start/pricing"),
+    docs_source("mistral_docs", "open_weights", "Mistral model docs", "https://docs.mistral.ai/llms.txt", r"/models/([a-z0-9.-]+?)\.md"),
+    docs_source("qwen_docs", "open_weights", "Qwen model docs", "https://www.alibabacloud.com/help/en/model-studio/models"),
+]
+
+# Pages that settle whether a lab has already announced something.
+ANNOUNCEMENTS: dict[str, list[str]] = {
+    "anthropic": [
+        "https://platform.claude.com/docs/en/models/overview.md",
+        "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+        "https://platform.claude.com/docs/en/release-notes/overview.md",
+        "https://www.anthropic.com/sitemap.xml",
+    ],
+    "openai": [
+        "https://developers.openai.com/api/docs/models/all.md",
+        "https://developers.openai.com/api/docs/changelog.md",
+        "https://developers.openai.com/api/docs/deprecations.md",
+        "https://learn.chatgpt.com/docs/models.md",
+        "https://openai.com/news/rss.xml",
+    ],
+    "google": [
+        "https://aistudio.google.com/docs/models.md",
+        "https://aistudio.google.com/docs/changelog.md",
+        "https://aistudio.google.com/docs/deprecations.md",
+        "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/release-notes",
+        "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+        "https://blog.google/innovation-and-ai/models-and-research/gemini-models/rss/",
+        "https://deepmind.google/blog/rss.xml",
+    ],
+    "meta": ["https://dev.meta.ai/docs/models", "https://dev.meta.ai/llms.txt"],
+    "open_weights": ["https://api-docs.deepseek.com/quick_start/pricing", "https://api-docs.deepseek.com/updates", "https://docs.mistral.ai/llms.txt", "https://www.alibabacloud.com/help/en/model-studio/models"],
+}
+
+LAB_NAMES = {"anthropic": "Claude", "openai": "OpenAI", "google": "Gemini", "meta": "Meta", "open_weights": "Open-Weight"}
+
+
+# ---------------------------------------------------------------------------
+# Has the lab already announced it?
+# ---------------------------------------------------------------------------
+
+def _plain(text: str) -> str:
+    """Lower-case text with versions kept whole, so 'Claude Opus 5.6' and 'claude-opus-5-6' compare equal."""
+    text = re.sub(r"<[^>]+>", " ", html.unescape(text)).lower()
+    text = re.sub(r"(?<=\d)[.\-](?=\d)", "_", text)
+    return " " + re.sub(r"[^a-z0-9_]+", " ", text) + " "
+
+
+def _name_forms(mid: str) -> list[str]:
+    """Public names a model could be announced under, most specific first."""
+    words = _plain(mid).split()
+    vendor, rest = words[0], words[1:]
+    version = next((w for w in rest if w[0].isdigit()), "")
+    names = [w for w in rest if w != version]
+    forms = [" ".join([vendor, version, *names]), " ".join([vendor, *names, version])]
+    if names:
+        forms += [f"{vendor} {version} {names[0]}", f"{vendor} {names[0]} {version}"]
+        if vendor == "gemini" and not re.match(r"(?:pro|flash|live|ultra|nano|omni)$", names[0]):
+            forms.append(f"{vendor} {names[0]}")  # Google announces codenames without the number
+    return list(dict.fromkeys(" ".join(f.split()) for f in forms))
+
+
+@dataclass
+class Announced:
+    status: str        # documented | family | none | unknown
+    url: str = ""
+    name: str = ""
+
+
+def check_announced(mid: str, pages: dict[str, str], complete: bool) -> Announced:
+    """Look an ID up in the lab's own docs and news. `pages` maps URL -> _plain() text."""
+    needle = f" {_plain(mid).strip()} "
+    for url, text in pages.items():
+        if needle in text:
+            return Announced("documented", url, mid)
+    for i, form in enumerate(_name_forms(mid)):
+        for url, text in pages.items():
+            if f" {form} " in text:
+                return Announced("documented" if i < 2 else "family", url, form.replace("_", "."))
+    return Announced("none" if complete else "unknown")
+
+
+def load_announcements(providers: set[str]) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
+    jobs = [(p, u) for p in sorted(providers) for u in ANNOUNCEMENTS[p]]
+
+    def get(job: tuple[str, str]) -> tuple[str, str, str, str]:
+        provider, url = job
+        try:
+            blob = fetch(url, timeout=45)
+            if blob[:2] == b"\x1f\x8b":
+                blob = zlib.decompress(blob, 31)
+            return provider, url, _plain(blob.decode("utf-8", "replace")), ""
+        except Exception as exc:
+            return provider, url, "", str(exc)
+
+    pages: dict[str, dict[str, str]] = {p: {} for p in providers}
+    errors: dict[str, str] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for provider, url, text, err in pool.map(get, jobs):
+            if err:
+                errors[url] = err
+            else:
+                pages[provider][url] = text
+    return pages, errors
+
+
+# ---------------------------------------------------------------------------
+# Engine
+# ---------------------------------------------------------------------------
+
+MAX_HEAVY_PER_RUN = 4
+
+
+@dataclass
+class Scanned:
+    source: Source
+    version: Version
+    result: ScanResult
+    baseline: bool
+
+
+def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[list[Scanned], dict[str, Any]]:
+    """Scan every version published since the last good scan. Stops at the first failure so it is retried."""
+    now = utc_now_iso()
+    health: dict[str, Any] = {"label": src.label, "provider": src.provider, "checked_at": now, "ok": True, "error": ""}
+    done: list[Scanned] = []
+    try:
+        versions = src.versions()
+        if not versions:
+            raise SourceError("The source lists no versions")
+        scanned = st.get("scanned", [])
+        baseline = not scanned
+        if baseline:
+            todo = [v for v in versions if not v.meta.get("staged")][-1:]  # staged builds are compared next run
+        elif src.page or len(versions) == 1:
+            todo = [v for v in versions if v.name != scanned[-1]]
+        else:
+            seen, floor = set(scanned), st.get("floor", "")
+            todo = [v for v in versions if v.name not in seen and (v.meta.get("staged") or v.published > floor)]
+        if src.heavy and len(todo) > MAX_HEAVY_PER_RUN:
+            health["pending"] = len(todo) - MAX_HEAVY_PER_RUN
+            todo = todo[:MAX_HEAVY_PER_RUN]
+        for v in todo:
+            try:
+                result = src.scan(v)
+            except VersionGone as exc:
+                health.setdefault("skipped", []).append(f"{v.name}: {exc}"[:200])
+                continue
+            if not result.ids:
+                raise SourceError(f"{v.name}: no model IDs found, so the file layout probably changed")
+            if known and not known & result.ids.keys():
+                raise SourceError(f"{v.name}: none of the known models were found, so the scan is not trusted")
+            done.append(Scanned(src, v, result, baseline))
+        health["version"] = done[-1].version.name if done else (scanned or [""])[-1]
+        health["ids"] = len(done[-1].result.ids) if done else st.get("health", {}).get("ids", 0)
+    except Exception as exc:
+        health.update(ok=False, error=f"{type(exc).__name__}: {exc}"[:300])
+        health["version"] = done[-1].version.name if done else (st.get("scanned") or [""])[-1]
+        health["ids"] = st.get("health", {}).get("ids", 0)
+    return done, health
+
+
+def _merge(ledger: dict[str, Any], scans: list[Scanned]) -> tuple[dict[str, list[tuple[Scanned, str]]], dict[str, dict[str, list[str]]]]:
+    """Add scans to the ledger. Returns each new model's sightings, and new Claude Code docs/flags per build."""
+    models = ledger.setdefault("models", {})
+    fresh: dict[str, list[tuple[Scanned, str]]] = {}
+    extras_new: dict[str, dict[str, list[str]]] = {}
+    for sc in sorted(scans, key=lambda s: s.version.published or utc_now_iso()):
+        lab = models.setdefault(sc.source.provider, {})
+        st = ledger.setdefault("sources", {}).setdefault(sc.source.id, {})
+        when = sc.version.published or utc_now_iso()
+        for mid, ev in sorted(sc.result.ids.items()):
+            entry = lab.get(mid)
+            if entry is None:
+                entry = lab[mid] = {"first_seen": when, "source": sc.source.id, "version": sc.version.name, "url": sc.result.url,
+                                    "file": ev["file"], "snippet": ev["snippet"], "baseline": sc.baseline, "seen_in": {}}
+                if not sc.baseline:
+                    fresh[mid] = []
+            if sc.source.id not in entry["seen_in"]:
+                entry["seen_in"][sc.source.id] = sc.version.name
+                if mid in fresh:
+                    fresh[mid].append((sc, mid))
+        if sc.result.unclear or st.get("unclear"):
+            st["unclear"] = {t: s for t, s in sc.result.unclear.items() if unclear_ids(t.encode(), sc.source.provider, set(lab))}
+        if sc.result.extras:
+            old = st.get("extras", {})
+            if old:
+                extras_new[sc.version.name] = {k: sorted(set(v) - set(old.get(k, []))) for k, v in sc.result.extras.items()}
+            st["extras"] = sc.result.extras
+        st["scanned"] = (st.get("scanned", []) + [sc.version.name])[-60:]
+        st["floor"] = max(st.get("floor", ""), sc.version.published if not sc.version.meta.get("staged") else "")
+    return fresh, extras_new
+
+
+def _event(sc: Scanned, mids: list[str], status: Announced, fresh: dict[str, list[tuple[Scanned, str]]], extras: dict[str, list[str]]) -> AlertEvent:
+    lab = LAB_NAMES[sc.source.provider]
+    v, res = sc.version, sc.result
+    title, severity = {
+        "documented": (f"New {lab} Model in Official Sources", "high"),
+        "family": (f"New {lab} Model Variant Spotted", "high"),
+        "none": (f"Unannounced {lab} Model ID Spotted", "critical"),
+        "unknown": (f"New {lab} Model ID Spotted", "high"),
+    }[status.status]
+    staged = " (staged)" if v.meta.get("staged") else ""
+    bullets = []
+    for mid in mids[:6]:
+        ev = res.ids[mid]
+        bullets.append(f"**Found:** `{mid}` in `{ev['file']}`")
+    if len(mids) > 6:
+        bullets.append(f"**Plus:** {len(mids) - 6} more, listed below")
+    when = f"published {v.published}" if v.published and not sc.source.page else f"seen {utc_now_iso()}"
+    bullets.append(f"**Source:** {sc.source.label} `{v.name}`{staged}, {when}" if not sc.source.page else f"**Source:** {sc.source.label}, {when}")
+    if res.verified:
+        bullets.append(f"**Verified:** The download matches the publisher's {res.verified} checksum")
+    others = sorted({s.source.label for mid in mids for s, _ in fresh[mid] if s.source.id != sc.source.id})
+    if others:
+        bullets.append("**Also in:** " + ", ".join(others))
+    bullets.append({
+        "documented": f"**Official:** Already on the lab's own site: {status.url}",
+        "family": f"**Not documented:** `{status.name}` is public ({status.url}), but this exact ID is not",
+        "none": "**Not announced:** No mention in the lab's own docs or news feeds",
+        "unknown": "**Unconfirmed:** Some of the lab's docs could not be read, so this may already be announced",
+    }[status.status])
+    return AlertEvent(
+        provider=sc.source.provider, source=sc.source.id, title=title,
+        subtitle=f"{sc.source.label} `{v.name}`{staged}" if not sc.source.page else sc.source.label,
+        bullets=bullets, models=mids, flags=[x for vals in extras.values() for x in vals][:15],
+        url=res.url, severity=severity,
+    )
+
+
+def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[list[Source]] = None) -> list[AlertEvent]:
+    """Scan every official source, update `ledger` in place and return alerts for model IDs never seen before."""
+    chosen = [s for s in (SOURCES if sources is None else sources) if s.provider in providers]
+    known = {p: set(ledger.get("models", {}).get(p, {})) for p in providers}
+    states = ledger.setdefault("sources", {})
+    scans: list[Scanned] = []
+
+    # Large builds are held in memory, so only two run at once.
+    with concurrent.futures.ThreadPoolExecutor(2) as big, concurrent.futures.ThreadPoolExecutor(8) as small:
+        futures = {
+            s.id: (big if s.heavy else small).submit(_process_source, s, states.get(s.id, {}), known[s.provider]) for s in chosen
+        }
+        for sid, fut in futures.items():
+            done, health = fut.result()
+            scans.extend(done)
+            states.setdefault(sid, {})["health"] = health
+
+    fresh, extras_new = _merge(ledger, scans)
+    undocumented = {
+        (p, mid) for p in providers for mid, e in ledger.get("models", {}).get(p, {}).items() if e.get("status") in ("none", "family", "unknown")
+    }
+    labs = {sc.source.provider for hits in fresh.values() for sc, _ in hits} | {p for p, _ in undocumented}
+    if not labs:
+        return []
+    pages, errors = load_announcements(labs)
+    ledger["announcement_errors"] = errors
+    complete = {p: not any(u in errors for u in ANNOUNCEMENTS[p]) for p in labs}
+
+    events: list[AlertEvent] = []
+    groups: dict[tuple[str, str, str], tuple[Scanned, list[str], Announced]] = {}
+    for mid, hits in fresh.items():
+        sc = hits[0][0]
+        provider = sc.source.provider
+        on_page = next((s for s, _ in hits if s.source.page), None)
+        status = Announced("documented", on_page.result.url, mid) if on_page else check_announced(mid, pages[provider], complete[provider])
+        ledger["models"][provider][mid].update(status=status.status, announced_url=status.url)
+        key = (sc.source.id, sc.version.name, status.status)
+        groups.setdefault(key, (sc, [], status))[1].append(mid)
+    for sc, mids, status in groups.values():
+        extras = extras_new.get(sc.version.name, {}) if sc.source.id == "claude_code" else {}
+        events.append(_event(sc, sorted(mids), status, fresh, extras))
+
+    # Something spotted earlier has now been announced.
+    labels = {src.id: src.label for src in SOURCES}
+    confirmed: dict[str, list[str]] = {}
+    for provider, mid in sorted(undocumented):
+        entry = ledger["models"][provider][mid]
+        status = check_announced(mid, pages[provider], complete[provider])
+        if status.status == "documented":
+            entry.update(status="documented", announced_url=status.url, announced_at=utc_now_iso())
+            confirmed.setdefault(provider, []).append(mid)
+        elif status.status != "unknown":
+            entry.update(status=status.status, announced_url=status.url)
+    for provider, mids in confirmed.items():
+        entries = [ledger["models"][provider][m] for m in mids]
+        events.append(AlertEvent(
+            provider=provider, source="official_confirmation", title=f"{LAB_NAMES[provider]} Models Now Official" if len(mids) > 1 else f"{LAB_NAMES[provider]} Model Now Official",
+            subtitle="On the lab's own site", models=mids, url=entries[0]["announced_url"], severity="high",
+            bullets=[f"**`{m}`:** first spotted {e['first_seen']} in {labels.get(e['source'], e['source'])} `{e['version']}`, now at {e['announced_url']}"
+                     for m, e in zip(mids, entries)],
+        ))
+    return events
+
+
+def replay(source_id: str, old: str, new: str) -> dict[str, Any]:
+    """Compare two published versions of one source, to check the tracker against a known release."""
+    src = next((s for s in SOURCES if s.id == source_id), None)
+    if src is None:
+        raise SourceError(f"Unknown source {source_id}. Choose from: {', '.join(s.id for s in SOURCES)}")
+    by_name = {v.name: v for v in src.versions()}
+    for name in (old, new):
+        if name not in by_name:
+            raise SourceError(f"{source_id} has no version {name}")
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        a, b = pool.map(src.scan, (by_name[old], by_name[new]))
+    return {
+        "added": {m: b.ids[m] for m in sorted(b.ids.keys() - a.ids.keys())},
+        "removed": sorted(a.ids.keys() - b.ids.keys()),
+        "published": by_name[new].published, "verified": b.verified, "url": b.url,
+        "extras": {k: sorted(set(v) - set(a.extras.get(k, []))) for k, v in b.extras.items()},
+    }

@@ -17,7 +17,6 @@
     --google: #4285f4;
     --meta: #0668e1;
     --open_weights: #ec4899;
-    --openrouter: #8b5cf6;
     --accent: #6366f1;
     --warn: #f59e0b;
   }
@@ -210,7 +209,7 @@
   .alert-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-left: 4px solid var(--openrouter);
+    border-left: 4px solid #8b5cf6;
     border-radius: 10px;
     padding: 16px 18px;
     margin-bottom: 12px;
@@ -244,11 +243,6 @@
   th { background: var(--surface-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
   tr:last-child td { border-bottom: none; }
   .prov-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-  .tag-stealth {
-    display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800;
-    padding: 1px 6px; border-radius: 999px;
-    background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45);
-  }
   .empty { background: var(--surface); border: 1px dashed var(--border); padding: 18px; border-radius: 10px; color: var(--muted); }
 
   /* Branded Footer */
@@ -278,6 +272,11 @@
     background: linear-gradient(135deg, var(--anthropic), var(--accent));
     color: #fff;
   }
+  .tag-stealth {
+    display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800;
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45);
+  }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -288,12 +287,12 @@
       <img src="assets/logo.png" alt="imYash973" style="width:42px;height:42px;border-radius:11px;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" />
       <div>
         <h1>Frontier AI Model &amp; Leak Tracker</h1>
-        <div class="brand-sub">Tracker by imYash973 · <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a> · Anthropic, OpenAI, Google, Meta, DeepSeek, Qwen, Mistral &amp; Cloud Gateways</div>
+        <div class="brand-sub">Tracker by imYash973 · <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a> · Anthropic, OpenAI, Google, Meta, DeepSeek, Qwen &amp; Mistral · Official sources + OpenRouter &amp; LiteLLM</div>
       </div>
     </div>
     <div class="live-chip">
       <span class="pulse"></span>
-      Synced · 2026-12-26T13:30:35Z
+      Synced · 2026-12-26T19:54:50Z
     </div>
   </header>
 
@@ -303,20 +302,24 @@
       <div class="kpi-val hot">0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Labs &amp; Feeds Monitored</div>
-      <div class="kpi-val">7</div>
+      <div class="kpi-label">Official Sources OK</div>
+      <div class="kpi-val">27/27</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">OpenRouter Live Models</div>
-      <div class="kpi-val">491</div>
+      <div class="kpi-label">Known Model IDs</div>
+      <div class="kpi-val">416</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Stealth / Preview Flagged</div>
-      <div class="kpi-val">43</div>
+      <div class="kpi-label">New Since Baseline</div>
+      <div class="kpi-val">0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">LiteLLM Cloud Keys</div>
-      <div class="kpi-val">7918</div>
+      <div class="kpi-label">Not Announced</div>
+      <div class="kpi-val">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">OpenRouter / LiteLLM</div>
+      <div class="kpi-val">493 / 3693</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
@@ -334,55 +337,58 @@
       <button class="tab" data-filter="google">Google</button>
       <button class="tab" data-filter="meta">Meta</button>
       <button class="tab" data-filter="open_weights">DeepSeek / Qwen / Mistral</button>
-      <button class="tab" data-filter="stealth">Stealth / Preview</button>
+      <button class="tab" data-filter="unannounced">Not Announced</button>
     </div>
     <input class="search-input" id="searchBox" type="search" placeholder="Filter models, alerts, flags..." />
   </div>
 
   <div class="grid" id="labGrid">
     <section class="card anthropic" data-provider="anthropic">
-      <div class="card-head"><h3>Anthropic (Claude)</h3><code>GCS + SDK + Sitemap</code></div>
+      <div class="card-head"><h3>Anthropic (Claude)</h3><code>Builds + App + SDK + Docs</code></div>
       <div class="kv">
-        Claude Code: <code>2.1.358</code> · stable <code>2.1.352</code> · next <code>2.1.358</code><br/>
-        SDK: <code>@anthropic-ai/sdk@1.25.0</code> · Sitemap pages: <code>536</code>
+        Claude Code: <code>2.1.358</code> · stable <code>2.1.352</code> · scanned <code>2.1.358</code><br/>
+        SDK: <code>1.25.0</code> · Desktop app: <code>20.3155.1</code> · Sitemap pages: <code>536</code>
       </div>
-      <div class="pills"><span class="pill">claude-opus-4-6</span><span class="pill">claude-opus-4-7</span><span class="pill">claude-opus-4-8</span><span class="pill">claude-opus-5</span><span class="pill">claude-opus-5-5</span><span class="pill pill-hi">claude-opus-5-6</span><span class="pill">claude-sonnet-4-6</span><span class="pill">claude-sonnet-5</span><span class="pill">claude-sonnet-5-5</span><span class="pill pill-hi">claude-sonnet-5-6</span></div>
+      <div class="kv">In shipped software, not on the current model page:</div>
+      <div class="pills"><span class="pill">claude-sonnet-5-5</span><span class="pill">claude-sonnet-5</span><span class="pill">claude-sonnet-4-6</span><span class="pill">claude-sonnet-4-5</span><span class="pill">claude-sonnet-4-0</span><span class="pill">claude-sonnet-4</span><span class="pill">claude-opus-5-5-fast</span><span class="pill">claude-opus-5-5</span><span class="pill">claude-opus-5</span><span class="pill">claude-opus-4-8</span><span class="pill pill-muted">+23 more</span></div>
     </section>
 
     <section class="card openai" data-provider="openai">
-      <div class="card-head"><h3>OpenAI (GPT / Codex)</h3><code>CLI + OpenAPI + SDK</code></div>
+      <div class="card-head"><h3>OpenAI (GPT / Codex)</h3><code>Codex + App + SDK + API Spec</code></div>
       <div class="kv">
-        Codex: <code>0.180.0</code> · alpha <code>0.181.0-alpha.23</code><br/>
-        SDK: <code>openai@7.82.1</code> · OpenAPI enums: <code>165</code>
+        SDK: <code>openai@7.82.1</code> · Codex app: <code>26.1218.51550</code><br/>
+        Codex source: <code>2c3aa99b28a4</code> · API spec: <code>62d7cac5fbb5</code>
       </div>
-      <div class="pills"><span class="pill">codex-auto-review</span><span class="pill">gpt-5.5</span><span class="pill pill-hi">gpt-5.6-luna</span><span class="pill pill-hi">gpt-5.6-sol</span><span class="pill pill-hi">gpt-5.6-terra</span><span class="pill">gpt-6-astra</span><span class="pill">gpt-6-luna</span><span class="pill">gpt-6-sol</span><span class="pill">gpt-6.1-sol</span><span class="pill">gpt-6.1-terra</span><span class="pill">gpt-6.2-astra</span><span class="pill">gpt-6.2-sol</span><span class="pill pill-muted">+3 more</span></div>
+      <div class="kv">In shipped software, not on the model page:</div>
+      <div class="pills"><span class="pill">sora-2-pro</span><span class="pill">sora-2</span><span class="pill">gpt-rosalind-research</span><span class="pill">gpt-live-1.1-codex</span><span class="pill">gpt-6.3-astra-law</span><span class="pill">gpt-6.3-astra-healthcare</span><span class="pill">gpt-6.2-sol-healthcare</span><span class="pill">gpt-6.2-astra-law</span><span class="pill">gpt-6.2-astra-healthcare</span><span class="pill">gpt-6.1-terra-healthcare</span><span class="pill">gpt-6.1-sol-healthcare</span><span class="pill">gpt-6-rosalind</span><span class="pill pill-muted">+16 more</span></div>
     </section>
 
     <section class="card google" data-provider="google">
-      <div class="card-head"><h3>Google (Gemini / DeepMind)</h3><code>CLI + HF + RSS</code></div>
+      <div class="card-head"><h3>Google (Gemini / DeepMind)</h3><code>Antigravity + SDK + Docs</code></div>
       <div class="kv">
-        Gemini CLI: <code>0.74.1</code> · preview <code>0.75.0-preview.1</code><br/>
+        Antigravity: <code>2.43.1</code> · CLI <code>1.6.4</code><br/>
         SDK: <code>@google/genai@3.12.0</code>
       </div>
-      <div class="pills"><span class="pill">auto-gemini-2.5</span><span class="pill">auto-gemini-3</span><span class="pill">gemini-2</span><span class="pill">gemini-2.5</span><span class="pill">gemini-2.5-pro</span><span class="pill">gemini-3</span><span class="pill">gemini-3-flash</span><span class="pill">gemini-3-flash-preview</span><span class="pill">gemini-3-pro-preview</span><span class="pill">gemini-3.1-flash-lite</span><span class="pill pill-muted">+8 more</span></div>
-      <ul class="mini-links"><li><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/" target="_blank">How we got Gemini back to the frontier</a></li><li><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/security-oversight-ai-agents/" target="_blank">Bringing real-time security oversight to AI agents</a></li><li><a href="https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/" target="_blank">Google’s 2026 year in review: Research breakthroughs for the agentic era</a></li></ul>
+      <div class="kv">In shipped software, not on the model pages:</div>
+      <div class="pills"><span class="pill">veo-3.1-generate-001</span><span class="pill">nano-banana-pro-preview</span><span class="pill">imagen-4.0-upscale-preview</span><span class="pill">imagen-4.0-ingredients-preview</span><span class="pill">imagen-3.0-generate-001</span><span class="pill">imagen-3.0-capability-001</span><span class="pill">gemini-live-2.5-flash</span><span class="pill">gemini-flash-lite-latest</span><span class="pill">gemini-3.1-pro</span><span class="pill">gemini-3-pro</span><span class="pill pill-muted">+3 more</span></div>
+      <ul class="mini-links"><li><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/" target="_blank">How we got Gemini back to the frontier</a></li><li><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank">Introducing Gemini Helium</a></li><li><a href="https://blog.google/company-news/outreach-and-initiatives/google-org/research-activation-fund/" target="_blank">A new fund to help scientists validate AI-generated ideas</a></li><li><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/security-oversight-ai-agents/" target="_blank">Bringing real-time security oversight to AI agents</a></li><li><a href="https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/" target="_blank">Google’s 2026 year in review: Research breakthroughs for the agentic era</a></li></ul>
     </section>
 
     <section class="card meta" data-provider="meta">
-      <div class="card-head"><h3>Meta (Llama / FAIR)</h3><code>HF + GitHub + OR</code></div>
+      <div class="card-head"><h3>Meta (Muse / Llama)</h3><code>Docs + HF + GitHub</code></div>
       <div class="kv">
-        HF repos: <code>30</code> meta-llama · <code>20</code> facebook<br/>
-        GitHub <code>meta-llama</code> active repos: <code>10</code>
+        HF repos: <code>70</code> meta-llama · <code>2375</code> facebook<br/>
+        GitHub <code>meta-llama</code> repos: <code>12</code>
       </div>
-      <div class="pills"><span class="pill">meta-llama/Llama-3.1-405B-FP8</span><span class="pill">meta-llama/Llama-3.1-70B-Instruct</span><span class="pill">meta-llama/Llama-3.2-11B-Vision-Instruct</span><span class="pill">meta-llama/Llama-3.2-1B</span><span class="pill">meta-llama/Llama-3.2-1B-Instruct</span><span class="pill">facebook/ActionMesh</span><span class="pill">facebook/ActionMeshV2</span><span class="pill">facebook/DeFormer</span><span class="pill">facebook/MetaTextRecommender</span><span class="pill">facebook/OMol25</span></div>
+      <div class="pills"><span class="pill">muse-wonder-1.0</span><span class="pill">muse-voice-transcribe-1.0</span><span class="pill">muse-video-2.0</span><span class="pill">muse-spark-1.3</span><span class="pill">muse-spark-1.2</span><span class="pill">muse-spark-1.1</span><span class="pill">muse-realtime-voice-1.0</span><span class="pill">muse-image-2.0</span><span class="pill">muse-image-1.0</span><span class="pill">muse-ember-1.1</span><span class="pill">muse-ember-1.0</span></div>
     </section>
 
     <section class="card open_weights" data-provider="open_weights">
       <div class="card-head"><h3>Frontier Open Weights</h3><code>DeepSeek · Qwen · Mistral</code></div>
       <div class="kv">
-        Tracking HuggingFace orgs: <code>deepseek-ai</code>, <code>Qwen</code>, <code>mistralai</code>
+        Newest on the labs' own Hugging Face pages
       </div>
-      <div class="pills"><span class="pill">deepseek-ai/DeepSeek-V4.1-Flash-1214</span><span class="pill">deepseek-ai/DeepSeek-V4.1-Flash-1017</span><span class="pill">deepseek-ai/DeepSeek-V4.1-Flash</span><span class="pill">deepseek-ai/DeepSeek-V4-Flash-Vision-Exp</span><span class="pill">deepseek-ai/DeepSeek-V4-Pro-0813</span><span class="pill">deepseek-ai/DeepSeek-V4-Flash-0731</span><span class="pill">deepseek-ai/DeepSeek-V4-Flash-DSpark</span><span class="pill">deepseek-ai/DeepSeek-V4-Pro-DSpark</span><span class="pill">deepseek-ai/eagle3_gemma4_12b_ttt7</span><span class="pill">deepseek-ai/eagle3_qwen3_14b_ttt7</span><span class="pill pill-muted">+26 more</span></div>
+      <div class="pills"><span class="pill">deepseek-ai/DeepSeek-V4.1-Flash-1214</span><span class="pill">deepseek-ai/DeepSeek-V4.1-Flash-1017</span><span class="pill">deepseek-ai/DeepSeek-V4.1-Flash</span><span class="pill">deepseek-ai/DeepSeek-V4-Flash-Vision-Exp</span><span class="pill">Qwen/Qwen4-35B-A3B-FP8</span><span class="pill">Qwen/Qwen4-35B-A3B</span><span class="pill">Qwen/Qwen-Image-2.1-Turbo</span><span class="pill">Qwen/Qwen-Image-2.1-PE-I2I</span><span class="pill">mistralai/NemoChonk-Nano-95B-A7B-Preview</span><span class="pill">mistralai/NemoChonk-Flash-422B-A24B-Preview</span><span class="pill">mistralai/Mistral-Multimodal-Embed-1B</span><span class="pill">mistralai/Mistral-Large-4-1T-A52B-NVFP4</span></div>
     </section>
   </div>
 
@@ -889,9 +895,17 @@
         </article>
         </div>
 
-  <h2 class="section-title">Newest Cross-Lab Drops &amp; Stealth Models (OpenRouter)</h2>
+  <h2 class="section-title">New Model IDs in Official Sources</h2>
   <div class="table-wrap">
-    <table id="dropsTable">
+    <table class="filterable">
+      <thead><tr><th>Model ID</th><th>Lab</th><th>First Seen</th><th>Where</th><th>Status</th></tr></thead>
+      <tbody><tr><td colspan="5">Nothing new since the baseline.</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">Newest on OpenRouter (Third-Party)</h2>
+  <div class="table-wrap">
+    <table class="filterable">
       <thead>
         <tr>
           <th>Model ID</th>
@@ -902,7 +916,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr data-provider="openrouter" data-stealth="false" data-search="moonshotai/kimi-k3.2-flash moonshotai: kimi k3.2 flash">
+        <tr data-provider="openrouter" data-unannounced="false" data-search="moonshotai/kimi-k3.2-flash moonshotai: kimi k3.2 flash">
           <td><code>moonshotai/kimi-k3.2-flash</code> </td>
           <td>MoonshotAI: Kimi K3.2 Flash</td>
           <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
@@ -910,7 +924,7 @@
           <td class="mono">$0.30 / $1.20</td>
         </tr>
         
-        <tr data-provider="openrouter" data-stealth="false" data-search="tencent/hy4.1-flash tencent: hy4.1 flash">
+        <tr data-provider="openrouter" data-unannounced="false" data-search="tencent/hy4.1-flash tencent: hy4.1 flash">
           <td><code>tencent/hy4.1-flash</code> </td>
           <td>Tencent: Hy4.1 flash</td>
           <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
@@ -918,7 +932,7 @@
           <td class="mono">$0.04 / $0.14</td>
         </tr>
         
-        <tr data-provider="openrouter" data-stealth="false" data-search="tencent/hy4.1-flash:tee tencent: hy4.1 flash (tee)">
+        <tr data-provider="openrouter" data-unannounced="false" data-search="tencent/hy4.1-flash:tee tencent: hy4.1 flash (tee)">
           <td><code>tencent/hy4.1-flash:tee</code> </td>
           <td>Tencent: Hy4.1 flash (TEE)</td>
           <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
@@ -926,7 +940,7 @@
           <td class="mono">$0.15 / $0.60</td>
         </tr>
         
-        <tr data-provider="openai" data-stealth="false" data-search="openai/gpt-6.2-cyber openai: gpt-6.2 cyber">
+        <tr data-provider="openai" data-unannounced="false" data-search="openai/gpt-6.2-cyber openai: gpt-6.2 cyber">
           <td><code>openai/gpt-6.2-cyber</code> </td>
           <td>OpenAI: GPT-6.2 Cyber</td>
           <td><span class="prov-dot" style="background:#10a37f"></span>openai</td>
@@ -934,7 +948,7 @@
           <td class="mono">$40.00 / $200.00</td>
         </tr>
         
-        <tr data-provider="anthropic" data-stealth="false" data-search="anthropic/claude-opus-5.6 anthropic: claude opus 5.6">
+        <tr data-provider="anthropic" data-unannounced="false" data-search="anthropic/claude-opus-5.6 anthropic: claude opus 5.6">
           <td><code>anthropic/claude-opus-5.6</code> </td>
           <td>Anthropic: Claude Opus 5.6</td>
           <td><span class="prov-dot" style="background:#d97757"></span>anthropic</td>
@@ -942,7 +956,7 @@
           <td class="mono">$4.00 / $20.00</td>
         </tr>
         
-        <tr data-provider="anthropic" data-stealth="false" data-search="anthropic/claude-opus-5.6:batch anthropic: claude opus 5.6 (batch)">
+        <tr data-provider="anthropic" data-unannounced="false" data-search="anthropic/claude-opus-5.6:batch anthropic: claude opus 5.6 (batch)">
           <td><code>anthropic/claude-opus-5.6:batch</code> </td>
           <td>Anthropic: Claude Opus 5.6 (batch)</td>
           <td><span class="prov-dot" style="background:#d97757"></span>anthropic</td>
@@ -950,7 +964,7 @@
           <td class="mono">$2.00 / $10.00</td>
         </tr>
         
-        <tr data-provider="anthropic" data-stealth="false" data-search="anthropic/claude-sonnet-5.6 anthropic: claude sonnet 5.6">
+        <tr data-provider="anthropic" data-unannounced="false" data-search="anthropic/claude-sonnet-5.6 anthropic: claude sonnet 5.6">
           <td><code>anthropic/claude-sonnet-5.6</code> </td>
           <td>Anthropic: Claude Sonnet 5.6</td>
           <td><span class="prov-dot" style="background:#d97757"></span>anthropic</td>
@@ -958,7 +972,7 @@
           <td class="mono">$2.00 / $10.00</td>
         </tr>
         
-        <tr data-provider="anthropic" data-stealth="false" data-search="anthropic/claude-sonnet-5.6:batch anthropic: claude sonnet 5.6 (batch)">
+        <tr data-provider="anthropic" data-unannounced="false" data-search="anthropic/claude-sonnet-5.6:batch anthropic: claude sonnet 5.6 (batch)">
           <td><code>anthropic/claude-sonnet-5.6:batch</code> </td>
           <td>Anthropic: Claude Sonnet 5.6 (batch)</td>
           <td><span class="prov-dot" style="background:#d97757"></span>anthropic</td>
@@ -966,7 +980,7 @@
           <td class="mono">$1.00 / $5.00</td>
         </tr>
         
-        <tr data-provider="openrouter" data-stealth="false" data-search="subquadratic/subq-savant-1.5 subquadratic: subq savant 1.5">
+        <tr data-provider="openrouter" data-unannounced="false" data-search="subquadratic/subq-savant-1.5 subquadratic: subq savant 1.5">
           <td><code>subquadratic/subq-savant-1.5</code> </td>
           <td>Subquadratic: SubQ Savant 1.5</td>
           <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
@@ -974,7 +988,7 @@
           <td class="mono">$0.05 / $0.25</td>
         </tr>
         
-        <tr data-provider="openrouter" data-stealth="false" data-search="prime-intellect/intellect-4 prime intellect: intellect-4">
+        <tr data-provider="openrouter" data-unannounced="false" data-search="prime-intellect/intellect-4 prime intellect: intellect-4">
           <td><code>prime-intellect/intellect-4</code> </td>
           <td>Prime Intellect: INTELLECT-4</td>
           <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
@@ -982,7 +996,7 @@
           <td class="mono">$0.10 / $0.40</td>
         </tr>
         
-        <tr data-provider="openrouter" data-stealth="false" data-search="prime-intellect/intellect-4:free prime intellect: intellect-4 (free)">
+        <tr data-provider="openrouter" data-unannounced="false" data-search="prime-intellect/intellect-4:free prime intellect: intellect-4 (free)">
           <td><code>prime-intellect/intellect-4:free</code> </td>
           <td>Prime Intellect: INTELLECT-4 (free)</td>
           <td><span class="prov-dot" style="background:#8b5cf6"></span>openrouter</td>
@@ -990,7 +1004,7 @@
           <td class="mono">Free / Free</td>
         </tr>
         
-        <tr data-provider="meta" data-stealth="false" data-search="meta/muse-glimmer-1.5 meta: muse glimmer 1.5">
+        <tr data-provider="meta" data-unannounced="false" data-search="meta/muse-glimmer-1.5 meta: muse glimmer 1.5">
           <td><code>meta/muse-glimmer-1.5</code> </td>
           <td>Meta: Muse Glimmer 1.5</td>
           <td><span class="prov-dot" style="background:#0668e1"></span>meta</td>
@@ -998,7 +1012,7 @@
           <td class="mono">$0.30 / $1.20</td>
         </tr>
         
-        <tr data-provider="google" data-stealth="true" data-search="~google/gemini-helium-latest google: gemini helium latest">
+        <tr data-provider="google" data-unannounced="false" data-search="~google/gemini-helium-latest google: gemini helium latest">
           <td><code>~google/gemini-helium-latest</code> <span class="tag-stealth">STEALTH / PREVIEW</span></td>
           <td>Google: Gemini Helium Latest</td>
           <td><span class="prov-dot" style="background:#4285f4"></span>google</td>
@@ -1006,7 +1020,7 @@
           <td class="mono">$1.50 / $7.50</td>
         </tr>
         
-        <tr data-provider="google" data-stealth="false" data-search="google/gemini-helium google: gemini helium">
+        <tr data-provider="google" data-unannounced="false" data-search="google/gemini-helium google: gemini helium">
           <td><code>google/gemini-helium</code> </td>
           <td>Google: Gemini Helium</td>
           <td><span class="prov-dot" style="background:#4285f4"></span>google</td>
@@ -1014,7 +1028,7 @@
           <td class="mono">$1.50 / $7.50</td>
         </tr>
         
-        <tr data-provider="google" data-stealth="false" data-search="google/gemini-helium:batch google: gemini helium (batch)">
+        <tr data-provider="google" data-unannounced="false" data-search="google/gemini-helium:batch google: gemini helium (batch)">
           <td><code>google/gemini-helium:batch</code> </td>
           <td>Google: Gemini Helium (batch)</td>
           <td><span class="prov-dot" style="background:#4285f4"></span>google</td>
@@ -1025,6 +1039,203 @@
     </table>
   </div>
 
+  <h2 class="section-title">Official Sources</h2>
+  <div class="table-wrap">
+    <table class="filterable">
+      <thead><tr><th>Source</th><th>State</th><th>Last Scanned</th><th>Model IDs</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr data-provider="anthropic" data-unannounced="false" data-search="claude code build">
+          <td>Claude Code build</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">2.1.358</td>
+          <td class="mono">34</td>
+          <td></td>
+        </tr>
+        <tr data-provider="anthropic" data-unannounced="false" data-search="claude desktop app">
+          <td>Claude desktop app</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">20.3155.1</td>
+          <td class="mono">32</td>
+          <td></td>
+        </tr>
+        <tr data-provider="anthropic" data-unannounced="false" data-search="@anthropic-ai/claude-agent-sdk (npm)">
+          <td>@anthropic-ai/claude-agent-sdk (npm)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">0.3.358</td>
+          <td class="mono">28</td>
+          <td></td>
+        </tr>
+        <tr data-provider="anthropic" data-unannounced="false" data-search="@anthropic-ai/sdk (npm)">
+          <td>@anthropic-ai/sdk (npm)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">1.25.0</td>
+          <td class="mono">21</td>
+          <td></td>
+        </tr>
+        <tr data-provider="anthropic" data-unannounced="false" data-search="anthropic (pypi)">
+          <td>anthropic (PyPI)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">2.25.0</td>
+          <td class="mono">23</td>
+          <td></td>
+        </tr>
+        <tr data-provider="anthropic" data-unannounced="false" data-search="github.com/anthropics/anthropic-sdk-typescript">
+          <td>github.com/anthropics/anthropic-sdk-typescript</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">36669d1d1fb1</td>
+          <td class="mono">21</td>
+          <td></td>
+        </tr>
+        <tr data-provider="anthropic" data-unannounced="false" data-search="claude model docs">
+          <td>Claude model docs</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">e825932b2e9a</td>
+          <td class="mono">4</td>
+          <td></td>
+        </tr>
+        <tr data-provider="openai" data-unannounced="false" data-search="github.com/openai/codex">
+          <td>github.com/openai/codex</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">2c3aa99b28a4</td>
+          <td class="mono">30</td>
+          <td></td>
+        </tr>
+        <tr data-provider="openai" data-unannounced="false" data-search="codex desktop app">
+          <td>Codex desktop app</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">26.1218.51550</td>
+          <td class="mono">21</td>
+          <td></td>
+        </tr>
+        <tr data-provider="openai" data-unannounced="false" data-search="openai (npm)">
+          <td>openai (npm)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">7.82.1</td>
+          <td class="mono">106</td>
+          <td></td>
+        </tr>
+        <tr data-provider="openai" data-unannounced="false" data-search="openai (pypi)">
+          <td>openai (PyPI)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">3.76.1</td>
+          <td class="mono">106</td>
+          <td></td>
+        </tr>
+        <tr data-provider="openai" data-unannounced="false" data-search="github.com/openai/openai-node">
+          <td>github.com/openai/openai-node</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">cfaf336ad128</td>
+          <td class="mono">112</td>
+          <td></td>
+        </tr>
+        <tr data-provider="openai" data-unannounced="false" data-search="openai api spec (openapi.yaml)">
+          <td>OpenAI API spec (openapi.yaml)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">62d7cac5fbb5</td>
+          <td class="mono">105</td>
+          <td></td>
+        </tr>
+        <tr data-provider="openai" data-unannounced="false" data-search="openai model docs">
+          <td>OpenAI model docs</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">bd7f045e3716</td>
+          <td class="mono">112</td>
+          <td></td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="github.com/google-gemini/gemini-cli">
+          <td>github.com/google-gemini/gemini-cli</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">65067659da4d</td>
+          <td class="mono">22</td>
+          <td></td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="@google/genai (npm)">
+          <td>@google/genai (npm)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">3.12.0</td>
+          <td class="mono">57</td>
+          <td></td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="google-genai (pypi)">
+          <td>google-genai (PyPI)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">3.12.0</td>
+          <td class="mono">61</td>
+          <td></td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="github.com/googleapis/js-genai">
+          <td>github.com/googleapis/js-genai</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">be662e312db2</td>
+          <td class="mono">71</td>
+          <td></td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="google-antigravity (pypi)">
+          <td>google-antigravity (PyPI)</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">0.1.24</td>
+          <td class="mono">3</td>
+          <td></td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="antigravity cli">
+          <td>Antigravity CLI</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">1.6.4</td>
+          <td class="mono">5</td>
+          <td>Needs a look: gemini-3.1-pro-lowactivity, gemini-4-carbon-mediumgemini-4-hydrogen-highgemini-3-fla</td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="antigravity desktop app">
+          <td>Antigravity desktop app</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">2.43.1</td>
+          <td class="mono">3</td>
+          <td>Needs a look: gemini-2.5-pro-windsurf-debugerror, gemini-3.1-pro-lowsystem, gemini-4-carbon-mediumgemini-4-hydrogen-highgemini-3-fla</td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="gemini api model docs">
+          <td>Gemini API model docs</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">9f290c47ba4a</td>
+          <td class="mono">57</td>
+          <td></td>
+        </tr>
+        <tr data-provider="google" data-unannounced="false" data-search="gemini api changelog">
+          <td>Gemini API changelog</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">7ef95b68cc5c</td>
+          <td class="mono">99</td>
+          <td></td>
+        </tr>
+        <tr data-provider="meta" data-unannounced="false" data-search="meta model docs">
+          <td>Meta model docs</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">d03ac2183181</td>
+          <td class="mono">11</td>
+          <td></td>
+        </tr>
+        <tr data-provider="open_weights" data-unannounced="false" data-search="deepseek api docs">
+          <td>DeepSeek API docs</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">8ebeb35085f7</td>
+          <td class="mono">3</td>
+          <td></td>
+        </tr>
+        <tr data-provider="open_weights" data-unannounced="false" data-search="mistral model docs">
+          <td>Mistral model docs</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">fc366d0a2bf5</td>
+          <td class="mono">87</td>
+          <td></td>
+        </tr>
+        <tr data-provider="open_weights" data-unannounced="false" data-search="qwen model docs">
+          <td>Qwen model docs</td>
+          <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
+          <td class="mono">ee260444ab9a</td>
+          <td class="mono">22</td>
+          <td></td>
+        </tr></tbody>
+    </table>
+  </div>
+
   <footer>
     <div class="footer-brand">
       <img src="assets/logo.png" alt="imYash973" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" />
@@ -1032,7 +1243,7 @@
       <span style="color:#64748b">·</span>
       <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a>
     </div>
-    <div>Zero-auth real-time frontier model &amp; staged binary monitor · Run <code>python3 tracker.py card</code> to export X-ready alert cards</div>
+    <div>Read from the labs' own releases, plus OpenRouter and LiteLLM · Run <code>python3 tracker.py card</code> to export X-ready alert cards</div>
   </footer>
 </div>
 
@@ -1046,17 +1257,17 @@
     document.querySelectorAll("#labGrid .card, #alertsList .alert-card, .hero-card").forEach((el) => {
       const prov = el.dataset.provider || "";
       const txt = (el.dataset.search || el.textContent || "").toLowerCase();
-      const matchTab = activeFilter === "all" || activeFilter === "stealth" || prov === activeFilter;
+      const matchTab = activeFilter === "all" || activeFilter === "unannounced" || prov === activeFilter;
       const matchQ = !q || txt.includes(q);
       el.classList.toggle("hidden", !(matchTab && matchQ));
     });
-    document.querySelectorAll("#dropsTable tbody tr").forEach((tr) => {
+    document.querySelectorAll(".filterable tbody tr").forEach((tr) => {
       const prov = tr.dataset.provider || "";
-      const stealth = tr.dataset.stealth === "true";
+      const unannounced = tr.dataset.unannounced === "true";
       const txt = (tr.dataset.search || tr.textContent || "").toLowerCase();
       const matchTab =
         activeFilter === "all" ||
-        (activeFilter === "stealth" && stealth) ||
+        (activeFilter === "unannounced" && unannounced) ||
         prov === activeFilter;
       const matchQ = !q || txt.includes(q);
       tr.classList.toggle("hidden", !(matchTab && matchQ));

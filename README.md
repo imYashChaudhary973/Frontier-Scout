@@ -1,39 +1,54 @@
 # Frontier AI Model & Staged Release Tracker — Tracker by imYash973
 
-A zero-dependency Python 3 tracker modeled after top AI release & leak monitors (**LuminaBench**, **TestingCatalog**, and multi-lab endpoint trackers), branded **Tracker by imYash973**.
+Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, source code, API specs and docs. It also watches the OpenRouter and LiteLLM catalogs, and labels those alerts as third-party. Python 3.14 standard library only, no logins.
 
-## What It Tracks (7 Live Signal Feeds, Zero API Keys Required)
+## Official Sources
 
-| Lab / Source | Signal Endpoints | What It Catches Early |
+| Lab | Software and source code | Docs and feeds |
 | --- | --- | --- |
-| **Anthropic (Claude)** | `downloads.claude.ai/claude-code-releases/{latest,stable,<next>/manifest.json}`, npm `@anthropic-ai/claude-code` (`next`), parallel HTTP-range + zstd binary diff, `@anthropic-ai/sdk` types, `anthropic.com/sitemap.xml` | Staged Claude Code builds (e.g., `2.1.353 → 2.1.354`) containing unreleased model IDs (`claude-opus-5-6`), embedded prompting guides (`prompting-claude-opus-5-6.md`), flags, and brand-new Anthropic news/research URLs |
-| **OpenAI** | `openai/codex` `models-manager/models.json`, npm `@openai/codex` (`latest`/`alpha`), `openai` SDK types, `openai/openai-openapi` `openapi.yaml` | New GPT/Codex slugs, official OpenAPI model enums, alpha CLI builds |
-| **Google (DeepMind)** | `google-gemini/gemini-cli` `models.ts`, npm `@google/gemini-cli` (`latest`/`preview`/`nightly`), `@google/genai`, HuggingFace `google`, DeepMind blog RSS | New Gemini/Gemma constants, open-weight drops, DeepMind posts |
-| **Meta** | HuggingFace `meta-llama` & `facebook`, GitHub `meta-llama` org repos, OpenRouter/LiteLLM `meta/*` | New Llama & FAIR checkpoints, GitHub drops, hosted `meta/muse-*` models |
-| **Frontier Open Weights** | HuggingFace `deepseek-ai`, `Qwen`, `mistralai` | DeepSeek, Qwen, and Mistral open-weight releases |
-| **OpenRouter** | `/api/v1/models` (+ pricing & automatic **Stealth / Preview** model detector) | Live cross-lab drops across all major labs + stealth entries (`~google/...`, `:beta`, `preview`) |
-| **LiteLLM** | `model_prices_and_context_window.json` | 7,600+ Direct API, AWS Bedrock, Google Vertex AI, and Azure AI model entries |
+| **Anthropic** | Claude Code builds (including staged ones), Claude desktop app, `@anthropic-ai/sdk`, `anthropic` (PyPI), Claude Agent SDK, SDK repo | Model docs, sitemap |
+| **OpenAI** | Codex source, Codex desktop app, `openai` (npm and PyPI), SDK repo, `openapi.yaml` | Model docs, Hugging Face |
+| **Google** | Antigravity desktop app and CLI, `google-antigravity`, `@google/genai`, `google-genai` (PyPI), Gemini CLI and SDK repos | Gemini API docs and changelog, Google blog, Hugging Face |
+| **Meta** | `github.com/meta-llama` | Muse model docs, Hugging Face |
+| **DeepSeek, Qwen, Mistral** | | Model docs, Hugging Face |
+
+## Third-Party Catalogs
+
+- **OpenRouter:** new models with price and context size, including stealth and preview listings.
+- **LiteLLM:** new models only. Another reseller listing a model that is already there does not alert.
+
+Each listing says whether the same model is in the lab's own sources.
+
+## How It Stays Accurate
+
+- **Every version is read.** If five builds ship between two runs, all five are scanned.
+- **Downloads are verified** against the publisher's checksum where one exists (Claude Code, npm, PyPI, Antigravity).
+- **Test files are skipped.** Labs put fake models such as `gpt-99-sol` in them.
+- **Each new ID is checked against the lab's own docs and news** before it is called unannounced.
+- **A failed scan is never saved as "no models".** It is shown as failed and retried on the next run.
+- **Unclear names never raise an alert.** Text stuck together in a compiled app is listed under "needs a look".
 
 ## Quick Start
 
 ```bash
-# 1. Run a full multi-lab scan & regenerate dashboard.html
-python3 tracker.py scan
+python3 tracker.py scan                               # first run saves a baseline, later runs report new IDs
+python3 tracker.py status                             # health of every source
+python3 tracker.py check gemini-4-neon                # where an ID was seen, and whether it is announced
+python3 tracker.py replay genai_npm 3.11.1 3.12.0     # compare two published versions
+python3 tracker.py claude-diff 2.1.353 2.1.354 --save # same for Claude Code, plus a shareable card
+python3 tracker.py card --index -1                    # export a card from any logged alert
+python3 -m unittest discover tests                    # offline tests
 
-# 2. Check live status across all 7 feeds
-python3 tracker.py status
-
-# 3. Diff any two Claude Code builds & export a shareable imYash973 alert card
-python3 tracker.py claude-diff 2.1.353 2.1.354 --save
-
-# 4. Export a Lumina-style shareable X/Discord card from any logged alert
-python3 tracker.py card --index -1
-
-# 5. Run 24/7 with Discord / Slack webhooks
+# Run 24/7 with Discord / Slack webhooks
 export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
 export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/..."
-python3 tracker.py watch --interval 300 --deep-claude
+python3 tracker.py watch --interval 300
 ```
+
+## What It Cannot See
+
+- Names that exist only on a lab's servers, such as `gemini-4-carbon-ultra-b`, or behind a login, such as Google Cloud quotas.
+- A change that was added to a GitHub repo and reverted between two runs.
 
 ---
 *Tracker by imYash973*

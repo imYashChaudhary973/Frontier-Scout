@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Frontier AI Model & Staged Release Tracker — Tracker by imYash973.
 
-Tracks Anthropic, OpenAI, Google, Meta, DeepSeek/Qwen/Mistral, OpenRouter, and LiteLLM
-using only Python 3 stdlib and public, unauthenticated endpoints.
+Reads what Anthropic, OpenAI, Google, Meta, DeepSeek, Qwen and Mistral publish themselves, plus the
+OpenRouter and LiteLLM catalogs. Python 3.14 standard library only, no logins.
 
 Commands:
-  python3 tracker.py scan [--deep-claude] [--providers all]
-  python3 tracker.py watch --interval 300 [--deep-claude]
+  python3 tracker.py scan [--providers all]
+  python3 tracker.py watch --interval 300
+  python3 tracker.py status                                    # health of every source
+  python3 tracker.py check <model-id>                          # where it was seen, and is it announced?
+  python3 tracker.py replay <source> <old_ver> <new_ver>       # compare two published versions
   python3 tracker.py claude-diff <old_ver> <new_ver> [--save]
   python3 tracker.py card [--index -1] [--out cards/latest_alert_card.html]
-  python3 tracker.py status
 """
 
 from __future__ import annotations
@@ -26,35 +28,38 @@ from card_generator import render_alert_card_html
 from collectors import (
     collect_anthropic,
     collect_google,
+    collect_huggingface,
     collect_litellm,
     collect_meta,
-    collect_open_weights,
-    collect_openai,
     collect_openrouter,
-    diff_claude_binaries,
 )
 from common import AlertEvent, BRAND_NAME, BRAND_TAGLINE, utc_now_iso
 from dashboard import render_dashboard
 from notifiers import dispatch_alerts, format_terminal_card
+from official import SOURCES, SourceError, canonical_id, check_announced, load_announcements, replay, run_official
 
 BASE_DIR = Path(__file__).resolve().parent
 STATE_FILE = BASE_DIR / "state" / "snapshot.json"
+LEDGER_FILE = BASE_DIR / "state" / "ledger.json"
 EVENTS_LOG = BASE_DIR / "state" / "events.jsonl"
 DASHBOARD_FILE = BASE_DIR / "dashboard.html"
 CARDS_DIR = BASE_DIR / "cards"
 
 ALL_PROVIDERS = {"anthropic", "openai", "google", "meta", "open_weights", "openrouter", "litellm"}
+CATALOGS = {"openrouter": collect_openrouter, "litellm": collect_litellm}  # third-party
+RETIRED = {"openai", "open_weights"}  # snapshot keys from feeds that official.py replaced
 
 
-def load_snapshot() -> dict[str, Any]:
-    if STATE_FILE.exists():
-        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    return {}
+def load_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def save_snapshot(snapshot: dict[str, Any]) -> None:
-    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    STATE_FILE.write_text(json.dumps(snapshot, indent=2, sort_keys=True), encoding="utf-8")
+def save_json(path: Path, data: dict[str, Any]) -> None:
+    """Write through a temporary file, so an interrupted run cannot corrupt the baseline."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=1, sort_keys=True), encoding="utf-8")
+    tmp.replace(path)
 
 
 def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
@@ -70,39 +75,44 @@ def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
     return out
 
 
-def run_scan(selected: set[str], deep_claude: bool = False, quiet: bool = False) -> list[AlertEvent]:
-    prev = load_snapshot()
-    is_first_run = not bool(prev)
-    new_snapshot = dict(prev)
+def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
+    prev = load_json(STATE_FILE)
+    ledger = load_json(LEDGER_FILE)
+    is_first_run = not ledger
+    snapshot = {k: v for k, v in prev.items() if k not in RETIRED}
     all_events: list[AlertEvent] = []
 
-    tasks: dict[str, Any] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
-        if "anthropic" in selected:
-            tasks["anthropic"] = pool.submit(collect_anthropic, prev.get("anthropic", {}), deep_claude)
-        if "openai" in selected:
-            tasks["openai"] = pool.submit(collect_openai, prev.get("openai", {}))
-        if "google" in selected:
-            tasks["google"] = pool.submit(collect_google, prev.get("google", {}))
-        if "meta" in selected:
-            tasks["meta"] = pool.submit(collect_meta, prev.get("meta", {}))
-        if "open_weights" in selected:
-            tasks["open_weights"] = pool.submit(collect_open_weights, prev.get("open_weights", {}))
-        if "openrouter" in selected:
-            tasks["openrouter"] = pool.submit(collect_openrouter, prev.get("openrouter", {}))
-        if "litellm" in selected:
-            tasks["litellm"] = pool.submit(collect_litellm, prev.get("litellm", {}))
-
+    jobs: dict[str, Any] = {"huggingface": lambda: collect_huggingface(prev.get("huggingface", {}), selected)}
+    for name, fn in (("anthropic", collect_anthropic), ("google", collect_google), ("meta", collect_meta)):
+        if name in selected:
+            jobs[name] = lambda fn=fn, name=name: fn(prev.get(name, {}))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+        official = pool.submit(run_official, ledger, selected - CATALOGS.keys())
+        tasks = {name: pool.submit(job) for name, job in jobs.items()}
         for name, fut in tasks.items():
             try:
-                state, events = fut.result()
-                new_snapshot[name] = state
+                snapshot[name], events = fut.result()
                 all_events.extend(events)
             except Exception as exc:
-                print(f"[warn] Collector '{name}' failed: {exc}", file=sys.stderr)
+                print(f"[warn] Feed '{name}' failed: {exc}", file=sys.stderr)
+        sightings = official.result()
 
-    new_snapshot["updated_at"] = utc_now_iso()
-    save_snapshot(new_snapshot)
+    # Catalogs run after the official scan, so each listing can be checked against it.
+    known = {mid for lab in ledger.get("models", {}).values() for mid in lab}
+    for name in sorted(CATALOGS.keys() & selected):
+        try:
+            snapshot[name], events = CATALOGS[name](prev.get(name, {}), known)
+            all_events.extend(events)
+        except Exception as exc:
+            print(f"[warn] Catalog '{name}' failed: {exc}", file=sys.stderr)
+    all_events.extend(sightings)  # last, so the newest card shows an official sighting
+
+    for line in problems(snapshot, ledger):
+        print(f"[warn] {line}", file=sys.stderr)
+
+    snapshot["updated_at"] = utc_now_iso()
+    save_json(LEDGER_FILE, ledger)
+    save_json(STATE_FILE, snapshot)
 
     if all_events:
         dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet)
@@ -111,62 +121,82 @@ def run_scan(selected: set[str], deep_claude: bool = False, quiet: bool = False)
             print(f"[card] Exported shareable alert card: {latest_card}")
     elif not quiet:
         if is_first_run:
-            print(f"[init] Baseline snapshot saved to {STATE_FILE} ({BRAND_TAGLINE})")
-            anth = new_snapshot.get("anthropic", {})
-            for s in anth.get("claude_code_staged", []):
-                print(
-                    f"  ↳ Active Claude Code staged build right now: "
-                    f"{anth.get('claude_code_latest')} → {s['version']} (build {s.get('buildDate')})"
-                )
+            total = sum(len(m) for m in ledger.get("models", {}).values())
+            print(f"[init] Baseline saved: {total} known model IDs from official sources. The next scan reports anything new.")
         else:
-            print(f"[{new_snapshot['updated_at']}] Scan complete — no new changes detected. ({BRAND_TAGLINE})")
+            print(f"[{snapshot['updated_at']}] Scan complete, nothing new. ({BRAND_TAGLINE})")
 
-    render_dashboard(new_snapshot, load_recent_events(), DASHBOARD_FILE)
+    render_dashboard(snapshot, ledger, load_recent_events(), DASHBOARD_FILE)
     if not quiet:
         print(f"[dashboard] Updated {DASHBOARD_FILE}")
     return all_events
 
 
-def print_status() -> None:
-    snap = load_snapshot()
-    if not snap:
-        print("No snapshot found yet. Run: python3 tracker.py scan")
-        return
-    print(f"{BRAND_TAGLINE} — Last updated: {snap.get('updated_at')}")
-    anth = snap.get("anthropic", {})
-    oai = snap.get("openai", {})
-    goog = snap.get("google", {})
-    meta = snap.get("meta", {})
-    ow = snap.get("open_weights", {})
-    orr = snap.get("openrouter", {})
-    lml = snap.get("litellm", {})
-    print(
-        f"  Anthropic   : Claude Code latest={anth.get('claude_code_latest')} "
-        f"stable={anth.get('claude_code_stable')} staged={[s['version'] for s in anth.get('claude_code_staged', [])]} "
-        f"sdk={anth.get('sdk_version')} sitemap={anth.get('sitemap_count', 0)}"
-    )
-    print(
-        f"  OpenAI      : Codex latest={oai.get('codex_npm_tags', {}).get('latest')} "
-        f"alpha={oai.get('codex_npm_tags', {}).get('alpha')} "
-        f"codex_models={len(oai.get('codex_models', []))} openapi={len(oai.get('openapi_models', []))} sdk={oai.get('sdk_version')}"
-    )
-    print(
-        f"  Google      : Gemini CLI latest={goog.get('gemini_cli_npm_tags', {}).get('latest')} "
-        f"preview={goog.get('gemini_cli_npm_tags', {}).get('preview')} "
-        f"cli_models={len(goog.get('gemini_cli_models', []))} rss={len(goog.get('deepmind_rss', []))}"
-    )
-    print(
-        f"  Meta        : HF meta-llama={len(meta.get('hf_meta_llama', []))} "
-        f"facebook={len(meta.get('hf_facebook_recent', []))} github={len(meta.get('github_repos', []))}"
-    )
-    print(
-        f"  Open Weights: "
-        + ", ".join(f"{k}={len(v)}" for k, v in ow.get("orgs", {}).items())
-    )
-    print(
-        f"  Cross-Lab   : OpenRouter={orr.get('total_count', 0)} (stealth={orr.get('stealth_count', 0)}) · "
-        f"LiteLLM={lml.get('total_registry_keys', 0)} total ({len(lml.get('tracked_models', []))} tracked)"
-    )
+def problems(snapshot: dict[str, Any], ledger: dict[str, Any]) -> list[str]:
+    """Everything that could not be read this time, so a gap is visible instead of silent."""
+    out = [f"{sid}: {st['health']['error']}" for sid, st in ledger.get("sources", {}).items() if not st.get("health", {}).get("ok", True)]
+    for sid, st in ledger.get("sources", {}).items():
+        out += [f"{sid}: skipped {s}" for s in st.get("health", {}).get("skipped", [])]
+    out += [f"announcement check: {u}: {e}" for u, e in ledger.get("announcement_errors", {}).items()]
+    for name in ("anthropic", "google", "meta", "huggingface", "openrouter", "litellm"):
+        out += [f"{name}/{k}: {e}" for k, e in snapshot.get(name, {}).get("feed_errors", {}).items()]
+    return out
+
+
+def print_status() -> int:
+    snapshot, ledger = load_json(STATE_FILE), load_json(LEDGER_FILE)
+    if not ledger:
+        print("No baseline yet. Run: python3 tracker.py scan")
+        return 1
+    print(f"{BRAND_TAGLINE} — Last updated: {snapshot.get('updated_at')}\n")
+    for src in SOURCES:
+        st = ledger["sources"].get(src.id, {})
+        h = st.get("health", {})
+        mark = "ok  " if h.get("ok") else "FAIL"
+        more = f" · {h['pending']} build(s) left for the next run" if h.get("pending") else ""
+        print(f"  [{mark}] {src.label:46} {h.get('version', '-')[:32]:32} {h.get('ids', 0):4} IDs{more}")
+        for text in list(st.get("unclear", {}))[:5]:
+            print(f"         needs a look: {text}")
+    issues = problems(snapshot, ledger)
+    print("\nProblems:" if issues else "\nNo problems.")
+    for line in issues:
+        print(f"  - {line}")
+    return 1 if issues else 0
+
+
+MODEL_PREFIXES = {
+    "claude": "anthropic", "gpt": "openai", "codex": "openai", "sora": "openai", "gemini": "google", "gemma": "google",
+    "veo": "google", "imagen": "google", "lyria": "google", "muse": "meta", "llama": "meta", "deepseek": "open_weights",
+    "qwen": "open_weights", "mistral": "open_weights",
+}
+
+
+def print_check(model: str) -> int:
+    mid = canonical_id(model)
+    ledger = load_json(LEDGER_FILE)
+    hits = {p: m[mid] for p, m in ledger.get("models", {}).items() if mid in m}
+    guess = next((p for prefix, p in MODEL_PREFIXES.items() if mid.startswith(prefix)), None)
+    if not hits and not guess:
+        print(f"{mid}: not found in any official source")
+        return 1
+    labels = {src.id: src.label for src in SOURCES}
+    for provider in hits or [guess]:
+        pages, errors = load_announcements({provider})
+        status = check_announced(mid, pages[provider], not errors)
+        print(f"{mid} ({provider})")
+        print({"documented": f"  Announced: yes, {status.url}",
+               "family": f"  Announced: `{status.name}` is public ({status.url}), but not this exact ID",
+               "none": "  Announced: no mention in the lab's own docs or news feeds",
+               "unknown": f"  Announced: unknown, could not read {', '.join(errors)}"}[status.status])
+        entry = hits.get(provider)
+        if not entry:
+            print("  Seen in:    no official SDK, app, repo or docs page this tracker reads")
+            continue
+        since = "already there when tracking began" if entry["baseline"] else entry["first_seen"]
+        print(f"  First seen: {since}, in {labels.get(entry['source'], entry['source'])} {entry['version']}")
+        print(f"  Evidence:   {entry['file']}: {entry['snippet']}")
+        print("  Seen in:    " + ", ".join(f"{labels.get(k, k)} {v}" for k, v in entry["seen_in"].items()))
+    return 0 if hits else 1
 
 
 def main() -> int:
@@ -175,12 +205,12 @@ def main() -> int:
 
     p_scan = sub.add_parser("scan", help="Run a single check across all tracked labs")
     p_scan.add_argument("--providers", default="all", help="Comma-separated list or 'all'")
-    p_scan.add_argument("--deep-claude", action="store_true", help="Diff newly staged Claude Code binaries")
+    p_scan.add_argument("--deep-claude", action="store_true", help="No longer needed: every build is always scanned")
 
     p_watch = sub.add_parser("watch", help="Continuously poll on an interval")
     p_watch.add_argument("--interval", type=int, default=300, help="Poll interval in seconds (default: 300)")
     p_watch.add_argument("--providers", default="all", help="Comma-separated list or 'all'")
-    p_watch.add_argument("--deep-claude", action="store_true")
+    p_watch.add_argument("--deep-claude", action="store_true", help=argparse.SUPPRESS)
 
     p_diff = sub.add_parser("claude-diff", help="Diff model IDs, docs & flags between two Claude Code binaries")
     p_diff.add_argument("old_version", help="Baseline version (e.g. 2.1.353)")
@@ -191,12 +221,37 @@ def main() -> int:
     p_card.add_argument("--index", type=int, default=-1, help="Event index in events.jsonl (default: -1 = latest)")
     p_card.add_argument("--out", default=str(CARDS_DIR / "latest_alert_card.html"), help="Output HTML file path")
 
-    sub.add_parser("status", help="Show latest tracked state summary")
+    sub.add_parser("status", help="Show the health of every official source")
+
+    p_check = sub.add_parser("check", help="Show where a model ID was seen and whether the lab has announced it")
+    p_check.add_argument("model")
+
+    p_replay = sub.add_parser("replay", help="Compare the model IDs in two published versions of a source")
+    p_replay.add_argument("source", help=", ".join(src.id for src in SOURCES if not src.page))
+    p_replay.add_argument("old_version")
+    p_replay.add_argument("new_version")
 
     args = parser.parse_args()
 
     if args.cmd == "status":
-        print_status()
+        return print_status()
+
+    if args.cmd == "check":
+        return print_check(args.model)
+
+    if args.cmd == "replay":
+        try:
+            diff = replay(args.source, args.old_version, args.new_version)
+        except SourceError as exc:
+            print(exc)
+            return 1
+        print(f"{args.source} {args.old_version} → {args.new_version} · published {diff['published']} · {diff['verified'] or 'no published checksum'}")
+        for mid, ev in diff["added"].items():
+            print(f"  + {mid}   {ev['file']}\n      {ev['snippet']}")
+        for mid in diff["removed"]:
+            print(f"  - {mid}")
+        if not diff["added"] and not diff["removed"]:
+            print("  No model IDs added or removed.")
         return 0
 
     if args.cmd == "card":
@@ -211,57 +266,57 @@ def main() -> int:
 
     if args.cmd == "claude-diff":
         print(f"Streaming & diffing Claude Code {args.old_version} → {args.new_version} ...")
-        diff = diff_claude_binaries(args.old_version, args.new_version)
-        added = diff["added"]
+        diff = replay("claude_code", args.old_version, args.new_version)
+        new_models, extras = list(diff["added"]), diff["extras"]
         bullets: list[str] = []
-        if added.get("models"):
-            bullets.append("**New Model IDs Added:** Staged native binary introduces " + ", ".join(f"`{m}`" for m in added["models"]) + f" (absent in `{args.old_version}`).")
-        if added.get("doc_guides"):
-            bullets.append("**Official Prompting Guides Embedded:** Adds " + ", ".join(f"`{g}`" for g in added["doc_guides"]) + " inside compressed zstd documentation frames.")
-        if added.get("display_names"):
-            bullets.append("**Display Names:** " + ", ".join(f"`{n}`" for n in added["display_names"]))
-        if added.get("prompt_bundles"):
-            bullets.append("**Dedicated Prompt Bundles:** " + ", ".join(f"`{p}`" for p in added["prompt_bundles"]))
-        if added.get("fast_mode_flags"):
-            bullets.append("**Feature / Fast Mode Flags:** " + ", ".join(f"`{f}`" for f in added["fast_mode_flags"]))
-        if not bullets:
-            bullets.append("No new model IDs, docs, prompt bundles, or flags found between these versions.")
+        if new_models:
+            bullets.append("**New Model IDs Added:** " + ", ".join(f"`{m}`" for m in new_models) + f" (absent in `{args.old_version}`)")
+        if extras.get("doc_guides"):
+            bullets.append("**Prompting Guides Embedded:** " + ", ".join(f"`{g}`" for g in extras["doc_guides"]))
+        if extras.get("prompt_bundles"):
+            bullets.append("**Prompt Bundles:** " + ", ".join(f"`{p}`" for p in extras["prompt_bundles"]))
+        if extras.get("fast_mode_flags"):
+            bullets.append("**Feature Flags:** " + ", ".join(f"`{f}`" for f in extras["fast_mode_flags"]))
+        bullets.append(f"**Verified:** The download matches Anthropic's {diff['verified']} checksum")
+        if len(bullets) == 1:
+            bullets.insert(0, "No new model IDs, docs, prompt bundles, or flags found between these versions.")
 
         ev = AlertEvent(
             provider="anthropic",
             source="claude_code_binary_diff",
-            title="New Claude Code Staged Binary Insights",
-            subtitle=f"{args.old_version} → {args.new_version} (staged) · GCS Manifest",
+            title="New Claude Code Binary Insights",
+            subtitle=f"{args.old_version} → {args.new_version} · GCS Manifest",
             bullets=bullets,
-            models=added.get("models", []),
-            flags=added.get("doc_guides", []) + added.get("prompt_bundles", []) + added.get("fast_mode_flags", []),
+            models=new_models,
+            flags=[x for vals in extras.values() for x in vals],
             url=f"https://downloads.claude.ai/claude-code-releases/{args.new_version}/manifest.json",
-            severity="critical" if (added.get("models") or added.get("doc_guides")) else "info",
+            severity="critical" if new_models else "info",
         )
         print()
         print(format_terminal_card(ev))
         if args.save:
-            snap = load_snapshot()
-            snap.setdefault("anthropic", {}).setdefault("binary_scans", {})[args.new_version] = diff
-            save_snapshot(snap)
             dispatch_alerts([ev], EVENTS_LOG, quiet=True)
             card_path = render_alert_card_html(ev.to_dict(), CARDS_DIR / f"claude_{args.new_version}_card.html")
             render_alert_card_html(ev.to_dict(), CARDS_DIR / "latest_alert_card.html")
-            render_dashboard(snap, load_recent_events(), DASHBOARD_FILE)
+            render_dashboard(load_json(STATE_FILE), load_json(LEDGER_FILE), load_recent_events(), DASHBOARD_FILE)
             print(f"\n[saved] Alert logged, card exported ({card_path}), and dashboard updated ({DASHBOARD_FILE})")
         return 0
 
     selected = ALL_PROVIDERS if args.providers == "all" else {p.strip().lower() for p in args.providers.split(",")}
 
+    if unknown := selected - ALL_PROVIDERS:
+        print(f"Unknown provider: {', '.join(sorted(unknown))}. Choose from: {', '.join(sorted(ALL_PROVIDERS))}")
+        return 1
+
     if args.cmd == "scan":
-        run_scan(selected, deep_claude=args.deep_claude)
+        run_scan(selected)
         return 0
 
     if args.cmd == "watch":
         print(f"{BRAND_TAGLINE} — Watching {', '.join(sorted(selected))} every {args.interval}s (Ctrl+C to stop)...")
         try:
             while True:
-                run_scan(selected, deep_claude=args.deep_claude)
+                run_scan(selected)
                 time.sleep(args.interval)
         except KeyboardInterrupt:
             print("\nStopped.")

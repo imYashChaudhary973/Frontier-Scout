@@ -2,15 +2,19 @@ name: Frontier AI Model Tracker
 
 on:
   schedule:
-    - cron: "30 */6 * * *"
+    - cron: "30 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: track
+
 jobs:
   track:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -22,7 +26,7 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: python3 tracker.py scan --deep-claude
+        run: python3 tracker.py scan
 
       - name: Commit updated state, cards, and dashboard
         run: |

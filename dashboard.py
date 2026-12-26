@@ -7,7 +7,9 @@ import re
 from pathlib import Path
 from typing import Any
 
+from official import SOURCES
 from common import BRAND_NAME, BRAND_TAGLINE, PROVIDER_HEX, PROVIDER_LABELS, PROVIDER_SVGS, brand_handle_html, brand_logo_html
+
 
 
 def _esc(val: Any) -> str:
@@ -21,7 +23,7 @@ def _inline_md(text: str) -> str:
     return s
 
 
-def _pills(items: list[str], limit: int = 12, highlight_tokens: tuple[str, ...] = ("5-6", "5.6", "stealth", "~")) -> str:
+def _pills(items: list[str], limit: int = 12, highlight_tokens: tuple[str, ...] = ("5-6", "5.6")) -> str:
     shown = items[:limit]
     out = []
     for x in shown:
@@ -34,20 +36,32 @@ def _pills(items: list[str], limit: int = 12, highlight_tokens: tuple[str, ...] 
     return "".join(out)
 
 
-def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any]], out_path: Path) -> None:
+def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_events: list[dict[str, Any]], out_path: Path) -> None:
     anth = snapshot.get("anthropic", {})
-    oai = snapshot.get("openai", {})
     goog = snapshot.get("google", {})
     meta = snapshot.get("meta", {})
-    ow = snapshot.get("open_weights", {})
+    hf = snapshot.get("huggingface", {})
     orr = snapshot.get("openrouter", {})
     lml = snapshot.get("litellm", {})
     updated_at = snapshot.get("updated_at", "never")
 
+    labels = {src.id: src.label for src in SOURCES}
+    states = ledger.get("sources", {})
+    models = ledger.get("models", {})
     staged_list = anth.get("claude_code_staged", [])
-    stealth_models = orr.get("stealth_models", [])
-    ow_orgs = ow.get("orgs", {})
-    ow_flat = [m for org_list in ow_orgs.values() for m in org_list]
+    healthy = sum(1 for src in SOURCES if states.get(src.id, {}).get("health", {}).get("ok"))
+    sightings = sorted(
+        ((e["first_seen"], mid, prov, e) for prov, lab in models.items() for mid, e in lab.items() if not e["baseline"]),
+        key=lambda row: row[0], reverse=True,
+    )
+
+    def version(sid: str) -> str:
+        return states.get(sid, {}).get("health", {}).get("version") or "—"
+
+    def in_code_only(prov: str) -> list[str]:
+        """Models shipped in the lab's software that its own model pages do not list."""
+        docs = {src.id for src in SOURCES if src.page}
+        return sorted((mid for mid, e in models.get(prov, {}).items() if not docs & e["seen_in"].keys()), reverse=True)
 
     brand_lg = brand_logo_html(42, "11px", rel_src="assets/logo.png")
     brand_md = brand_logo_html(24, "50%", rel_src="assets/logo.png")
@@ -59,11 +73,7 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
     hero_html = ""
     for s in staged_list:
         ver = s.get("version")
-        scan = anth.get("binary_scans", {}).get(ver, {})
-        added = scan.get("added", {})
-        added_models = added.get("models", [])
-        added_docs = added.get("doc_guides", [])
-        added_flags = added.get("prompt_bundles", []) + added.get("fast_mode_flags", [])
+        added_models = [mid for mid, e in models.get("anthropic", {}).items() if e["source"] == "claude_code" and e["version"] == ver]
 
         bullets = [
             f"**Staged Native Binary Live:** `{ver}` uploaded to Anthropic's GCS bucket while `latest` is still `{anth.get('claude_code_latest')}` (`npm next: {anth.get('claude_code_npm_tags', {}).get('next', ver)}`).",
@@ -71,13 +81,9 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
         ]
         if added_models:
             bullets.append("**New Model IDs Spotted:** " + ", ".join(f"`{m}`" for m in added_models))
-        if added_docs:
-            bullets.append("**Embedded Prompting Docs Added:** " + ", ".join(f"`{d}`" for d in added_docs))
-        if added_flags:
-            bullets.append("**Prompt Bundles & Flags:** " + ", ".join(f"`{f}`" for f in added_flags))
 
         bullets_li = "".join(f"<li>{_inline_md(b)}</li>" for b in bullets)
-        pill_strip = _pills(added_models + added_docs + added_flags, 16) if (added_models or added_docs or added_flags) else ""
+        pill_strip = _pills(added_models, 16) if added_models else ""
         hero_html += f"""
         <section class="hero-card" data-provider="anthropic">
           <div class="hero-top">
@@ -98,7 +104,7 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
           {f'<div class="hero-pills">{pill_strip}</div>' if pill_strip else ''}
           <div class="hero-foot">
             <span class="brand-inline">{brand_md} <span>Tracker by {_esc(BRAND_NAME)}</span> <span style="color:#64748b">·</span> {handle_md}</span>
-            <span class="sev-pill sev-critical">CRITICAL SIGNAL</span>
+            <span class="sev-pill sev-{'critical' if added_models else 'info'}">{'NEW MODEL IDS' if added_models else 'NO NEW MODEL IDS'}</span>
           </div>
         </section>
         """
@@ -106,7 +112,7 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
     # Alert cards feed
     event_cards = ""
     for idx, ev in enumerate(reversed(recent_events[-25:])):
-        prov = ev.get("provider", "openrouter")
+        prov = ev.get("provider", "")
         sev = ev.get("severity", "info")
         accent = PROVIDER_HEX.get(prov, "#8b5cf6")
         bullets = "".join(f"<li>{_inline_md(b)}</li>" for b in ev.get("bullets", []))
@@ -147,7 +153,37 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
         </article>
         """
     if not event_cards:
-        event_cards = '<div class="empty">Baseline captured. Run <code>python3 tracker.py scan --deep-claude</code> or <code>watch</code> to catch the next drop!</div>'
+        event_cards = '<div class="empty">Baseline captured. Run <code>python3 tracker.py scan</code> or <code>watch</code> to catch the next drop!</div>'
+
+    # Model IDs first seen since tracking began, with the evidence for each
+    status_text = {"documented": "Announced", "family": "Variant not documented", "none": "Not announced", "unknown": "Not confirmed"}
+    sight_rows = "".join(f"""
+        <tr data-provider="{_esc(prov)}" data-unannounced="{str(e.get('status') in ('none', 'family')).lower()}" data-search="{_esc(mid)}">
+          <td><code>{_esc(mid)}</code></td>
+          <td><span class="prov-dot" style="background:{PROVIDER_HEX.get(prov, '#8b5cf6')}"></span>{_esc(PROVIDER_LABELS.get(prov, prov))}</td>
+          <td class="mono">{_esc(first)}</td>
+          <td><a href="{_esc(e['url'])}" target="_blank">{_esc(labels.get(e['source'], e['source']))} {_esc(e['version'])}</a></td>
+          <td>{_esc(status_text.get(e.get('status', ''), '—'))}</td>
+        </tr>""" for first, mid, prov, e in sightings[:40])
+    if not sight_rows:
+        sight_rows = '<tr><td colspan="5">Nothing new since the baseline.</td></tr>'
+
+    source_rows = ""
+    for src in SOURCES:
+        st = states.get(src.id, {})
+        h = st.get("health", {})
+        note = h.get("error") or (f"{h['pending']} build(s) left for the next run" if h.get("pending") else "")
+        if st.get("unclear"):
+            note = (note + " · " if note else "") + "Needs a look: " + ", ".join(list(st["unclear"])[:4])
+        state = "OK" if h.get("ok") else ("Failed" if h else "Not run yet")
+        source_rows += f"""
+        <tr data-provider="{_esc(src.provider)}" data-unannounced="false" data-search="{_esc(src.label.lower())}">
+          <td>{_esc(src.label)}</td>
+          <td><span class="prov-dot" style="background:{'#22c55e' if h.get('ok') else '#ef4444'}"></span>{state}</td>
+          <td class="mono">{_esc(h.get('version', '—'))}</td>
+          <td class="mono">{_esc(h.get('ids', 0))}</td>
+          <td>{_esc(note)}</td>
+        </tr>"""
 
     # Cross-lab newest models table (with pricing + stealth badge)
     or_rows = ""
@@ -157,7 +193,7 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
         stealth_tag = '<span class="tag-stealth">STEALTH / PREVIEW</span>' if is_stealth else ""
         ctx = f"{item['context_length']:,}" if isinstance(item.get("context_length"), int) else "—"
         or_rows += f"""
-        <tr data-provider="{_esc(prov)}" data-stealth="{str(is_stealth).lower()}" data-search="{_esc((item.get('id','') + ' ' + str(item.get('name',''))).lower())}">
+        <tr data-provider="{_esc(prov)}" data-unannounced="false" data-search="{_esc((item.get('id','') + ' ' + str(item.get('name',''))).lower())}">
           <td><code>{_esc(item.get('id'))}</code> {stealth_tag}</td>
           <td>{_esc(item.get('name'))}</td>
           <td><span class="prov-dot" style="background:{PROVIDER_HEX.get(prov, '#8b5cf6')}"></span>{_esc(prov)}</td>
@@ -169,7 +205,7 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
     # DeepMind RSS snippets
     dm_links = "".join(
         f'<li><a href="{_esc(x.get("link"))}" target="_blank">{_esc(x.get("title"))}</a></li>'
-        for x in goog.get("deepmind_rss", [])[:3]
+        for x in {p["link"]: p for p in goog.get("gemini_rss", [])[:3] + goog.get("deepmind_rss", [])[:3]}.values()
     )
 
     doc = f"""<!doctype html>
@@ -191,7 +227,6 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
     --google: #4285f4;
     --meta: #0668e1;
     --open_weights: #ec4899;
-    --openrouter: #8b5cf6;
     --accent: #6366f1;
     --warn: #f59e0b;
   }}
@@ -384,7 +419,7 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
   .alert-card {{
     background: var(--surface);
     border: 1px solid var(--border);
-    border-left: 4px solid var(--openrouter);
+    border-left: 4px solid #8b5cf6;
     border-radius: 10px;
     padding: 16px 18px;
     margin-bottom: 12px;
@@ -418,11 +453,6 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
   th {{ background: var(--surface-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }}
   tr:last-child td {{ border-bottom: none; }}
   .prov-dot {{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }}
-  .tag-stealth {{
-    display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800;
-    padding: 1px 6px; border-radius: 999px;
-    background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45);
-  }}
   .empty {{ background: var(--surface); border: 1px dashed var(--border); padding: 18px; border-radius: 10px; color: var(--muted); }}
 
   /* Branded Footer */
@@ -452,6 +482,11 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
     background: linear-gradient(135deg, var(--anthropic), var(--accent));
     color: #fff;
   }}
+  .tag-stealth {{
+    display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800;
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45);
+  }}
   .hidden {{ display: none !important; }}
 </style>
 </head>
@@ -462,7 +497,7 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
       {brand_lg}
       <div>
         <h1>Frontier AI Model &amp; Leak Tracker</h1>
-        <div class="brand-sub">Tracker by {_esc(BRAND_NAME)} · {handle_sm} · Anthropic, OpenAI, Google, Meta, DeepSeek, Qwen, Mistral &amp; Cloud Gateways</div>
+        <div class="brand-sub">Tracker by {_esc(BRAND_NAME)} · {handle_sm} · Anthropic, OpenAI, Google, Meta, DeepSeek, Qwen &amp; Mistral · Official sources + OpenRouter &amp; LiteLLM</div>
       </div>
     </div>
     <div class="live-chip">
@@ -477,20 +512,24 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
       <div class="kpi-val hot">{len(staged_list)}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Labs &amp; Feeds Monitored</div>
-      <div class="kpi-val">7</div>
+      <div class="kpi-label">Official Sources OK</div>
+      <div class="kpi-val">{healthy}/{len(SOURCES)}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">OpenRouter Live Models</div>
-      <div class="kpi-val">{_esc(orr.get('total_count', 0))}</div>
+      <div class="kpi-label">Known Model IDs</div>
+      <div class="kpi-val">{sum(len(m) for m in models.values())}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Stealth / Preview Flagged</div>
-      <div class="kpi-val">{_esc(orr.get('stealth_count', 0))}</div>
+      <div class="kpi-label">New Since Baseline</div>
+      <div class="kpi-val">{len(sightings)}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">LiteLLM Cloud Keys</div>
-      <div class="kpi-val">{_esc(lml.get('total_registry_keys', 0))}</div>
+      <div class="kpi-label">Not Announced</div>
+      <div class="kpi-val">{sum(1 for _, _, _, e in sightings if e.get('status') == 'none')}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">OpenRouter / LiteLLM</div>
+      <div class="kpi-val">{_esc(orr.get('total_count', 0))} / {len(lml.get('listings', []))}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
@@ -508,64 +547,75 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
       <button class="tab" data-filter="google">Google</button>
       <button class="tab" data-filter="meta">Meta</button>
       <button class="tab" data-filter="open_weights">DeepSeek / Qwen / Mistral</button>
-      <button class="tab" data-filter="stealth">Stealth / Preview</button>
+      <button class="tab" data-filter="unannounced">Not Announced</button>
     </div>
     <input class="search-input" id="searchBox" type="search" placeholder="Filter models, alerts, flags..." />
   </div>
 
   <div class="grid" id="labGrid">
     <section class="card anthropic" data-provider="anthropic">
-      <div class="card-head"><h3>Anthropic (Claude)</h3><code>GCS + SDK + Sitemap</code></div>
+      <div class="card-head"><h3>Anthropic (Claude)</h3><code>Builds + App + SDK + Docs</code></div>
       <div class="kv">
-        Claude Code: <code>{_esc(anth.get('claude_code_latest'))}</code> · stable <code>{_esc(anth.get('claude_code_stable'))}</code> · next <code>{_esc(anth.get('claude_code_npm_tags', {}).get('next', '—'))}</code><br/>
-        SDK: <code>@anthropic-ai/sdk@{_esc(anth.get('sdk_version'))}</code> · Sitemap pages: <code>{_esc(anth.get('sitemap_count', 0))}</code>
+        Claude Code: <code>{_esc(anth.get('claude_code_latest'))}</code> · stable <code>{_esc(anth.get('claude_code_stable'))}</code> · scanned <code>{_esc(version('claude_code'))}</code><br/>
+        SDK: <code>{_esc(version('anthropic_npm'))}</code> · Desktop app: <code>{_esc(version('claude_desktop'))}</code> · Sitemap pages: <code>{_esc(anth.get('sitemap_count', 0))}</code>
       </div>
-      <div class="pills">{_pills(anth.get('sdk_models', [])[-10:], 10)}</div>
+      <div class="kv">In shipped software, not on the current model page:</div>
+      <div class="pills">{_pills(in_code_only('anthropic'), 10)}</div>
     </section>
 
     <section class="card openai" data-provider="openai">
-      <div class="card-head"><h3>OpenAI (GPT / Codex)</h3><code>CLI + OpenAPI + SDK</code></div>
+      <div class="card-head"><h3>OpenAI (GPT / Codex)</h3><code>Codex + App + SDK + API Spec</code></div>
       <div class="kv">
-        Codex: <code>{_esc(oai.get('codex_npm_tags', {}).get('latest'))}</code> · alpha <code>{_esc(oai.get('codex_npm_tags', {}).get('alpha'))}</code><br/>
-        SDK: <code>openai@{_esc(oai.get('sdk_version'))}</code> · OpenAPI enums: <code>{len(oai.get('openapi_models', []))}</code>
+        SDK: <code>openai@{_esc(version('openai_npm'))}</code> · Codex app: <code>{_esc(version('codex_app'))}</code><br/>
+        Codex source: <code>{_esc(version('codex_github'))}</code> · API spec: <code>{_esc(version('openai_openapi'))}</code>
       </div>
-      <div class="pills">{_pills(oai.get('codex_models', []), 12)}</div>
+      <div class="kv">In shipped software, not on the model page:</div>
+      <div class="pills">{_pills(in_code_only('openai'), 12)}</div>
     </section>
 
     <section class="card google" data-provider="google">
-      <div class="card-head"><h3>Google (Gemini / DeepMind)</h3><code>CLI + HF + RSS</code></div>
+      <div class="card-head"><h3>Google (Gemini / DeepMind)</h3><code>Antigravity + SDK + Docs</code></div>
       <div class="kv">
-        Gemini CLI: <code>{_esc(goog.get('gemini_cli_npm_tags', {}).get('latest'))}</code> · preview <code>{_esc(goog.get('gemini_cli_npm_tags', {}).get('preview'))}</code><br/>
-        SDK: <code>@google/genai@{_esc(goog.get('genai_sdk_version'))}</code>
+        Antigravity: <code>{_esc(version('antigravity_app'))}</code> · CLI <code>{_esc(version('antigravity_cli'))}</code><br/>
+        SDK: <code>@google/genai@{_esc(version('genai_npm'))}</code>
       </div>
-      <div class="pills">{_pills(goog.get('gemini_cli_models', []), 10)}</div>
+      <div class="kv">In shipped software, not on the model pages:</div>
+      <div class="pills">{_pills(in_code_only('google'), 10)}</div>
       {f'<ul class="mini-links">{dm_links}</ul>' if dm_links else ''}
     </section>
 
     <section class="card meta" data-provider="meta">
-      <div class="card-head"><h3>Meta (Llama / FAIR)</h3><code>HF + GitHub + OR</code></div>
+      <div class="card-head"><h3>Meta (Muse / Llama)</h3><code>Docs + HF + GitHub</code></div>
       <div class="kv">
-        HF repos: <code>{len(meta.get('hf_meta_llama', []))}</code> meta-llama · <code>{len(meta.get('hf_facebook_recent', []))}</code> facebook<br/>
-        GitHub <code>meta-llama</code> active repos: <code>{len(meta.get('github_repos', []))}</code>
+        HF repos: <code>{len(hf.get('meta-llama', []))}</code> meta-llama · <code>{len(hf.get('facebook', []))}</code> facebook<br/>
+        GitHub <code>meta-llama</code> repos: <code>{len(meta.get('repos', []))}</code>
       </div>
-      <div class="pills">{_pills(meta.get('hf_meta_llama', [])[:5] + meta.get('hf_facebook_recent', [])[:5], 10)}</div>
+      <div class="pills">{_pills(sorted(models.get('meta', {}), reverse=True), 12)}</div>
     </section>
 
     <section class="card open_weights" data-provider="open_weights">
       <div class="card-head"><h3>Frontier Open Weights</h3><code>DeepSeek · Qwen · Mistral</code></div>
       <div class="kv">
-        Tracking HuggingFace orgs: <code>deepseek-ai</code>, <code>Qwen</code>, <code>mistralai</code>
+        Newest on the labs' own Hugging Face pages
       </div>
-      <div class="pills">{_pills(ow_flat, 10)}</div>
+      <div class="pills">{_pills([m for org in ('deepseek-ai', 'Qwen', 'mistralai') for m in hf.get(org, [])[:4]], 12)}</div>
     </section>
   </div>
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
   <div id="alertsList">{event_cards}</div>
 
-  <h2 class="section-title">Newest Cross-Lab Drops &amp; Stealth Models (OpenRouter)</h2>
+  <h2 class="section-title">New Model IDs in Official Sources</h2>
   <div class="table-wrap">
-    <table id="dropsTable">
+    <table class="filterable">
+      <thead><tr><th>Model ID</th><th>Lab</th><th>First Seen</th><th>Where</th><th>Status</th></tr></thead>
+      <tbody>{sight_rows}</tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">Newest on OpenRouter (Third-Party)</h2>
+  <div class="table-wrap">
+    <table class="filterable">
       <thead>
         <tr>
           <th>Model ID</th>
@@ -579,6 +629,14 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
     </table>
   </div>
 
+  <h2 class="section-title">Official Sources</h2>
+  <div class="table-wrap">
+    <table class="filterable">
+      <thead><tr><th>Source</th><th>State</th><th>Last Scanned</th><th>Model IDs</th><th>Notes</th></tr></thead>
+      <tbody>{source_rows}</tbody>
+    </table>
+  </div>
+
   <footer>
     <div class="footer-brand">
       {brand_md}
@@ -586,7 +644,7 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
       <span style="color:#64748b">·</span>
       {handle_md}
     </div>
-    <div>Zero-auth real-time frontier model &amp; staged binary monitor · Run <code>python3 tracker.py card</code> to export X-ready alert cards</div>
+    <div>Read from the labs' own releases, plus OpenRouter and LiteLLM · Run <code>python3 tracker.py card</code> to export X-ready alert cards</div>
   </footer>
 </div>
 
@@ -600,17 +658,17 @@ def render_dashboard(snapshot: dict[str, Any], recent_events: list[dict[str, Any
     document.querySelectorAll("#labGrid .card, #alertsList .alert-card, .hero-card").forEach((el) => {{
       const prov = el.dataset.provider || "";
       const txt = (el.dataset.search || el.textContent || "").toLowerCase();
-      const matchTab = activeFilter === "all" || activeFilter === "stealth" || prov === activeFilter;
+      const matchTab = activeFilter === "all" || activeFilter === "unannounced" || prov === activeFilter;
       const matchQ = !q || txt.includes(q);
       el.classList.toggle("hidden", !(matchTab && matchQ));
     }});
-    document.querySelectorAll("#dropsTable tbody tr").forEach((tr) => {{
+    document.querySelectorAll(".filterable tbody tr").forEach((tr) => {{
       const prov = tr.dataset.provider || "";
-      const stealth = tr.dataset.stealth === "true";
+      const unannounced = tr.dataset.unannounced === "true";
       const txt = (tr.dataset.search || tr.textContent || "").toLowerCase();
       const matchTab =
         activeFilter === "all" ||
-        (activeFilter === "stealth" && stealth) ||
+        (activeFilter === "unannounced" && unannounced) ||
         prov === activeFilter;
       const matchQ = !q || txt.includes(q);
       tr.classList.toggle("hidden", !(matchTab && matchQ));

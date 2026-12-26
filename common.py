@@ -1,4 +1,4 @@
-"""Shared branding, models, stealth heuristics, SVG marks, and HTTP utilities.
+"""Shared branding, alert model, SVG marks, and HTTP utilities.
 
 Tracker by imYash973.
 """
@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, field
@@ -19,7 +20,7 @@ BRAND_HANDLE = "@imYash973"
 BRAND_URL = "https://x.com/imYash973"
 BRAND_TAGLINE = "Tracker by imYash973 · @imYash973"
 BRAND_LOGO_PATH = Path(__file__).resolve().parent / "assets" / "logo.png"
-USER_AGENT = "imyash973-ai-tracker/2.0 (+https://x.com/imYash973)"
+USER_AGENT = "imyash973-ai-tracker/3.0 (+https://x.com/imYash973)"
 
 PROVIDER_COLORS = {
     "anthropic": 0xD97757,    # Anthropic warm terracotta orange
@@ -109,10 +110,8 @@ def utc_now_iso() -> str:
 
 def is_stealth_or_preview(model_id: str) -> bool:
     low = model_id.lower()
-    if low.startswith("~") or ":beta" in low or ":alpha" in low:
-        return True
-    return bool(
-        re.search(r"(?:stealth|mystery|codename|preview|nightly|alpha|experimental|unreleased|exp-\d)", low)
+    return low.startswith("~") or bool(
+        re.search(r"(?:stealth|mystery|codename|preview|nightly|alpha|beta|experimental|unreleased|exp-\d)", low)
     )
 
 
@@ -121,11 +120,18 @@ def http_get(url: str, timeout: int = 20, headers: Optional[dict[str, str]] = No
     if headers:
         req_headers.update(headers)
     req = urllib.request.Request(url, headers=req_headers)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, resp.read()
-    except urllib.error.HTTPError as exc:
-        return exc.code, exc.read() if exc.fp else b""
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.status, resp.read()
+        except urllib.error.HTTPError as exc:
+            if attempt == 2 or exc.code not in (429, 500, 502, 503, 504):
+                return exc.code, exc.read() if exc.fp else b""
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == 2:
+                raise
+        time.sleep(2 * (attempt + 1))
+    raise AssertionError("unreachable")
 
 
 def http_get_json(url: str, timeout: int = 20, headers: Optional[dict[str, str]] = None) -> tuple[int, Any]:
@@ -133,6 +139,20 @@ def http_get_json(url: str, timeout: int = 20, headers: Optional[dict[str, str]]
     if status != 200 or not data:
         return status, None
     return status, json.loads(data.decode("utf-8", errors="replace"))
+
+
+def http_get_paged(url: str, timeout: int = 40, max_pages: int = 10) -> list[Any]:
+    """Follow `Link: rel="next"` headers and return every row, or raise if any page fails."""
+    rows: list[Any] = []
+    for _ in range(max_pages):
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            rows.extend(json.loads(resp.read()))
+            nxt = re.search(r'<([^>]+)>;\s*rel="next"', resp.headers.get("Link") or "")
+        if not nxt:
+            return rows
+        url = nxt.group(1)
+    raise RuntimeError(f"More than {max_pages} pages at {url}")
 
 
 def http_get_text(url: str, timeout: int = 20, headers: Optional[dict[str, str]] = None) -> tuple[int, str]:
