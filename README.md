@@ -1,4 +1,4 @@
-# Frontier AI Model & Staged Release Tracker — Tracker by imYash973
+# Frontier Scout
 
 Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, source code, API specs and docs. It also watches the OpenRouter and LiteLLM catalogs, and labels those alerts as third-party. Python 3.14 standard library only, no logins.
 
@@ -59,4 +59,4 @@ python3 tracker.py watch --interval 300
 - A change that was added to a GitHub repo and reverted between two runs.
 
 ---
-*Tracker by imYash973*
+*Frontier Scout by [@imYash973](https://x.com/imYash973)*

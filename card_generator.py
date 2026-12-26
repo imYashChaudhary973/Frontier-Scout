@@ -1,4 +1,4 @@
-"""Generates standalone LuminaBench-style shareable X/Discord alert cards branded 'Tracker by imYash973'."""
+"""Generates standalone LuminaBench-style shareable X/Discord alert cards branded 'Frontier Scout by imYash973'."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from common import BRAND_NAME, BRAND_TAGLINE, PROVIDER_HEX, PROVIDER_SVGS, brand_handle_html, brand_logo_html
+from common import BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_SVGS, brand_handle_html, brand_logo_html
 
 
 def _format_inline_md(text: str) -> str:
@@ -264,7 +264,7 @@ def render_alert_card_html(event: dict[str, Any], out_path: Path) -> Path:
     <div class="footer">
       <span class="brand">
         {brand_avatar}
-        <span>Tracker by {BRAND_NAME}</span>
+        <span>{PRODUCT_NAME} by {BRAND_NAME}</span>
         <span class="dot">·</span>
         {brand_handle_html("13px")}
       </span>

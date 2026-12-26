@@ -1,6 +1,6 @@
-"""Alert delivery: imYash973 terminal cards, Discord webhooks, Slack webhooks, and JSONL logs.
+"""Alert delivery: terminal cards, Discord webhooks, Slack webhooks, and JSONL logs.
 
-Tracker by imYash973.
+Frontier Scout by imYash973.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 from typing import Callable, Iterable
 
-from common import AlertEvent, BRAND_TAGLINE, PROVIDER_LABELS, USER_AGENT
+from common import AlertEvent, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_LABELS, USER_AGENT
 
 
 ANSI_RESET = "\033[0m"
@@ -103,12 +103,12 @@ def send_discord(webhook_url: str, events: Iterable[AlertEvent]) -> None:
         embed = ev.to_discord_embed()
         length = len(embed["title"]) + len(embed["description"]) + len(embed["footer"]["text"])
         if batch and (len(batch) == 10 or size + length > 5800):  # Discord allows 10 embeds and 6,000 characters
-            _post_json(webhook_url, {"username": "imYash973 AI Tracker", "embeds": batch})
+            _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": batch})
             batch, size = [], 0
         batch.append(embed)
         size += length
     if batch:
-        _post_json(webhook_url, {"username": "imYash973 AI Tracker", "embeds": batch})
+        _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": batch})
 
 
 def send_slack(webhook_url: str, events: Iterable[AlertEvent]) -> None:

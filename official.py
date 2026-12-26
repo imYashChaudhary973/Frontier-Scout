@@ -10,7 +10,7 @@ How a model ID gets reported:
   5. A scan that fails, or finds no model that is already known, counts as a failure. It is retried
      on the next run and never saved as "no models".
 
-Tracker by imYash973.
+Frontier Scout by imYash973.
 """
 
 from __future__ import annotations

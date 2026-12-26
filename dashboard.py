@@ -1,4 +1,4 @@
-"""Generates a LuminaBench-inspired Mission Control HTML Dashboard — Tracker by imYash973."""
+"""Generates a LuminaBench-inspired Mission Control HTML Dashboard — Frontier Scout by imYash973."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from official import SOURCES
-from common import BRAND_NAME, BRAND_TAGLINE, PROVIDER_HEX, PROVIDER_LABELS, PROVIDER_SVGS, brand_handle_html, brand_logo_html
+from common import BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_LABELS, PROVIDER_SVGS, brand_handle_html, brand_logo_html
 
 
 
@@ -103,7 +103,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
           <ul class="hero-bullets">{bullets_li}</ul>
           {f'<div class="hero-pills">{pill_strip}</div>' if pill_strip else ''}
           <div class="hero-foot">
-            <span class="brand-inline">{brand_md} <span>Tracker by {_esc(BRAND_NAME)}</span> <span style="color:#64748b">·</span> {handle_md}</span>
+            <span class="brand-inline">{brand_md} <span>{PRODUCT_NAME} by {_esc(BRAND_NAME)}</span> <span style="color:#64748b">·</span> {handle_md}</span>
             <span class="sev-pill sev-{'critical' if added_models else 'info'}">{'NEW MODEL IDS' if added_models else 'NO NEW MODEL IDS'}</span>
           </div>
         </section>
@@ -147,7 +147,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
           {models_html}
           {flags_html}
           <div class="card-foot">
-            <span class="brand-mini">{brand_sm} <span>Tracker by {_esc(BRAND_NAME)}</span> <span style="color:#64748b">·</span> {handle_sm}</span>
+            <span class="brand-mini">{brand_sm} <span>{PRODUCT_NAME} by {_esc(BRAND_NAME)}</span> <span style="color:#64748b">·</span> {handle_sm}</span>
             {f'<a href="{_esc(ev.get("url"))}" target="_blank">Inspect Source ↗</a>' if ev.get("url") else ''}
           </div>
         </article>
@@ -213,7 +213,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Frontier AI Model Tracker — {_esc(BRAND_TAGLINE)}</title>
+<title>{_esc(BRAND_TAGLINE)}</title>
 <style>
   :root {{
     --bg: #0c0e14;
@@ -500,8 +500,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
     <div class="brand-head">
       {brand_lg}
       <div>
-        <h1>Frontier AI Model &amp; Leak Tracker</h1>
-        <div class="brand-sub">Tracker by {_esc(BRAND_NAME)} · {handle_sm} · Anthropic, OpenAI, Google, Meta, xAI, Moonshot, DeepSeek, Qwen &amp; Mistral · Official sources + OpenRouter &amp; LiteLLM</div>
+        <h1>{PRODUCT_NAME}</h1>
+        <div class="brand-sub">New AI models, spotted early · by {handle_sm} · Anthropic, OpenAI, Google, Meta, xAI, Moonshot, DeepSeek, Qwen &amp; Mistral · Official sources + OpenRouter &amp; LiteLLM</div>
       </div>
     </div>
     <div class="live-chip">
@@ -662,7 +662,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
   <footer>
     <div class="footer-brand">
       {brand_md}
-      <span>Tracker by {_esc(BRAND_NAME)}</span>
+      <span>{PRODUCT_NAME} by {_esc(BRAND_NAME)}</span>
       <span style="color:#64748b">·</span>
       {handle_md}
     </div>

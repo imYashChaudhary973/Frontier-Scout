@@ -1,4 +1,4 @@
-name: Frontier AI Model Tracker
+name: Frontier Scout
 
 on:
   schedule:

@@ -9,7 +9,7 @@
 Model IDs inside SDKs, apps and docs are handled by official.py. Every feed keeps its last good value
 when a request fails, so an outage never turns into a false alert or a lost baseline.
 
-Tracker by imYash973.
+Frontier Scout by imYash973.
 """
 
 from __future__ import annotations

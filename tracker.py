@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier AI Model & Staged Release Tracker — Tracker by imYash973.
+"""Frontier Scout by imYash973: finds new AI models in what the labs publish.
 
 Reads what Anthropic, OpenAI, Google, Meta, xAI, Moonshot, DeepSeek, Qwen and Mistral publish themselves,
 plus the OpenRouter and LiteLLM catalogs. Python 3.14 standard library only, no logins.
@@ -200,7 +200,7 @@ def print_check(model: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=f"Frontier AI Model & Staged Release Tracker ({BRAND_TAGLINE})")
+    parser = argparse.ArgumentParser(description=f"{BRAND_TAGLINE}: finds new AI models in what the labs publish")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_scan = sub.add_parser("scan", help="Run a single check across all tracked labs")

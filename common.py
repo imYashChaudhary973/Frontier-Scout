@@ -1,6 +1,6 @@
 """Shared branding, alert model, SVG marks, and HTTP utilities.
 
-Tracker by imYash973.
+Frontier Scout by imYash973.
 """
 
 from __future__ import annotations
@@ -15,12 +15,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+PRODUCT_NAME = "Frontier Scout"
 BRAND_NAME = "imYash973"
 BRAND_HANDLE = "@imYash973"
 BRAND_URL = "https://x.com/imYash973"
-BRAND_TAGLINE = "Tracker by imYash973 · @imYash973"
+BRAND_TAGLINE = f"{PRODUCT_NAME} by {BRAND_HANDLE}"
 BRAND_LOGO_PATH = Path(__file__).resolve().parent / "assets" / "logo.png"
-USER_AGENT = "imyash973-ai-tracker/3.0 (+https://x.com/imYash973)"
+USER_AGENT = "frontier-scout/3.0"
 
 PROVIDER_COLORS = {
     "anthropic": 0xD97757,    # Anthropic warm terracotta orange
