@@ -49,7 +49,7 @@ PROVIDER_LABELS = {
     "litellm": "LiteLLM Registry",
 }
 
-BUILDERHELM_SVG = (
+FALLBACK_LOGO_SVG = (
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     '<circle cx="12" cy="12" r="9"/>'
@@ -96,7 +96,7 @@ def brand_logo_html(size: int = 26, radius: str = "50%", rel_src: Optional[str] 
             f'style="width:{size}px;height:{size}px;border-radius:{radius};'
             f'object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" />'
         )
-    return BUILDERHELM_SVG
+    return FALLBACK_LOGO_SVG
 
 
 def brand_handle_html(font_size: str = "13px") -> str:
