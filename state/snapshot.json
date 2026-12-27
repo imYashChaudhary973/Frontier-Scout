@@ -7810,6 +7810,7 @@
    "perplexity/anthropic/claude-opus-4-8",
    "perplexity/anthropic/claude-opus-5",
    "perplexity/anthropic/claude-opus-5-5",
+   "perplexity/anthropic/claude-opus-5-6",
    "perplexity/anthropic/claude-sonnet-4-5",
    "perplexity/anthropic/claude-sonnet-4-6",
    "perplexity/anthropic/claude-sonnet-5",
@@ -7831,6 +7832,7 @@
    "perplexity/google/gemini-4-carbon",
    "perplexity/google/gemini-4-hydrogen",
    "perplexity/google/gemini-4-neon",
+   "perplexity/google/gemini-helium",
    "perplexity/llama-2-70b-chat",
    "perplexity/llama-3.1-70b-instruct",
    "perplexity/llama-3.1-8b-instruct",
@@ -7856,6 +7858,7 @@
    "perplexity/openai/gpt-6.1-terra",
    "perplexity/openai/gpt-6.2-astra",
    "perplexity/openai/gpt-6.2-sol",
+   "perplexity/openai/gpt-6.3-astra",
    "perplexity/perplexity/deepseek-v4-flash-0731",
    "perplexity/perplexity/deepseek-v4-pro-0813",
    "perplexity/perplexity/kimi-k2.7-code",
@@ -9539,5 +9542,5 @@
   "stealth_count": 43,
   "total_count": 496
  },
- "updated_at": "2026-12-27T16:43:39Z"
+ "updated_at": "2026-12-27T17:14:01Z"
 }
