@@ -8100,7 +8100,9 @@
   ]
  },
  "meta": {
-  "feed_errors": {},
+  "feed_errors": {
+   "repos": "RuntimeError: HTTP 403"
+  },
   "repos": [
    "meta-llama/PurpleLlama",
    "meta-llama/codellama",
@@ -8821,5 +8823,5 @@
   "stealth_count": 43,
   "total_count": 496
  },
- "updated_at": "2026-12-27T06:37:58Z"
+ "updated_at": "2026-12-27T07:08:21Z"
 }
