@@ -2,7 +2,7 @@ name: Frontier Scout
 
 on:
   schedule:
-    # Every 30 minutes, away from :00 and :30 when GitHub is busiest and drops scheduled runs.
+    # Backup only: GitHub often starts these late or skips them. timer.yml keeps the 30-minute pace.
     - cron: "13,43 * * * *"
   workflow_dispatch:
 
@@ -36,3 +36,19 @@ jobs:
           git add state/ cards/ dashboard.html
           git diff --cached --quiet || git commit -m "chore(tracker): update snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
+
+  keep-timer-running:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Restart the 30-minute timer if it has stopped
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          active=$(gh run list --workflow timer.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
+          echo "Active timers: $active"
+          if [ "$active" -eq 0 ]; then gh workflow run timer.yml --ref main; fi

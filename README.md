@@ -25,7 +25,7 @@ Each listing says whether the same model is in the lab's own sources.
 
 ## Notifications
 
-GitHub Actions runs a scan every 30 minutes. Discord and Slack get model finds and lab news that names a model. Routine build notices stay on the dashboard. If a message cannot be delivered, it is sent on the next run.
+GitHub Actions runs a scan every 30 minutes. GitHub's own schedule is unreliable, so `timer.yml` keeps the pace: it waits 30 minutes in the `every-30-minutes` environment, starts a scan, and queues itself again. Each scan restarts the timer if it has stopped. Discord and Slack get model finds and lab news that names a model. Routine build notices stay on the dashboard. If a message cannot be delivered, it is sent on the next run.
 
 ## How It Stays Accurate
 

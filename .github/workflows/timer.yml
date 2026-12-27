@@ -1,0 +1,39 @@
+name: 30-minute timer
+
+# GitHub starts scheduled runs late or skips them, so this keeps time instead.
+# Each run waits in the "every-30-minutes" environment (its wait timer uses no runner),
+# then queues the next timer and starts a scan. track.yml restarts it if it ever stops.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: timer
+
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: every-30-minutes
+      deployment: false
+    steps:
+      - name: Queue the next timer and start a scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          start() {
+            for delay in 5 15 30 0; do
+              gh workflow run "$1" --ref main && return 0
+              sleep "$delay"
+            done
+            return 1
+          }
+          status=0
+          start timer.yml || status=1
+          start track.yml || status=1
+          exit "$status"
