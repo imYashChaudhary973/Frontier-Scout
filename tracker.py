@@ -28,6 +28,7 @@ from typing import Any, BinaryIO, Iterator
 from card_generator import render_alert_card_html
 from collectors import (
     HF_ORGS,
+    catalog_evidence,
     collect_anthropic,
     collect_google,
     collect_huggingface,
@@ -93,7 +94,7 @@ def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
     return list(islice(_events(reverse=True), limit))[::-1]
 
 
-def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
+def run_scan(selected: set[str], quiet: bool = False, *, queue_only: bool = False) -> list[AlertEvent]:
     recover_pending(EVENTS_LOG.parent)
     prev = load_json(STATE_FILE)
     ledger = load_json(LEDGER_FILE)
@@ -125,7 +126,7 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
         sightings = official.result()
 
     # Catalogs run after the official scan, so each listing can be checked against it.
-    known = {mid for lab in ledger.get("models", {}).values() for mid in lab}
+    known = catalog_evidence(ledger, snapshot)
     for name in sorted(CATALOGS.keys() & selected):
         try:
             snapshot[name], events = CATALOGS[name](prev.get(name, {}), known)
@@ -150,7 +151,7 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
         health, notices = track_failures(load_json(HEALTH_FILE), failing_checks(snapshot, ledger, crashed))
         checkpoint[HEALTH_FILE] = health
 
-    dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet, notices=notices, checkpoint=checkpoint)
+    dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet, notices=notices, checkpoint=checkpoint, queue_only=queue_only)
     if all_events:
         latest_card = render_alert_card_html(all_events[-1].to_dict(), CARDS_DIR / "latest_alert_card.html")
         if not quiet:

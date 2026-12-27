@@ -4654,7 +4654,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "igh-intelligence GPT model - [babbage-002](/api/docs/models/babbage-002.md): Shut down. Replacement for the GPT-3 ada and babbage b",
     "source": "openai_docs",
@@ -4678,7 +4682,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "ada and babbage base models - [ChatGPT-4o](/api/docs/models/chatgpt-4o-latest.md): Shut down. GPT-4o model used in ChatGPT - [GPT-5.1-Cod",
     "source": "openai_docs",
@@ -4734,7 +4742,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "better responses - [computer-use-preview](/api/docs/models/computer-use-preview.md): Shut down. Specialized model for computer use tool - [",
     "source": "openai_docs",
@@ -4746,7 +4758,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "ptimized for the Codex CLI - [davinci-002](/api/docs/models/davinci-002.md): Shut down. Replacement for the GPT-3 curie and davinci",
     "source": "openai_docs",
@@ -6631,12 +6647,31 @@
     "url": "https://www.npmjs.com/package/openai/v/7.82.1",
     "version": "7.82.1"
    },
+   "omni-moderation": {
+    "baseline": true,
+    "file": "resources/moderations.d.ts",
+    "first_seen": "2026-12-23T03:12:49.783000Z",
+    "seen_in": {
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
+    },
+    "snippet": "/ export type ModerationModel = 'omni-moderation-latest' | 'omni-moderation-2024-09-26' | 'text-moderation-latest' | 'text-moderation-stable'; /**",
+    "source": "openai_npm",
+    "url": "https://www.npmjs.com/package/openai/v/7.82.1",
+    "version": "7.82.1"
+   },
    "omni-moderation-latest": {
     "baseline": true,
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "ore precise responses. - [omni-moderation](/api/docs/models/omni-moderation-latest.md): Identify potentially harmful content in text and image",
     "source": "openai_docs",
@@ -6678,7 +6713,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "presentations. - [text-embedding-3-large](/api/docs/models/text-embedding-3-large.md): Most capable embedding model - [text-embedding-3-small",
     "source": "openai_docs",
@@ -6690,7 +6729,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "embedding model - [text-embedding-3-small](/api/docs/models/text-embedding-3-small.md): Small embedding model - [text-embedding-ada-002](/api/",
     "source": "openai_docs",
@@ -6702,7 +6745,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "embedding model - [text-embedding-ada-002](/api/docs/models/text-embedding-ada-002.md): Older embedding model ## More models Diverse models",
     "source": "openai_docs",
@@ -6714,7 +6761,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "model used in ChatGPT - [text-moderation](/api/docs/models/text-moderation-latest.md): Shut down. Previous generation text-only moderation mo",
     "source": "openai_docs",
@@ -6726,7 +6777,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "oderation model - [text-moderation-stable](/api/docs/models/text-moderation-stable.md): Shut down. Previous generation text-only moderation mo",
     "source": "openai_docs",
@@ -6738,7 +6793,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "t identifies who's speaking when - [TTS-1](/api/docs/models/tts-1.md): Deprecated. Text-to-speech model optimized for speed -",
     "source": "openai_docs",
@@ -6750,7 +6809,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "ech model optimized for speed - [TTS-1 HD](/api/docs/models/tts-1-hd.md): Deprecated. Text-to-speech model optimized for quality",
     "source": "openai_docs",
@@ -6762,7 +6825,11 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_github": "cfaf336ad128",
+     "openai_npm": "7.82.1",
+     "openai_openapi": "62d7cac5fbb5",
+     "openai_pypi": "3.76.1"
     },
     "snippet": "ch model optimized for quality - [Whisper](/api/docs/models/whisper-1.md): Deprecated. General-purpose speech recognition model -",
     "source": "openai_docs",
@@ -7880,7 +7947,7 @@
    "health": {
     "checked_at": "2026-12-27T10:40:02Z",
     "error": "",
-    "ids": 112,
+    "ids": 126,
     "label": "github.com/openai/openai-node",
     "ok": true,
     "provider": "openai",
@@ -7895,7 +7962,7 @@
    "health": {
     "checked_at": "2026-12-27T10:40:02Z",
     "error": "",
-    "ids": 106,
+    "ids": 120,
     "label": "openai (npm)",
     "ok": true,
     "provider": "openai",
@@ -7910,7 +7977,7 @@
    "health": {
     "checked_at": "2026-12-27T10:40:02Z",
     "error": "",
-    "ids": 105,
+    "ids": 119,
     "label": "OpenAI API spec (openapi.yaml)",
     "ok": true,
     "provider": "openai",
@@ -7925,7 +7992,7 @@
    "health": {
     "checked_at": "2026-12-27T10:40:02Z",
     "error": "",
-    "ids": 106,
+    "ids": 120,
     "label": "openai (PyPI)",
     "ok": true,
     "provider": "openai",

@@ -318,39 +318,65 @@ def _litellm_models() -> list[str]:
     return sorted(k for k in data if tracked(k))
 
 
-def _catalog_events(catalog: str, url: str, new: list[str], official: set[str], describe: Callable[[str], str]) -> list[AlertEvent]:
+OfficialModels = dict[str, set[str]] | set[str]
+
+
+def catalog_evidence(ledger: dict[str, Any], snapshot: dict[str, Any]) -> dict[str, set[str]]:
+    """Keep the official ID index scoped to the lab that published each model."""
+    known = {p: set(models) for p, models in ledger.get("models", {}).items()}
+    for org, provider in HF_ORGS.items():
+        repos = snapshot.get("huggingface", {}).get(org, [])
+        known.setdefault(provider, set()).update(base_model(repo) for repo in repos)
+    return known
+
+
+def _catalog_history(prev: dict[str, Any], state: dict[str, Any], key: str, normalize: Callable[[str], str]) -> set[str]:
+    """Track absent IDs separately so incomplete listings never reset discovery history."""
+    before = set(prev.get("absent_models", []))
+    before.update(map(normalize, prev.get(key, [])))
+    missing = before.difference(map(normalize, state[key]))
+    if missing:
+        state["absent_models"] = sorted(missing)
+    return before
+
+
+def _catalog_events(catalog: str, url: str, new: list[str], official: OfficialModels, describe: Callable[[str], str]) -> list[AlertEvent]:
     groups: dict[str, list[str]] = {}
     for mid in new:
         groups.setdefault(infer_provider(mid, catalog.lower()), []).append(mid)
     events = []
-    for provider, mids in groups.items():
-        known = [m for m in mids if provider != catalog.lower() and base_model(m) in official]
-        unseen = [m for m in mids if m not in known]
-        bullets = [describe(m) for m in mids[:8]]
-        if known:
-            bullets.append("**Official check:** Also in the lab's own releases or docs: " + ", ".join(f"`{m}`" for m in known[:6]))
-        if unseen:
-            bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " + ", ".join(f"`{m}`" for m in unseen[:6]))
-        lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != catalog.lower() else "Other-Lab"
-        events.append(AlertEvent(
-            provider=provider, source=catalog.lower(), title=f"New {lab} Model Listed on {catalog}",
-            subtitle=f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
-            flags=["STEALTH/PREVIEW"] if any(is_stealth_or_preview(m) for m in mids) else [],
-        ))
+    for provider, group in groups.items():
+        evidence = official.get(provider, set()) if isinstance(official, dict) else official
+        for start in range(0, len(group), 6):
+            mids = group[start:start + 6]
+            known = [m for m in mids if provider != catalog.lower() and base_model(m) in evidence]
+            unseen = [m for m in mids if m not in known]
+            bullets = [describe(m) for m in mids]
+            if known:
+                bullets.append("**Official check:** Also in the lab's own releases or docs: " + ", ".join(f"`{m}`" for m in known))
+            if unseen:
+                bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " + ", ".join(f"`{m}`" for m in unseen))
+            lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != catalog.lower() else "Other-Lab"
+            events.append(AlertEvent(
+                provider=provider, source=catalog.lower(), title=f"New {lab} Model Listed on {catalog}",
+                subtitle=f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
+                flags=["STEALTH/PREVIEW"] if any(is_stealth_or_preview(m) for m in mids) else [],
+            ))
     return events
 
 
-def collect_openrouter(prev: dict[str, Any], official: set[str]) -> Result:
+def collect_openrouter(prev: dict[str, Any], official: OfficialModels) -> Result:
     feeds = Feeds(prev)
     models = feeds.read("models", _openrouter_models)
     if not models:
         return {**prev, **feeds.finish()}, []
-    before = {m.split(":")[0] for m in prev.get("model_ids", [])}
-    new = sorted(m for m in models if before and m.split(":")[0] not in before)  # `:free` or `:batch` is not a new model
     state = {
         "total_count": len(models), "stealth_count": sum(m["stealth"] for m in models.values()), "model_ids": sorted(models),
         "newest_20": [{"id": k, **m} for k, m in sorted(models.items(), key=lambda kv: -kv[1]["created"])[:20]], "feed_errors": {},
     }
+
+    before = _catalog_history(prev, state, "model_ids", lambda name: name.partition(":")[0])
+    new = sorted(m for m in models if before and m.partition(":")[0] not in before)
 
     def describe(mid: str) -> str:
         m = models[mid]
@@ -359,13 +385,13 @@ def collect_openrouter(prev: dict[str, Any], official: set[str]) -> Result:
     return state, _catalog_events("OpenRouter", "https://openrouter.ai/models", new, official, describe)
 
 
-def collect_litellm(prev: dict[str, Any], official: set[str]) -> Result:
+def collect_litellm(prev: dict[str, Any], official: OfficialModels) -> Result:
     feeds = Feeds(prev)
     listings = feeds.read("listings", _litellm_models)
     if not listings:
-        return feeds.finish(), []
+        return {**prev, **feeds.finish()}, []
     # Most additions are another reseller of a model that is already listed, so compare models, not listings.
-    before = {base_model(k) for k in prev.get("listings", [])}
+    before = _catalog_history(prev, feeds.state, "listings", base_model)
     fresh: dict[str, str] = {}
     for key in sorted(listings, key=lambda k: (k.count("/"), k)):
         if before and base_model(key) not in before:

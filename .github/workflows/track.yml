@@ -18,6 +18,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A queued run needs the previous runner's latest delivery checkpoint.
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-python@v5
         with:
@@ -29,15 +32,10 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 tracker.py scan
-
-      - name: Commit updated state, cards, and dashboard
         run: |
           git config user.name "imYash973-tracker[bot]"
           git config user.email "imYash973-tracker[bot]@users.noreply.github.com"
-          git add state/ cards/ dashboard.html
-          git diff --cached --quiet || git commit -m "chore(tracker): update snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push || { git pull --rebase && git push; }
+          python3 ci_scan.py
 
   keep-timer-running:
     if: github.ref == 'refs/heads/main'

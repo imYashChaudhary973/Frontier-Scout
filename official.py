@@ -52,6 +52,10 @@ class VersionGone(SourceError):
     """The publisher removed this version, so retrying will never work."""
 
 
+class AccessDenied(SourceError):
+    """A published build may become accessible on a later scan."""
+
+
 # ---------------------------------------------------------------------------
 # Model ID grammar
 # ---------------------------------------------------------------------------
@@ -90,7 +94,12 @@ VERSIONED: dict[str, bytes] = {
 # Codename-style IDs without a version, such as `gemini-helium` or `gpt-daybreak-red-latest`. Too close
 # to ordinary strings to trust everywhere, so only files that define the lab's model list may add them.
 CODENAMES: dict[str, bytes] = {
-    "openai": rb"(?:(?:gpt|chatgpt|codex)(?:-[a-z][a-z0-9]{1,14}){1,3}|o\d(?:-[a-z]{2,10}){0,3})" + _DATE,
+    "openai": (
+        rb"(?:(?:gpt|chatgpt|codex)(?:-[a-z][a-z0-9]{1,14}){1,3}|o\d(?:-[a-z]{2,10}){0,3}"
+        rb"|(?:babbage|davinci)-\d{3}|chatgpt-\d(?:\.\d+)?o?-latest|computer-use-preview"
+        rb"|(?:omni|text)-moderation(?:-latest|-stable)?|text-embedding-(?:\d+-(?:small|large)|ada-\d+)"
+        rb"|tts-\d+(?:-hd)?|whisper-\d+)" + _DATE
+    ),
     "google": rb"(?:gemini|nano-banana)(?:-[a-z][a-z0-9]{2,14}){1,3}",
 }
 
@@ -556,7 +565,9 @@ CLAUDE_RELEASES = "https://downloads.claude.ai/claude-code-releases"
 
 def claude_manifest(version: str) -> Optional[dict[str, Any]]:
     status, man = http_get_json(f"{CLAUDE_RELEASES}/{version}/manifest.json")
-    if status in (403, 404):
+    if status == 403:
+        raise AccessDenied(f"Claude Code manifest {version}: HTTP 403")
+    if status in (404, 410):
         return None
     if status != 200 or not isinstance(man, dict):
         raise SourceError(f"Claude Code manifest {version}: HTTP {status}")
@@ -585,7 +596,13 @@ class ClaudeReleases:
     def manifest(self, version: str) -> dict[str, Any] | None:
         with self._lock:
             if version not in self._manifests:
-                self._manifests[version] = claude_manifest(version)
+                try:
+                    self._manifests[version] = claude_manifest(version)
+                except AccessDenied:
+                    # A speculative probe can be forbidden even when the registry is public.
+                    if self._registry is None or version in self._registry["versions"]:
+                        raise
+                    self._manifests[version] = None
             return self._manifests[version]
 
 
@@ -628,7 +645,7 @@ def _grok_url(version: str) -> str:
     return f"{GROK_RELEASES}/grok-{version}-linux-x86_64"
 
 
-def _head(url: str) -> Optional[dict[str, str]]:
+def _head(url: str, *, probe: bool = False) -> Optional[dict[str, str]]:
     """Response headers, or None when the file does not exist."""
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
     try:
@@ -638,17 +655,24 @@ def _head(url: str) -> Optional[dict[str, str]]:
                 out[k.lower()] = f"{out[k.lower()]},{v}" if k.lower() in out else v
             return out
     except urllib.error.HTTPError as exc:
-        if exc.code in (403, 404):
+        exc.close()
+        if exc.code in (404, 410) or (probe and exc.code == 403):
             return None
         raise SourceError(f"HTTP {exc.code} from {url}") from exc
 
 
 def grok_versions() -> list[Version]:
     data = _npm("@xai-official/grok")
-    out = [Version(v, _iso(data["time"].get(v, ""))) for v in data["versions"] if re.fullmatch(r"\d+\.\d+\.\d+", v)]
-    out.sort(key=lambda v: tuple(int(x) for x in v.name.split(".")))
-    for cand in _staged_candidates(out[-1].name):
-        if head := _head(_grok_url(cand)):
+    out = [Version(v, _iso(data["time"].get(v, ""))) for v in data["versions"]
+           if re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", v)]
+    if not out:
+        return []
+    out.sort(key=lambda v: v.published)
+    # Probe numeric releases only, even when the most recent publish was an alpha.
+    stable = [v.name for v in out if "-" not in v.name]
+    newest = max(stable or [out[-1].name.partition("-")[0]], key=lambda n: tuple(map(int, n.split("."))))
+    for cand in _staged_candidates(newest):
+        if head := _head(_grok_url(cand), probe=True):
             out.append(Version(cand, _iso(head.get("last-modified", "")), {"staged": True}))
     return out
 
@@ -847,6 +871,7 @@ _DISPLAY_SUFFIX = re.compile(
 
 def _plain(text: str) -> str:
     """Normalize versions but preserve the difference between a whole name and an ID prefix."""
+    text = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", text, flags=re.S)
     text = re.sub(r"<[^>]+>", " ", html.unescape(text)).lower()
     text = re.sub(r"(?<=\d)[.\-](?=\d)", "_", text)
     # Join display qualifiers before stripping punctuation: "GPT-7 Mini" differs from "GPT-7, Mini".
@@ -931,6 +956,7 @@ def load_announcements(providers: set[str]) -> tuple[dict[str, dict[str, str]], 
 # ---------------------------------------------------------------------------
 
 MAX_HEAVY_PER_RUN = 4
+MAX_FAILURES_PER_SOURCE = 4
 
 
 @dataclass
@@ -942,10 +968,12 @@ class Scanned:
 
 
 def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[list[Scanned], dict[str, Any]]:
-    """Scan every version published since the last good scan. Stops at the first failure so it is retried."""
+    """Keep failed versions eligible independently of the latest successful publication."""
     now = utc_now_iso()
     health: dict[str, Any] = {"label": src.label, "provider": src.provider, "checked_at": now, "ok": True, "error": ""}
     done: list[Scanned] = []
+    previous = st.get("health", {})
+    retry = dict.fromkeys(previous.get("retry", []))
     try:
         versions = src.versions()
         if not versions:
@@ -971,34 +999,50 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
                         todo.append(v)
                 elif v.name in staged or v.published.removesuffix("Z") >= floor:
                     todo.append(v)
+        # Retry one older failure first, then give new builds a chance before
+        # spending the remaining slots on retries. Failed attempts rotate to the back.
+        by_name = {v.name: v for v in versions}
+        retry = {name: None for name in retry if name in by_name and not baseline}
+        older = [by_name[name] for name in retry]
+        todo = older[:1] + [v for v in todo if v.name not in retry] + older[1:]
+        failures = 0
         for index, v in enumerate(todo):
-            # Removed builds did not consume a download slot. Counting them can
-            # strand every later build behind the same missing versions forever.
-            if src.heavy and len(done) >= MAX_HEAVY_PER_RUN:
+            if (src.heavy and len(done) + failures >= MAX_HEAVY_PER_RUN) or failures >= MAX_FAILURES_PER_SOURCE:
                 health["pending"] = len(todo) - index
                 break
+            retry.pop(v.name, None)
             try:
                 result = src.scan(v)
+                # Only compiled strings can have the next string glued to an ID.
+                for mid in list(result.ids):
+                    if result.ids[mid].get("mode") in ("binary", "rust") and mid not in known and is_glued(mid, known):
+                        result.unclear[mid] = result.ids.pop(mid)["snippet"]
+                if not result.ids:
+                    raise SourceError("no model IDs found, so the file layout probably changed")
+                if known and not known & result.ids.keys():
+                    raise SourceError("none of the known models were found, so the scan is not trusted")
             except VersionGone as exc:
                 health.setdefault("skipped", []).append(f"{v.name}: {exc}"[:200])
                 continue
-            # A binary may omit the clean spelling that an earlier build contained.
-            # Only apply this ambiguity check to compiled strings, never typed IDs.
-            for mid in list(result.ids):
-                if result.ids[mid].get("mode") in ("binary", "rust") and mid not in known and is_glued(mid, known):
-                    result.unclear[mid] = result.ids.pop(mid)["snippet"]
-            if not result.ids:
-                raise SourceError(f"{v.name}: no model IDs found, so the file layout probably changed")
-            if known and not known & result.ids.keys():
-                raise SourceError(f"{v.name}: none of the known models were found, so the scan is not trusted")
+            except Exception as exc:
+                failures += 1
+                retry[v.name] = None
+                health.update(ok=False, error=f"{v.name}: {type(exc).__name__}: {exc}"[:300])
+                continue
             done.append(Scanned(src, v, result, baseline))
             known = known.union(result.ids)
-        health["version"] = done[-1].version.name if done else st.get("health", {}).get("version", (scanned or [""])[-1])
-        health["ids"] = len(done[-1].result.ids) if done else st.get("health", {}).get("ids", 0)
+        if retry and health["ok"]:
+            health.update(ok=False, error=f"{len(retry)} failed build(s) still waiting for retry")
     except Exception as exc:
         health.update(ok=False, error=f"{type(exc).__name__}: {exc}"[:300])
-        health["version"] = done[-1].version.name if done else (st.get("scanned") or [""])[-1]
-        health["ids"] = st.get("health", {}).get("ids", 0)
+    if retry:
+        health["retry"] = list(retry)
+    latest = max(done, key=lambda s: s.version.published, default=None)
+    health["version"] = previous.get("version", (st.get("scanned") or [""])[-1])
+    health["ids"] = previous.get("ids", 0)
+    if latest and (src.page or latest.version.meta.get("staged") or not latest.version.published
+                   or latest.version.published.removesuffix("Z") >= st.get("floor", "").removesuffix("Z")):
+        health.update(version=latest.version.name, ids=len(latest.result.ids))
     return done, health
 
 
@@ -1134,10 +1178,13 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
 
     # Something spotted earlier has now been announced.
     labels = {src.id: src.label for src in SOURCES}
+    # A validated docs scan is direct evidence even if the separate news fetch failed.
+    documented = {(sc.source.provider, mid): sc.result.url for sc in scans if sc.source.page for mid in sc.result.ids}
     confirmed: dict[str, list[str]] = {}
     for provider, mid in sorted(undocumented):
         entry = ledger["models"][provider][mid]
-        status = check_announced(mid, pages[provider], complete[provider])
+        url = documented.get((provider, mid))
+        status = Announced("documented", url, mid) if url else check_announced(mid, pages[provider], complete[provider])
         if status.status == "documented":
             entry.update(status="documented", announced_url=status.url, announced_at=utc_now_iso())
             confirmed.setdefault(provider, []).append(mid)

@@ -103,8 +103,19 @@ def is_model_alert(ev: AlertEvent) -> bool:
 PAYLOAD_ERRORS = {400, 413, 422}
 
 
-def send_discord(webhook_url: str, events: Iterable[AlertEvent], on_sent: Callable[[int], None] | None = None) -> None:
+BatchHook = Callable[[int], None]
+Claim = Callable[[Path, int, list[dict]], None]
+
+
+class CheckpointError(RuntimeError):
+    """No webhook may run until the hosted runner has persisted this batch."""
+
+
+def send_discord(webhook_url: str, events: Iterable[AlertEvent], on_sent: BatchHook | None = None,
+                 before_send: BatchHook | None = None) -> None:
     def post(embeds: list[dict]) -> None:
+        if before_send:
+            before_send(len(embeds))
         try:
             _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": embeds})
         except urllib.error.HTTPError as exc:
@@ -133,18 +144,21 @@ def send_discord(webhook_url: str, events: Iterable[AlertEvent], on_sent: Callab
         post(batch)
 
 
-def send_slack(webhook_url: str, events: Iterable[AlertEvent], on_sent: Callable[[int], None] | None = None) -> None:
+def send_slack(webhook_url: str, events: Iterable[AlertEvent], on_sent: BatchHook | None = None,
+               before_send: BatchHook | None = None) -> None:
     for ev in events:
         lines = [f"*{ev.title}* ({PROVIDER_LABELS.get(ev.provider, ev.provider)})"]
         if ev.subtitle:
             lines.append(ev.subtitle)
-        for bullet in ev.bullets[:8]:
+        for bullet in ev.bullets:
             lines.append(f"• {bullet.replace('**', '*')}")
         if ev.models:
             lines.append("Models: " + ", ".join(f"`{m}`" for m in ev.models[:15]))
         if ev.url:
             lines.append(f"<{ev.url}|View source>")
         lines.append(f"_{BRAND_TAGLINE}_")
+        if before_send:
+            before_send(1)
         _post_json(webhook_url, {"text": "\n".join(lines)})
         if on_sent:
             on_sent(1)
@@ -158,15 +172,26 @@ def _waiting(queue: Path) -> list[dict]:
     return json.loads(queue.read_text(encoding="utf-8"))[first:]
 
 
-def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent], Callable[[int], None]], None], queue: Path) -> None:
+def _deliver(name: str, url: str, send: Callable, queue: Path, claim: Claim | None = None) -> None:
     """Persist only the acknowledged position after each request, even for large backlogs."""
     if not queue.exists():
         return
     rows = json.loads(queue.read_text(encoding="utf-8"))
     cursor = queue.with_suffix(".offset")
     first = int(cursor.read_text()) if cursor.exists() else 0
+    if first == len(rows):
+        queue.unlink()
+        cursor.unlink(missing_ok=True)
+        return
     position = first
     rejected = 0
+
+    def before_send(count: int) -> None:
+        if claim:
+            try:
+                claim(queue, position, rows[position:position + count])
+            except Exception as exc:
+                raise CheckpointError("Could not persist delivery state before sending") from exc
 
     def acknowledge(count: int) -> None:
         nonlocal position
@@ -179,7 +204,9 @@ def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent], Cal
 
     while position < len(rows):
         try:
-            send(url, (AlertEvent(**rows[i]) for i in range(position, len(rows))), acknowledge)
+            send(url, (AlertEvent(**rows[i]) for i in range(position, len(rows))), acknowledge, before_send)
+        except CheckpointError:
+            raise
         except Exception as exc:
             if isinstance(exc, urllib.error.HTTPError):
                 exc.close()
@@ -197,23 +224,32 @@ def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent], Cal
     print(f"[{name.lower()}] Sent {position - first - rejected} alert(s)")
 
 
-def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False,
-                    notices: Iterable[AlertEvent] = (), *, checkpoint: dict[Path, Any] | None = None) -> None:
-    """Commit the baseline, event log and both outboxes together before sending anything."""
-    outgoing = [ev.to_dict() for ev in events if is_model_alert(ev)] + [ev.to_dict() for ev in notices]
+def _channels(events_log: Path) -> list[tuple[str, str, Callable, Path]]:
     channels = []
     for name, send in (("Discord", send_discord), ("Slack", send_slack)):
         url = os.environ.get(f"{name.upper()}_WEBHOOK_URL", "").strip()
         if url:
             channels.append((name, url, send, events_log.with_name(f"undelivered_{name.lower()}.json")))
+    return channels
 
+
+def deliver_pending(events_log: Path, claim: Claim | None = None) -> None:
+    for channel in _channels(events_log):
+        _deliver(*channel, claim=claim)
+
+
+def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False,
+                    notices: Iterable[AlertEvent] = (), *, checkpoint: dict[Path, Any] | None = None,
+                    queue_only: bool = False) -> None:
+    """Commit the baseline, event log and both outboxes together before sending anything."""
+    outgoing = [ev.to_dict() for ev in events if is_model_alert(ev)] + [ev.to_dict() for ev in notices]
     with stage_updates(events_log.parent) as stage:
         for path, data in (checkpoint or {}).items():
             save_json(stage / path.name, data)
         if events or not events_log.exists():
             stage_log(stage, events_log, (ev.to_dict() for ev in events))
         if outgoing:
-            for _, _, _, queue in channels:
+            for _, _, _, queue in _channels(events_log):
                 save_json(stage / queue.name, _waiting(queue) + outgoing)
                 cursor = queue.with_suffix(".offset")
                 if cursor.exists():
@@ -223,5 +259,5 @@ def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = Fa
         for ev in events:
             print()
             print(format_terminal_card(ev))
-    for channel in channels:
-        _deliver(*channel)
+    if not queue_only:
+        deliver_pending(events_log)

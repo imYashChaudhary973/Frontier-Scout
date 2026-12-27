@@ -74,7 +74,16 @@ def track_failures(prev: dict[str, Any], failing: dict[str, tuple[str, str]]) ->
             entry["warned"] = True
             broke.append(f"**{label}:** failed {entry['count']} scans in a row. {entry['error']}")
         state[key] = entry
-    fixed = [f"**{old['label']}**" for key, old in prev.items() if old["warned"] and key not in failing]
+    # A crashed collector provides no evidence about its individual feeds.
+    # Preserve their counters until the checks actually run again.
+    for key, old in prev.items():
+        group, sep, _ = key.partition("/")
+        if sep and group in failing and group in GROUP_LABELS:
+            state.setdefault(key, old)
+        elif key in GROUP_LABELS and old["warned"] and any(k.startswith(key + "/") for k in failing):
+            # The collector returned, but it still cannot read every feed.
+            state.setdefault(key, old)
+    fixed = [f"**{old['label']}**" for key, old in prev.items() if old["warned"] and key not in state]
 
     notices = []
     if broke:
