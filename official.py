@@ -313,9 +313,43 @@ def scan_claude_build(data: bytes) -> tuple[Findings, dict[str, list[str]]]:
     return found, {k: sorted(v) for k, v in extras.items()}
 
 
+_RUST_TEST = rb"#\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{"
+_RUST_TOKEN = re.compile(
+    rb"(?P<test>" + _RUST_TEST + rb")|//[^\n]*|/\*"
+    rb'|b?r(?P<hash>#+)".*?"(?P=hash)|"(?:\\.|[^"\\]++)*"'
+    rb"|'(?:\\.|[^'\\\n])'|[{}]", re.S,
+)
+_RUST_COMMENT = re.compile(rb"/\*|\*/")
+
+
 def _strip_rust_tests(buf: bytes) -> bytes:
-    cut = re.search(rb"#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*mod\s+\w+\s*\{", buf)
-    return buf[: cut.start()] if cut else buf
+    """Remove only inline test modules. Ignore braces in literals and nested comments."""
+    if not re.search(_RUST_TEST, buf):
+        return buf
+    kept = []
+    start = pos = depth = 0
+    while token := _RUST_TOKEN.search(buf, pos):
+        pos = token.end()
+        if token[0] == b"/*":
+            comments = 1
+            while comments and (mark := _RUST_COMMENT.search(buf, pos)):
+                comments += 1 if mark[0] == b"/*" else -1
+                pos = mark.end()
+            if comments:
+                break
+        elif token["test"]:
+            if not depth:
+                kept.append(buf[start:token.start()])
+            depth += 1
+        elif depth and token[0] == b"{":
+            depth += 1
+        elif depth and token[0] == b"}":
+            depth -= 1
+            if not depth:
+                start = pos
+    if not depth:
+        kept.append(buf[start:])
+    return b"\n".join(kept)
 
 
 def scan_archive(data: bytes, provider: str, typed: str = "", only: str = "") -> Findings:
@@ -693,7 +727,8 @@ SOURCES: list[Source] = [
     pypi_source("openai_pypi", "openai", "openai", typed=OPENAI_TYPES),
     github_source("openai_github", "openai", "openai/openai-node", typed=OPENAI_TYPES),
     _openapi_source(),
-    docs_source("openai_docs", "openai", "OpenAI model docs", "https://developers.openai.com/api/docs/models/all.md", r"/models/([a-z0-9.-]+?)(?:\.md)?[)\s]"),
+    docs_source("openai_docs", "openai", "OpenAI model docs", "https://developers.openai.com/api/docs/models/all.md",
+                r"/models/(?!compare(?:\.md)?[)\s])([a-z0-9.-]+?)(?:\.md)?[)\s]"),
 
     github_source("gemini_cli_github", "google", "google-gemini/gemini-cli", only=r"^packages/"),
     npm_source("genai_npm", "google", "@google/genai", typed=GOOGLE_TYPES),
@@ -772,25 +807,38 @@ def lab_name(provider: str, mids: list[str]) -> str:
 # Has the lab already announced it?
 # ---------------------------------------------------------------------------
 
+_DISPLAY_SUFFIX = re.compile(
+    r"(?<=[a-z0-9_])\s+(?=(?:mini|nano|pro|ultra|lite|fast|flash|max|preview|experimental|turbo|thinking|codex)\b(?!-))"
+)
+
+
 def _plain(text: str) -> str:
-    """Lower-case text with versions kept whole, so 'Claude Opus 5.6' and 'claude-opus-5-6' compare equal."""
+    """Normalize versions but preserve the difference between a whole name and an ID prefix."""
     text = re.sub(r"<[^>]+>", " ", html.unescape(text)).lower()
     text = re.sub(r"(?<=\d)[.\-](?=\d)", "_", text)
-    return " " + re.sub(r"[^a-z0-9_]+", " ", text) + " "
+    # Join display qualifiers before stripping punctuation: "GPT-7 Mini" differs from "GPT-7, Mini".
+    text = _DISPLAY_SUFFIX.sub("-", text)
+    text = re.sub(r"\b(introducing|announcing|meet|launching)-", r"\1 ", text)
+    return " " + re.sub(r"[^a-z0-9_-]+", " ", text) + " "
 
 
-def _name_forms(mid: str) -> list[str]:
-    """Public names a model could be announced under, most specific first."""
-    words = _plain(mid).split()
+def _name_forms(mid: str) -> tuple[list[str], list[str]]:
+    """Keep exact spellings separate from shorter names, even when spellings coincide."""
+    words = _plain(mid).replace("-", " ").split()
     vendor, rest = words[0], words[1:]
     version = next((w for w in rest if w[0].isdigit()), "")
     names = [w for w in rest if w != version]
-    forms = [" ".join([vendor, version, *names]), " ".join([vendor, *names, version])]
+    exact = [words]
+    family = []
+    if version:
+        exact.extend(([vendor, version, *names], [vendor, *names, version]))
     if names:
-        forms += [f"{vendor} {version} {names[0]}", f"{vendor} {names[0]} {version}"]
-        if vendor == "gemini" and not re.match(r"(?:pro|flash|live|ultra|nano|omni)$", names[0]):
-            forms.append(f"{vendor} {names[0]}")  # Google announces codenames without the number
-    return list(dict.fromkeys(" ".join(f.split()) for f in forms))
+        family.extend(([vendor, version, names[0]], [vendor, names[0], version]))
+        if vendor == "gemini" and names[0] not in {"pro", "flash", "live", "ultra", "nano", "omni"}:
+            family.append([vendor, names[0]])  # Google also publishes codenames without the number.
+    full = list(dict.fromkeys(" ".join(parts) for parts in exact))
+    short = list(dict.fromkeys(" ".join(filter(None, parts)) for parts in family))
+    return full, [name for name in short if name not in full]
 
 
 @dataclass
@@ -802,14 +850,22 @@ class Announced:
 
 def check_announced(mid: str, pages: dict[str, str], complete: bool) -> Announced:
     """Look an ID up in the lab's own docs and news. `pages` maps URL -> _plain() text."""
-    needle = f" {_plain(mid).strip()} "
-    for url, text in pages.items():
-        if needle in text:
-            return Announced("documented", url, mid)
-    for i, form in enumerate(_name_forms(mid)):
+    exact, family = _name_forms(mid)
+    related = None
+    for form in exact:
+        pattern = re.compile(r" " + form.replace(" ", "[- ]") + r"(?P<suffix>(?:-[a-z0-9_]+)*)(?= )")
         for url, text in pages.items():
-            if f" {form} " in text:
-                return Announced("documented" if i < 2 else "family", url, form.replace("_", "."))
+            for match in pattern.finditer(text):
+                if not match["suffix"]:
+                    return Announced("documented", url, mid)
+                related = Announced("family", url, match[0].strip().replace("_", "."))
+    if related:
+        return related
+    for form in family:
+        pattern = re.compile(r" " + form.replace(" ", "[- ]") + r"(?=[ -])")
+        for url, text in pages.items():
+            if pattern.search(text):
+                return Announced("family", url, form.replace("_", "."))
     return Announced("none" if complete else "unknown")
 
 
@@ -870,10 +926,12 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
         else:
             seen, floor = set(scanned), st.get("floor", "")
             todo = [v for v in versions if v.name not in seen and (v.meta.get("staged") or v.published > floor)]
-        if src.heavy and len(todo) > MAX_HEAVY_PER_RUN:
-            health["pending"] = len(todo) - MAX_HEAVY_PER_RUN
-            todo = todo[:MAX_HEAVY_PER_RUN]
-        for v in todo:
+        for index, v in enumerate(todo):
+            # Removed builds did not consume a download slot. Counting them can
+            # strand every later build behind the same missing versions forever.
+            if src.heavy and len(done) >= MAX_HEAVY_PER_RUN:
+                health["pending"] = len(todo) - index
+                break
             try:
                 result = src.scan(v)
             except VersionGone as exc:
@@ -984,11 +1042,13 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
         (p, mid) for p in providers for mid, e in ledger.get("models", {}).get(p, {}).items() if e.get("status") in ("none", "family", "unknown")
     }
     labs = {sc.source.provider for hits in fresh.values() for sc, _ in hits} | {p for p, _ in undocumented}
+    previous_errors = ledger.setdefault("announcement_errors", {})
+    labs.update(p for p in providers if any(url in previous_errors for url in ANNOUNCEMENTS.get(p, ())))
     if not labs:
-        ledger["announcement_errors"] = {}
         return []
     pages, errors = load_announcements(labs)
-    ledger["announcement_errors"] = errors
+    checked = {url for p in labs for url in ANNOUNCEMENTS[p]}
+    ledger["announcement_errors"] = {u: e for u, e in previous_errors.items() if u not in checked} | errors
     complete = {p: not any(u in errors for u in ANNOUNCEMENTS[p]) for p in labs}
 
     events: list[AlertEvent] = []

@@ -4729,18 +4729,6 @@
     "url": "https://www.npmjs.com/package/openai/v/7.82.1",
     "version": "7.82.1"
    },
-   "compare": {
-    "baseline": true,
-    "file": "https://developers.openai.com/api/docs/models/all.md",
-    "first_seen": "2026-12-26T19:45:17Z",
-    "seen_in": {
-     "openai_docs": "bd7f045e3716"
-    },
-    "snippet": "](/api/docs/models.md) [Compare models](/api/docs/models/compare.md) ## Flagship models Compare capabilities and specifica",
-    "source": "openai_docs",
-    "url": "https://developers.openai.com/api/docs/models/all.md",
-    "version": "bd7f045e3716"
-   },
    "computer-use-preview": {
     "baseline": true,
     "file": "https://developers.openai.com/api/docs/models/all.md",
@@ -7876,7 +7864,7 @@
    "health": {
     "checked_at": "2026-12-27T10:10:05Z",
     "error": "",
-    "ids": 112,
+    "ids": 111,
     "label": "OpenAI model docs",
     "ok": true,
     "provider": "openai",

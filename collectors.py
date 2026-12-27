@@ -220,6 +220,8 @@ def collect_huggingface(prev: dict[str, Any], providers: set[str]) -> Result:
         if provider not in providers:
             if org in prev:
                 feeds.state[org] = prev[org]
+            if org in prev.get("feed_errors", {}):
+                feeds.errors[org] = prev["feed_errors"][org]
             continue
         new = feeds.new_items(org, lambda: _hf_models(org))
         if new:
@@ -242,19 +244,27 @@ LITELLM_FAMILIES = re.compile(r"claude-|gpt-\d|gemini-|gemma-|llama-\d|muse-|gro
 def base_model(listing: str) -> str:
     """`us.anthropic.claude-opus-5-6-v1:0` and `opencode/claude-opus-5.6:batch` are both `claude-opus-5-6`."""
     name = listing.lower().lstrip("~").split("/")[-1].split(":")[0]
-    return canonical_id(re.sub(r"^(?:[a-z]{2,6}\.)?(?:anthropic|openai|google|meta|deepseek|mistral|qwen|xai|moonshotai|moonshot)\.", "", name))
+    if name.startswith("system.ai."):  # Databricks replaces version dots with dashes.
+        name = re.sub(r"^((?:gpt-|gemini-|deepseek-v)\d)-(\d{1,2})(?=-|$)", r"\1.\2", name.removeprefix("system.ai."))
+    name = re.sub(r"^(?:(?:[a-z]{2,6}|us-gov)\.)?(?:anthropic|openai|google|meta|deepseek|mistral|qwen|xai|moonshotai|moonshot)\.", "", name)
+    return canonical_id(name)
 
 
 def infer_provider(model_id: str, default: str) -> str:
     low = model_id.lower().lstrip("~")
+    model = base_model(low)
+    # Prefer the actual model family over any reseller or base architecture in the path.
+    if model.startswith(("deepseek", "qwen", "mistral")):
+        return "open_weights"
     for provider, words in (
-        ("anthropic", ("claude",)), ("openai", ("openai/", "gpt-", "codex")), ("google", ("gemini", "gemma", "google/")),
-        ("meta", ("llama", "muse-", "meta/")), ("open_weights", ("deepseek", "qwen", "mistral")),
-        ("xai", ("grok-", "x-ai/")), ("moonshot", ("kimi-", "moonshotai/")),
+        ("anthropic", ("claude",)), ("openai", ("gpt-", "codex")), ("google", ("gemini", "gemma")),
+        ("meta", ("llama", "muse-")), ("open_weights", ("deepseek", "qwen", "mistral")),
+        ("xai", ("grok-",)), ("moonshot", ("kimi-",)),
     ):
-        if any(w in low for w in words):
+        if any(w in model for w in words):
             return provider
-    return default
+    return {"openai": "openai", "google": "google", "meta": "meta", "meta-llama": "meta",
+            "x-ai": "xai", "moonshotai": "moonshot"}.get(low.partition("/")[0], default)
 
 
 def _price(raw: Any) -> str:

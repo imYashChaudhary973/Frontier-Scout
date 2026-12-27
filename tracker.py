@@ -26,6 +26,7 @@ from typing import Any
 
 from card_generator import render_alert_card_html
 from collectors import (
+    HF_ORGS,
     collect_anthropic,
     collect_google,
     collect_huggingface,
@@ -38,6 +39,7 @@ from dashboard import render_dashboard
 from health import failing_checks, track_failures
 from notifiers import dispatch_alerts, format_terminal_card
 from official import SOURCES, SourceError, canonical_id, check_announced, load_announcements, replay, run_official
+from storage import recover_pending, save_json as save_json
 
 BASE_DIR = Path(__file__).resolve().parent
 STATE_FILE = BASE_DIR / "state" / "snapshot.json"
@@ -56,14 +58,6 @@ def load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def save_json(path: Path, data: dict[str, Any]) -> None:
-    """Write through a temporary file, so an interrupted run cannot corrupt the baseline."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=1, sort_keys=True), encoding="utf-8")
-    tmp.replace(path)
-
-
 def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
     if not EVENTS_LOG.exists():
         return []
@@ -78,6 +72,7 @@ def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
 
 
 def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
+    recover_pending(EVENTS_LOG.parent)
     prev = load_json(STATE_FILE)
     ledger = load_json(LEDGER_FILE)
     is_first_run = not ledger
@@ -85,7 +80,9 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
     all_events: list[AlertEvent] = []
     crashed: dict[str, str] = {}
 
-    jobs: dict[str, Any] = {"huggingface": lambda: collect_huggingface(prev.get("huggingface", {}), selected)}
+    jobs: dict[str, Any] = {}
+    if selected.intersection(HF_ORGS.values()):
+        jobs["huggingface"] = lambda: collect_huggingface(prev.get("huggingface", {}), selected)
     for name, fn in (("anthropic", collect_anthropic), ("google", collect_google), ("meta", collect_meta)):
         if name in selected:
             jobs[name] = lambda fn=fn, name=name: fn(prev.get(name, {}))
@@ -98,7 +95,6 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
                 all_events.extend(events)
             except Exception as exc:
                 crashed[name] = f"{type(exc).__name__}: {exc}"
-                print(f"[warn] Feed '{name}' failed: {exc}", file=sys.stderr)
         sightings = official.result()
 
     # Catalogs run after the official scan, so each listing can be checked against it.
@@ -109,21 +105,25 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
             all_events.extend(events)
         except Exception as exc:
             crashed[name] = f"{type(exc).__name__}: {exc}"
-            print(f"[warn] Catalog '{name}' failed: {exc}", file=sys.stderr)
     all_events.extend(sightings)  # last, so the newest card shows an official sighting
+
+    # A collector that raised never returned its own feed_errors. Keep its last good data.
+    for name, error in crashed.items():
+        snapshot[name] = {**prev.get(name, {}), "collector_error": error[:300]}
+    for name in (jobs.keys() | (CATALOGS.keys() & selected)) - crashed.keys():
+        snapshot[name].pop("collector_error", None)
 
     for line in problems(snapshot, ledger):
         print(f"[warn] {line}", file=sys.stderr)
 
     snapshot["updated_at"] = utc_now_iso()
-    save_json(LEDGER_FILE, ledger)
-    save_json(STATE_FILE, snapshot)
+    checkpoint = {LEDGER_FILE: ledger, STATE_FILE: snapshot}
     notices: list[AlertEvent] = []
     if selected == ALL_PROVIDERS:  # a partial scan says nothing about the checks it left out
         health, notices = track_failures(load_json(HEALTH_FILE), failing_checks(snapshot, ledger, crashed))
-        save_json(HEALTH_FILE, health)
+        checkpoint[HEALTH_FILE] = health
 
-    dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet, notices=notices)  # also resends anything Discord missed last time
+    dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet, notices=notices, checkpoint=checkpoint)
     if all_events:
         latest_card = render_alert_card_html(all_events[-1].to_dict(), CARDS_DIR / "latest_alert_card.html")
         if not quiet:
@@ -148,6 +148,8 @@ def problems(snapshot: dict[str, Any], ledger: dict[str, Any]) -> list[str]:
         out += [f"{sid}: skipped {s}" for s in st.get("health", {}).get("skipped", [])]
     out += [f"announcement check: {u}: {e}" for u, e in ledger.get("announcement_errors", {}).items()]
     for name in ("anthropic", "google", "meta", "huggingface", "openrouter", "litellm"):
+        if error := snapshot.get(name, {}).get("collector_error"):
+            out.append(f"{name}: {error}")
         out += [f"{name}/{k}: {e}" for k, e in snapshot.get(name, {}).get("feed_errors", {}).items()]
     return out
 
@@ -159,9 +161,9 @@ def print_status() -> int:
         return 1
     print(f"{BRAND_TAGLINE} — Last updated: {snapshot.get('updated_at')}\n")
     for src in SOURCES:
-        st = ledger["sources"].get(src.id, {})
+        st = ledger.get("sources", {}).get(src.id, {})
         h = st.get("health", {})
-        mark = "ok  " if h.get("ok") else "FAIL"
+        mark = "ok  " if h.get("ok") else "FAIL" if h else "----"
         more = f" · {h['pending']} build(s) left for the next run" if h.get("pending") else ""
         print(f"  [{mark}] {src.label:46} {h.get('version', '-')[:32]:32} {h.get('ids', 0):4} IDs{more}")
         for text in list(st.get("unclear", {}))[:5]:
@@ -241,6 +243,7 @@ def main() -> int:
     p_replay.add_argument("new_version")
 
     args = parser.parse_args()
+    recover_pending(EVENTS_LOG.parent)
 
     if args.cmd == "status":
         return print_status()

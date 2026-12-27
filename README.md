@@ -29,6 +29,8 @@ GitHub Actions runs a scan every 30 minutes. GitHub's own schedule is unreliable
 
 Discord also gets a warning when a check fails three scans in a row or a whole scan crashes, and a message when it works again. Single failures are only logged.
 
+The tracker saves the baseline, event log and pending notifications together. Each successful webhook request clears its own batch from the queue. If a scan is interrupted, the next run in the same workspace finishes any pending file updates and retries outstanding notifications. A request that reached the service but lost its response may still arrive twice. Run one scan or watch process at a time per state directory.
+
 ## How It Stays Accurate
 
 - **Every version is read.** If five builds ship between two runs, all five are scanned.

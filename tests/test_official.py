@@ -79,6 +79,27 @@ class Extraction(unittest.TestCase):
         blob = archive({"src/lib.rs": 'const A: &str = "gpt-6-astra";\n#[cfg(test)]\nmod tests {\n "gpt-6.9-sol"\n}'})
         self.assertEqual(set(o.scan_archive(blob, "openai")), {"gpt-6-astra"})
 
+    def test_rust_production_code_between_and_after_test_modules(self):
+        blob = archive({"src/lib.rs": '''
+            #[cfg(test)]
+            mod first {
+                fn check() { let json = r#"{"field": "}"}"#; /* } /* } */ } */ }
+                let fake = "gpt-9";
+            }
+            const A: &str = "gpt-5";
+            #[cfg(test)] mod second { // }
+                fn check() { let brace = '{'; let fake = "gpt-8"; }
+            }
+            const B: &str = "gpt-7";
+        '''})
+        self.assertEqual(set(o.scan_archive(blob, "openai")), {"gpt-5", "gpt-7"})
+
+    def test_openai_compare_link_is_not_a_model(self):
+        src = next(s for s in o.SOURCES if s.id == "openai_docs")
+        page = b"[Compare models](/api/docs/models/compare.md) [GPT-5](/api/docs/models/gpt-5.md)"
+        with mock.patch.object(o, "fetch", return_value=page):
+            self.assertEqual(set(src.scan(src.versions()[0]).ids), {"gpt-5"})
+
     def test_glued_strings_never_become_models(self):
         blob = b'x gemini-3.5-flash-lite" gemini-3.5-flash-liteinvalid gemini-4-neon-2invalid arg'
         found, _ = o.scan_compiled([("bin", blob)], "google")
@@ -142,6 +163,28 @@ class Announced(unittest.TestCase):
         self.assertEqual(self.status("gemini-4-neon"), "documented")
         self.assertEqual(self.status("claude-opus-5-6"), "documented")
 
+    def test_short_codename_is_only_family_evidence(self):
+        pages = {"blog": o._plain("Introducing Gemini Helium")}
+        self.assertEqual(o.check_announced("gemini-helium-cyber-permissive", pages, True).status, "family")
+
+    def test_longer_id_does_not_confirm_parent_and_exact_match_wins(self):
+        pages = {"blog": o._plain("Use `gpt-7-mini`")}
+        self.assertEqual(o.check_announced("gpt-7", pages, True).status, "family")
+        pages["docs"] = o._plain("Choose GPT-7 or GPT-7 Mini.")
+        result = o.check_announced("gpt-7", pages, True)
+        self.assertEqual((result.status, result.url), ("documented", "docs"))
+
+    def test_display_qualifiers_and_announcement_slugs(self):
+        pages = {"blog": o._plain("Introducing GPT-7 Mini, Claude Opus 5.6 Fast and Gemini 4 Neon Preview")}
+        for mid in ("gpt-7", "claude-opus-5-6", "gemini-4-neon"):
+            self.assertEqual(o.check_announced(mid, pages, True).status, "family")
+        for mid in ("gpt-7-mini", "claude-opus-5-6-fast", "gemini-4-neon-preview"):
+            self.assertEqual(o.check_announced(mid, pages, True).status, "documented")
+        pages = {"sitemap": o._plain("https://example.test/news/introducing-claude-opus-5-6")}
+        self.assertEqual(o.check_announced("claude-opus-5-6", pages, True).status, "documented")
+        for mid in ("codex-mini-latest", "nano-banana-pro-preview"):
+            self.assertEqual(o.check_announced(mid, {"docs": o._plain(f"Use {mid}")}, True).status, "documented")
+
     def test_never_unannounced_when_a_page_failed(self):
         self.assertEqual(self.status("gemini-4-xenon"), "none")
         self.assertEqual(self.status("gemini-4-xenon", complete=False), "unknown")
@@ -191,6 +234,16 @@ class Engine(unittest.TestCase):
         self.assertEqual(self.state["health"]["pending"], 3)
         self.run_with(names, dict.fromkeys(names, ["claude-opus-5-5"]), heavy=True)
         self.assertEqual(self.state["scanned"], names)
+
+    def test_removed_versions_do_not_consume_heavy_download_slots(self):
+        names = [str(i) for i in range(1, 11)]
+        contents = dict.fromkeys(names, ["claude-opus-5-5"])
+        contents.update(dict.fromkeys(names[1:5], o.VersionGone("gone")))
+        self.run_with(names, contents, heavy=True)
+        self.assertEqual(self.state["scanned"], ["1", "6", "7", "8", "9"])
+        self.assertEqual(self.state["health"]["pending"], 1)
+        self.run_with(names, contents, heavy=True)
+        self.assertEqual(self.state["scanned"][-1], "10")
 
     def test_official_alert_once_when_docs_catch_up(self):
         self.run_with(["1", "2"], {"2": ["claude-opus-5-5", "claude-opus-5-6"]})
@@ -325,6 +378,18 @@ class Catalogs(unittest.TestCase):
         self.assertEqual([(e.provider, e.models) for e in events], [("openai", ["gpt-7-sol"]), ("xai", ["grok-9"])])
         self.assertIn("Also in the lab's own", events[0].bullets[-1])
         self.assertIn("Not seen", events[1].bullets[-1])
+
+    def test_reseller_prefixes_do_not_create_new_models(self):
+        before = ["claude-opus-5-6", "gpt-6.3-astra"]
+        listings = before + ["databricks/system.ai.claude-opus-5-6", "us-gov.anthropic.claude-opus-5-6",
+                             "databricks/system.ai.gpt-6-3-astra"]
+        _, events = self.litellm({"listings": before}, listings)
+        self.assertEqual(events, [])
+
+    def test_reseller_name_does_not_override_model_family(self):
+        for key in ("ollama/deepseek-v4-pro", "ollama_chat/deepseek-v4.1-flash:cloud", "llamagate/deepseek-r1-8b"):
+            self.assertEqual(c.infer_provider(key, "litellm"), "open_weights")
+        self.assertEqual(c.infer_provider("ollama/llama-3.1", "litellm"), "meta")
 
     def test_openrouter_variants_and_outage(self):
         row = {"name": "X", "created": 1, "context_length": 1, "prompt_price": "—", "completion_price": "—", "provider": "openai", "stealth": False}

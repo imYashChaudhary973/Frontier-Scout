@@ -8,13 +8,15 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Callable, Iterable
+from typing import Any, Callable, Iterable
 
 from common import AlertEvent, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_LABELS, USER_AGENT
+from storage import save_json, stage_updates
 
 
 ANSI_RESET = "\033[0m"
@@ -96,7 +98,7 @@ def is_model_alert(ev: AlertEvent) -> bool:
     return ev.severity != "info" and any(MODEL_NAME.search(b) for b in ev.bullets)
 
 
-def send_discord(webhook_url: str, events: Iterable[AlertEvent]) -> None:
+def send_discord(webhook_url: str, events: Iterable[AlertEvent], on_sent: Callable[[int], None] | None = None) -> None:
     batch: list[dict] = []
     size = 0
     for ev in events:
@@ -104,14 +106,18 @@ def send_discord(webhook_url: str, events: Iterable[AlertEvent]) -> None:
         length = len(embed["title"]) + len(embed["description"]) + len(embed["footer"]["text"])
         if batch and (len(batch) == 10 or size + length > 5800):  # Discord allows 10 embeds and 6,000 characters
             _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": batch})
+            if on_sent:
+                on_sent(len(batch))
             batch, size = [], 0
         batch.append(embed)
         size += length
     if batch:
         _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": batch})
+        if on_sent:
+            on_sent(len(batch))
 
 
-def send_slack(webhook_url: str, events: Iterable[AlertEvent]) -> None:
+def send_slack(webhook_url: str, events: Iterable[AlertEvent], on_sent: Callable[[int], None] | None = None) -> None:
     for ev in events:
         lines = [f"*{ev.title}* ({PROVIDER_LABELS.get(ev.provider, ev.provider)})"]
         if ev.subtitle:
@@ -124,42 +130,62 @@ def send_slack(webhook_url: str, events: Iterable[AlertEvent]) -> None:
             lines.append(f"<{ev.url}|View source>")
         lines.append(f"_{BRAND_TAGLINE}_")
         _post_json(webhook_url, {"text": "\n".join(lines)})
+        if on_sent:
+            on_sent(1)
 
 
-def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent]], None], events: list[AlertEvent], queue: Path) -> None:
-    """Send new alerts, plus any that could not be delivered last time. Failures wait for the next run."""
-    waiting = [AlertEvent(**row) for row in json.loads(queue.read_text(encoding="utf-8"))] if queue.exists() else []
-    batch = waiting + events
-    if not batch:
+def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent], Callable[[int], None]], None], queue: Path) -> None:
+    """Checkpoint each successful HTTP request so later failures retry only the remainder."""
+    if not queue.exists():
         return
+    rows = json.loads(queue.read_text(encoding="utf-8"))
+    sent = 0
+
+    def acknowledge(count: int) -> None:
+        nonlocal sent
+        if sent + count < len(rows):
+            save_json(queue, rows[sent + count:])
+        else:
+            queue.unlink()
+        sent += count
+
     try:
-        send(url, batch)
+        send(url, (AlertEvent(**row) for row in rows), acknowledge)
     except Exception as exc:
-        queue.write_text(json.dumps([ev.to_dict() for ev in batch[-50:]], indent=1), encoding="utf-8")
         reason = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
-        print(f"[warn] {name} delivery failed ({reason}). {len(batch)} alert(s) will be sent on the next run.")
+        print(f"[warn] {name} delivery failed ({reason}). {len(rows) - sent} alert(s) waiting for the next run.")
     else:
-        queue.unlink(missing_ok=True)
-        print(f"[{name.lower()}] Sent {len(batch)} alert(s)")
+        print(f"[{name.lower()}] Sent {sent} alert(s)")
 
 
-def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False, notices: Iterable[AlertEvent] = ()) -> None:
-    """Log and send alerts. `notices` are about the tracker itself, so they are sent but never logged as finds."""
-    events_log.parent.mkdir(parents=True, exist_ok=True)
-    with events_log.open("a", encoding="utf-8") as fh:
-        for ev in events:
-            fh.write(json.dumps(ev.to_dict()) + "\n")
+def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False,
+                    notices: Iterable[AlertEvent] = (), *, checkpoint: dict[Path, Any] | None = None) -> None:
+    """Commit the baseline, event log and both outboxes together before sending anything."""
+    outgoing = [ev.to_dict() for ev in events if is_model_alert(ev)] + [ev.to_dict() for ev in notices]
+    channels = []
+    for name, send in (("Discord", send_discord), ("Slack", send_slack)):
+        url = os.environ.get(f"{name.upper()}_WEBHOOK_URL", "").strip()
+        if url:
+            channels.append((name, url, send, events_log.with_name(f"undelivered_{name.lower()}.json")))
+
+    with stage_updates(events_log.parent) as stage:
+        for path, data in (checkpoint or {}).items():
+            save_json(stage / path.name, data)
+        if events or not events_log.exists():
+            log = stage / events_log.name
+            if events_log.exists():
+                shutil.copyfile(events_log, log)
+            with log.open("a", encoding="utf-8") as fh:
+                for ev in events:
+                    fh.write(json.dumps(ev.to_dict()) + "\n")
+        if outgoing:
+            for _, _, _, queue in channels:
+                waiting = json.loads(queue.read_text(encoding="utf-8")) if queue.exists() else []
+                save_json(stage / queue.name, waiting + outgoing)
 
     if not quiet:
         for ev in events:
             print()
             print(format_terminal_card(ev))
-
-    outgoing = [ev for ev in events if is_model_alert(ev)] + list(notices)
-    discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-    if discord_url:
-        _deliver("Discord", discord_url, send_discord, outgoing, events_log.with_name("undelivered_discord.json"))
-
-    slack_url = os.environ.get("SLACK_WEBHOOK_URL", "").strip()
-    if slack_url:
-        _deliver("Slack", slack_url, send_slack, outgoing, events_log.with_name("undelivered_slack.json"))
+    for channel in channels:
+        _deliver(*channel)
