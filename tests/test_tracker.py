@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -15,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import collectors
 import notifiers
 import official
+import storage
 import tracker
 from common import AlertEvent
 
@@ -125,3 +127,85 @@ class TrackerTests(unittest.TestCase):
             self.dispatch(0)
         self.assertEqual(post.call_count, 53)
         self.assertFalse(queue.exists())
+
+    def test_manifest_and_registry_cache_is_shared_for_one_scan_only(self):
+        latest = "2.1.358"
+        registry = {"versions": [latest], "time": {latest: "2026-01-01"}, "dist-tags": {"latest": latest}}
+        tracker.save_json(tracker.LEDGER_FILE, {"sources": {"claude_code": {"scanned": [latest]}}})
+        with patch.object(tracker, "SOURCES", [official.claude_source()]), \
+                patch.object(official, "_npm", return_value=registry) as npm, \
+                patch.object(official, "claude_manifest", return_value=None) as manifest, \
+                patch.object(collectors, "_text", return_value=latest), \
+                patch.object(collectors, "_anthropic_pages", return_value=["old"]):
+            for _ in range(2):
+                tracker.run_scan({"anthropic"}, quiet=True)
+                self.assertEqual(npm.call_count, 1)
+                self.assertCountEqual([c.args[0] for c in manifest.call_args_list], official._staged_candidates(latest))
+                manifest.reset_mock()
+                npm.reset_mock()
+
+    def test_card_and_tail_read_valid_records_on_both_sides_of_chunk_boundary(self):
+        records = [{"title": str(i)} for i in range(250)]
+        records[-2]["name"] = "🌕" * 10000
+        tracker.EVENTS_LOG.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in records) + "\nbroken\n")
+        self.assertEqual(tracker.load_recent_events(3), records[-3:])
+        for index in (0, 200, -1, -250, -2, 250, -251):
+            with patch.object(sys, "argv", ["tracker.py", "card", "--index", str(index)]), \
+                    patch.object(tracker, "render_alert_card_html") as render:
+                if -250 <= index < 250:
+                    self.assertEqual(tracker.main(), 0)
+                    self.assertEqual(render.call_args.args[0], records[index])
+                else:
+                    self.assertEqual(tracker.main(), 1)
+                    render.assert_not_called()
+
+    def test_recover_partial_and_completed_log_append_exactly_once(self):
+        log = tracker.EVENTS_LOG
+        log.write_bytes(b'{"title":"old"}\n')
+        pending = self.root / ".pending"
+        pending.mkdir()
+        storage.stage_log(pending, log, [{"title": "new"}])
+        journal = (pending / "events.jsonl.append").read_bytes()
+        with log.open("ab") as fh:
+            fh.write(b'{"tit')
+        storage.recover_pending(self.root)
+        pending.mkdir()
+        (pending / "events.jsonl.append").write_bytes(journal)
+        storage.recover_pending(self.root)
+        self.assertEqual([r["title"] for r in tracker.load_recent_events()], ["old", "new"])
+
+    def test_rejected_discord_embed_does_not_block_valid_neighbours(self):
+        os.environ["DISCORD_WEBHOOK_URL"] = "https://discord.test"
+        sent = []
+
+        def post(url, payload):
+            titles = [e["title"] for e in payload["embeds"]]
+            if "2" in titles:
+                raise urllib.error.HTTPError(url, 400, "invalid payload", {}, io.BytesIO())
+            sent.extend(titles)
+
+        with patch.object(notifiers, "_post_json", post):
+            self.dispatch(11)
+            self.dispatch(0)
+        self.assertEqual(sent, [str(i) for i in range(11) if i != 2])
+        rejected = json.loads((self.root / "rejected_discord.jsonl").read_text())
+        self.assertEqual(rejected["event"]["title"], "2")
+        self.assertNotIn("https://discord.test", str(rejected))
+
+    def test_slack_rejection_then_transient_failure_then_new_alert(self):
+        os.environ["SLACK_WEBHOOK_URL"] = "https://slack.test"
+        bad = urllib.error.HTTPError("https://slack.test", 422, "invalid", {}, io.BytesIO())
+        with patch.object(notifiers, "_post_json", side_effect=[None, bad, OSError("offline")]):
+            self.dispatch(4)
+        with patch.object(notifiers, "_post_json") as post:
+            self.dispatch(1)
+        self.assertEqual([call.args[1]["text"].split()[0] for call in post.call_args_list], ["*2*", "*3*", "*0*"])
+        self.assertEqual(json.loads((self.root / "rejected_slack.jsonl").read_text())["event"]["title"], "1")
+        self.assertFalse(list(self.root.glob("undelivered*")))
+
+    def test_slack_acknowledgements_write_only_small_offsets(self):
+        os.environ["SLACK_WEBHOOK_URL"] = "https://slack.test"
+        with patch.object(notifiers, "_post_json"), patch.object(notifiers, "save_json", wraps=storage.save_json) as writes:
+            self.dispatch(100)
+        self.assertEqual(sum(isinstance(c.args[1], list) for c in writes.call_args_list), 1)
+        self.assertEqual([c.args[1] for c in writes.call_args_list if c.args[0].suffix == ".offset"], list(range(1, 100)))

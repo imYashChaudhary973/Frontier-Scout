@@ -23,6 +23,7 @@ import html
 import io
 import re
 import tarfile
+import threading
 import urllib.error
 import urllib.request
 import zipfile
@@ -168,6 +169,8 @@ def extract_ids(buf: bytes, provider: str, mode: str, where: str = "") -> Findin
         if mid in found or NOT_MODELS.match(mid):
             continue
         found[mid] = {"file": where, "snippet": _snippet(buf, m.start(1), m.end(1))}
+        if mode in ("binary", "rust"):
+            found[mid]["mode"] = mode
     return found
 
 
@@ -387,7 +390,10 @@ def scan_compiled(files: Iterable[tuple[str, bytes]], provider: str) -> tuple[Fi
         for mid, ev in extract_ids(buf, provider, "binary", name).items():
             found.setdefault(mid, ev)
         unclear.update(unclear_ids(buf, provider, set(found)))
-    return {m: e for m, e in found.items() if not is_glued(m, found)}, unclear
+    for mid in list(found):
+        if is_glued(mid, found):
+            unclear[mid] = found.pop(mid)["snippet"]
+    return found, unclear
 
 
 def tar_files(data: bytes, min_size: int = 100_000) -> Iterable[tuple[str, bytes]]:
@@ -449,7 +455,7 @@ def _iso(ts: str) -> str:
             dt = parsedate_to_datetime(ts)
         except (TypeError, ValueError):
             return ts
-    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dt.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 
 def _npm(package: str) -> dict[str, Any]:
@@ -562,19 +568,41 @@ def _staged_candidates(newest: str) -> list[str]:
     return [f"{major}.{minor}.{patch + d}" for d in range(1, 6)] + [f"{major}.{minor + 1}.0", f"{major + 1}.0.0"]
 
 
-def claude_code_versions() -> list[Version]:
-    data = _npm("@anthropic-ai/claude-code")
+class ClaudeReleases:
+    """Share the registry and manifest reads between the two workers of one scan."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._registry = None
+        self._manifests: dict[str, dict[str, Any] | None] = {}
+
+    def registry(self) -> dict[str, Any]:
+        with self._lock:
+            if self._registry is None:
+                self._registry = _npm("@anthropic-ai/claude-code")
+            return self._registry
+
+    def manifest(self, version: str) -> dict[str, Any] | None:
+        with self._lock:
+            if version not in self._manifests:
+                self._manifests[version] = claude_manifest(version)
+            return self._manifests[version]
+
+
+def claude_code_versions(releases: ClaudeReleases | None = None) -> list[Version]:
+    releases = releases or ClaudeReleases()
+    data = releases.registry()
     out = [Version(v, _iso(data["time"].get(v, ""))) for v in data["versions"] if re.fullmatch(r"\d+\.\d+\.\d+", v)]
     out.sort(key=lambda v: tuple(int(x) for x in v.name.split(".")))
     for cand in _staged_candidates(out[-1].name):
-        if man := claude_manifest(cand):
-            out.append(Version(cand, _iso(man.get("buildDate", "")), {"staged": True}))
+        if man := releases.manifest(cand):
+            out.append(Version(cand, _iso(man.get("buildDate", "")), {"staged": True, "manifest": man}))
     return out
 
 
-@functools.lru_cache(maxsize=2)
-def _claude_scan(version: str) -> ScanResult:
-    man = claude_manifest(version)
+def _claude_scan(v: Version, releases: ClaudeReleases | None = None) -> ScanResult:
+    version = v.name
+    man = v.meta.get("manifest") or (releases or ClaudeReleases()).manifest(version)
     if man is None:
         raise VersionGone(f"Claude Code {version} is no longer in the release bucket")
     platform = "linux-x64" if "linux-x64" in man["platforms"] else next(iter(man["platforms"]))
@@ -584,6 +612,11 @@ def _claude_scan(version: str) -> ScanResult:
     verified = check_digest(blob, "sha256", info["checksum"], url)
     ids, extras = scan_claude_build(blob)
     return ScanResult(ids, verified, f"{CLAUDE_RELEASES}/{version}/manifest.json", extras)
+
+
+def claude_source(releases: ClaudeReleases | None = None) -> Source:
+    return Source("claude_code", "anthropic", "Claude Code build", lambda: claude_code_versions(releases),
+                  lambda v: _claude_scan(v, releases), heavy=True)
 
 
 # --- Grok CLI: xAI's own release bucket, including alpha builds and builds that are not announced yet ---
@@ -713,7 +746,7 @@ OPENAI_TYPES = r"(?:^|/)resources/.*\.d\.ts$|(?:^|/)src/resources/.*\.ts$|(?:^|/
 GOOGLE_TYPES = r"(?:^|/)dist/genai\.d\.ts$|(?:^|/)src/gaos/models/.*\.ts$|_gaos/types/.*\.py$|(?:^|/)_interactions/.*\.py$"
 
 SOURCES: list[Source] = [
-    Source("claude_code", "anthropic", "Claude Code build", claude_code_versions, lambda v: _claude_scan(v.name), heavy=True),
+    claude_source(),
     _app_source("claude_desktop", "anthropic", "Claude desktop app", _claude_desktop_versions, r"/Resources/(?:app|ion-dist)\.asar$"),
     npm_source("claude_agent_sdk", "anthropic", "@anthropic-ai/claude-agent-sdk"),
     npm_source("anthropic_npm", "anthropic", "@anthropic-ai/sdk"),
@@ -918,14 +951,26 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
         if not versions:
             raise SourceError("The source lists no versions")
         scanned = st.get("scanned", [])
+        staged = set(st.get("staged", []))
         baseline = not scanned
         if baseline:
             todo = [v for v in versions if not v.meta.get("staged")][-1:]  # staged builds are compared next run
-        elif src.page or len(versions) == 1:
+        elif src.page or (len(versions) == 1 and not versions[0].meta.get("staged")):
             todo = [v for v in versions if v.name != scanned[-1]]
         else:
-            seen, floor = set(scanned), st.get("floor", "")
-            todo = [v for v in versions if v.name not in seen and (v.meta.get("staged") or v.published > floor)]
+            # Old ledgers store whole seconds ending in Z. Compare the UTC digits
+            # without that suffix, and allow distinct versions with identical times.
+            seen = set(scanned) | set(st.get("at_floor", []))
+            floor = st.get("floor", "").removesuffix("Z")
+            todo = []
+            for v in versions:
+                if v.name in seen:
+                    continue
+                if v.meta.get("staged"):
+                    if v.name not in staged:
+                        todo.append(v)
+                elif v.name in staged or v.published.removesuffix("Z") >= floor:
+                    todo.append(v)
         for index, v in enumerate(todo):
             # Removed builds did not consume a download slot. Counting them can
             # strand every later build behind the same missing versions forever.
@@ -937,12 +982,18 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
             except VersionGone as exc:
                 health.setdefault("skipped", []).append(f"{v.name}: {exc}"[:200])
                 continue
+            # A binary may omit the clean spelling that an earlier build contained.
+            # Only apply this ambiguity check to compiled strings, never typed IDs.
+            for mid in list(result.ids):
+                if result.ids[mid].get("mode") in ("binary", "rust") and mid not in known and is_glued(mid, known):
+                    result.unclear[mid] = result.ids.pop(mid)["snippet"]
             if not result.ids:
                 raise SourceError(f"{v.name}: no model IDs found, so the file layout probably changed")
             if known and not known & result.ids.keys():
                 raise SourceError(f"{v.name}: none of the known models were found, so the scan is not trusted")
             done.append(Scanned(src, v, result, baseline))
-        health["version"] = done[-1].version.name if done else (scanned or [""])[-1]
+            known = known.union(result.ids)
+        health["version"] = done[-1].version.name if done else st.get("health", {}).get("version", (scanned or [""])[-1])
         health["ids"] = len(done[-1].result.ids) if done else st.get("health", {}).get("ids", 0)
     except Exception as exc:
         health.update(ok=False, error=f"{type(exc).__name__}: {exc}"[:300])
@@ -956,7 +1007,9 @@ def _merge(ledger: dict[str, Any], scans: list[Scanned]) -> tuple[dict[str, list
     models = ledger.setdefault("models", {})
     fresh: dict[str, list[tuple[Scanned, str]]] = {}
     extras_new: dict[str, dict[str, list[str]]] = {}
-    for sc in sorted(scans, key=lambda s: s.version.published or utc_now_iso()):
+    # Existing sources get first claim on discoveries. A newly added source's
+    # baseline can corroborate one, but must never suppress the alert.
+    for sc in sorted(scans, key=lambda s: (s.baseline, (s.version.published or utc_now_iso()).removesuffix("Z"))):
         lab = models.setdefault(sc.source.provider, {})
         st = ledger.setdefault("sources", {}).setdefault(sc.source.id, {})
         when = sc.version.published or utc_now_iso()
@@ -972,14 +1025,28 @@ def _merge(ledger: dict[str, Any], scans: list[Scanned]) -> tuple[dict[str, list
                 if mid in fresh:
                     fresh[mid].append((sc, mid))
         if sc.result.unclear or st.get("unclear"):
-            st["unclear"] = {t: s for t, s in sc.result.unclear.items() if unclear_ids(t.encode(), sc.source.provider, set(lab))}
+            st["unclear"] = {t: s for t, s in sc.result.unclear.items()
+                             if t not in lab and (is_glued(t, lab) or unclear_ids(t.encode(), sc.source.provider, set(lab)))}
         if sc.result.extras:
             old = st.get("extras", {})
             if old:
                 extras_new[sc.version.name] = {k: sorted(set(v) - set(old.get(k, []))) for k, v in sc.result.extras.items()}
             st["extras"] = sc.result.extras
-        st["scanned"] = (st.get("scanned", []) + [sc.version.name])[-60:]
-        st["floor"] = max(st.get("floor", ""), sc.version.published if not sc.version.meta.get("staged") else "")
+        if sc.version.meta.get("staged"):
+            st["staged"] = (st.get("staged", []) + [sc.version.name])[-60:]
+        else:
+            if sc.version.name in st.get("staged", []):
+                st["staged"].remove(sc.version.name)
+            # A simultaneous release group can outgrow the 60-entry history.
+            # Retain all its names until the publication time advances.
+            floor = st.get("floor", "")
+            published = sc.version.published
+            if published.removesuffix("Z") > floor.removesuffix("Z"):
+                st.pop("at_floor", None)
+                st["floor"] = published
+            elif published and published == floor and st.get("scanned"):
+                st.setdefault("at_floor", [st["scanned"][-1]]).append(sc.version.name)
+            st["scanned"] = (st.get("scanned", []) + [sc.version.name])[-60:]
     return fresh, extras_new
 
 
@@ -1052,14 +1119,14 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
     complete = {p: not any(u in errors for u in ANNOUNCEMENTS[p]) for p in labs}
 
     events: list[AlertEvent] = []
-    groups: dict[tuple[str, str, str], tuple[Scanned, list[str], Announced]] = {}
+    groups: dict[tuple[str, ...], tuple[Scanned, list[str], Announced]] = {}
     for mid, hits in fresh.items():
         sc = hits[0][0]
         provider = sc.source.provider
         on_page = next((s for s, _ in hits if s.source.page), None)
         status = Announced("documented", on_page.result.url, mid) if on_page else check_announced(mid, pages[provider], complete[provider])
         ledger["models"][provider][mid].update(status=status.status, announced_url=status.url)
-        key = (sc.source.id, sc.version.name, status.status)
+        key = (sc.source.id, sc.version.name, status.status, status.url, status.name if status.status == "family" else "")
         groups.setdefault(key, (sc, [], status))[1].append(mid)
     for sc, mids, status in groups.values():
         extras = extras_new.get(sc.version.name, {}) if sc.source.id == "claude_code" else {}

@@ -25,15 +25,17 @@ Each listing says whether the same model is in the lab's own sources.
 
 ## Notifications
 
-GitHub Actions runs a scan every 30 minutes. GitHub's own schedule is unreliable, so `timer.yml` keeps the pace: it waits 30 minutes in the `every-30-minutes` environment, starts a scan, and queues itself again. Each scan restarts the timer if it has stopped. Discord and Slack get model finds and lab news that names a model. Routine build notices stay on the dashboard. If a message cannot be delivered, it is sent on the next run.
+GitHub Actions runs a scan every 30 minutes. GitHub's own schedule is unreliable, so `timer.yml` waits 30 minutes in the `every-30-minutes` environment, starts a scan, and queues itself again. Each scan restarts the timer if it has stopped. Discord and Slack get model finds and lab news that names a model. Routine build notices stay on the dashboard.
 
 Discord also gets a warning when a check fails three scans in a row or a whole scan crashes, and a message when it works again. Single failures are only logged.
 
-The tracker saves the baseline, event log and pending notifications together. Each successful webhook request clears its own batch from the queue. If a scan is interrupted, the next run in the same workspace finishes any pending file updates and retries outstanding notifications. A request that reached the service but lost its response may still arrive twice. Run one scan or watch process at a time per state directory.
+The tracker saves the baseline, new event log entries and pending notifications together. Each successful webhook request advances a small queue offset. If a scan is interrupted, the next run in the same workspace finishes pending file updates and retries outstanding notifications. A request that reached the service but lost its response may still arrive twice. Run one scan or watch process at a time per state directory.
+
+If a webhook rejects a single alert with HTTP 400, 413 or 422, the tracker saves it for inspection in `state/rejected_discord.jsonl` or `state/rejected_slack.jsonl` and continues with later alerts. It splits rejected Discord batches to isolate the affected alert. Network, rate limit and authentication failures leave messages queued for the next scan.
 
 ## How It Stays Accurate
 
-- **Every version is read.** If five builds ship between two runs, all five are scanned.
+- **Every version is read.** If five builds ship between two runs, all five are scanned. A staged build is scanned again when published, even if the version number stays the same.
 - **Downloads are verified** against the publisher's checksum where one exists (Claude Code, Grok CLI, npm, PyPI, Antigravity).
 - **Test files are skipped.** Labs put fake models such as `gpt-99-sol` in them.
 - **Each new ID is checked against the lab's own docs and news** before it is called unannounced.
@@ -49,6 +51,7 @@ python3 tracker.py check gemini-4-neon                # where an ID was seen, an
 python3 tracker.py replay genai_npm 3.11.1 3.12.0     # compare two published versions
 python3 tracker.py claude-diff 2.1.353 2.1.354 --save # same for Claude Code, plus a shareable card
 python3 tracker.py card --index -1                    # export a card from any logged alert
+python3 tracker.py card --index 0                     # first valid event in the full log
 python3 -m unittest discover tests                    # offline tests
 
 # Run 24/7 with Discord / Slack webhooks

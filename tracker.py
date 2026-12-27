@@ -21,8 +21,9 @@ import concurrent.futures
 import json
 import sys
 import time
+from itertools import islice
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO, Iterator
 
 from card_generator import render_alert_card_html
 from collectors import (
@@ -38,7 +39,8 @@ from common import AlertEvent, BRAND_NAME, BRAND_TAGLINE, utc_now_iso
 from dashboard import render_dashboard
 from health import failing_checks, track_failures
 from notifiers import dispatch_alerts, format_terminal_card
-from official import SOURCES, SourceError, canonical_id, check_announced, load_announcements, replay, run_official
+from official import (SOURCES, ClaudeReleases, SourceError, canonical_id, check_announced, claude_source,
+                      load_announcements, replay, run_official)
 from storage import recover_pending, save_json as save_json
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -58,17 +60,37 @@ def load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
+def _reverse_lines(fh: BinaryIO) -> Iterator[bytes]:
+    """Read from the end of a JSONL log, joining partial lines before decoding UTF-8."""
+    pos = fh.seek(0, 2)
+    tail = b""
+    while pos:
+        size = min(pos, 16384)
+        pos -= size
+        fh.seek(pos)
+        lines = (fh.read(size) + tail).split(b"\n")
+        tail = lines[0]
+        yield from reversed(lines[1:])
+    if tail:
+        yield tail
+
+
+def _events(reverse: bool = False) -> Iterator[dict[str, Any]]:
     if not EVENTS_LOG.exists():
-        return []
-    lines = EVENTS_LOG.read_text(encoding="utf-8").splitlines()
-    out = []
-    for line in lines[-limit:]:
-        try:
-            out.append(json.loads(line))
-        except json.JSONDecodeError:
-            continue
-    return out
+        return
+    with EVENTS_LOG.open("rb") as fh:
+        for line in _reverse_lines(fh) if reverse else fh:
+            if line:
+                try:
+                    event = json.loads(line)
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    continue
+                if isinstance(event, dict):
+                    yield event
+
+
+def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
+    return list(islice(_events(reverse=True), limit))[::-1]
 
 
 def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
@@ -81,13 +103,18 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
     crashed: dict[str, str] = {}
 
     jobs: dict[str, Any] = {}
+    sources = SOURCES
+    if "anthropic" in selected:
+        releases = ClaudeReleases()
+        sources = [claude_source(releases) if src.id == "claude_code" else src for src in SOURCES]
+        jobs["anthropic"] = lambda: collect_anthropic(prev.get("anthropic", {}), releases)
     if selected.intersection(HF_ORGS.values()):
         jobs["huggingface"] = lambda: collect_huggingface(prev.get("huggingface", {}), selected)
-    for name, fn in (("anthropic", collect_anthropic), ("google", collect_google), ("meta", collect_meta)):
+    for name, fn in (("google", collect_google), ("meta", collect_meta)):
         if name in selected:
             jobs[name] = lambda fn=fn, name=name: fn(prev.get(name, {}))
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        official = pool.submit(run_official, ledger, selected - CATALOGS.keys())
+        official = pool.submit(run_official, ledger, selected - CATALOGS.keys(), sources)
         tasks = {name: pool.submit(job) for name, job in jobs.items()}
         for name, fut in tasks.items():
             try:
@@ -267,11 +294,11 @@ def main() -> int:
         return 0
 
     if args.cmd == "card":
-        events = load_recent_events(200)
-        if not events:
-            print("No events in state/events.jsonl yet. Run a scan or claude-diff --save first.")
+        offset = args.index if args.index >= 0 else -args.index - 1
+        ev = next(islice(_events(reverse=args.index < 0), offset, None), None)
+        if ev is None:
+            print(f"No event at index {args.index} in state/events.jsonl.")
             return 1
-        ev = events[args.index]
         out = render_alert_card_html(ev, Path(args.out))
         print(f"[card] Generated {BRAND_NAME} alert card: {out}")
         return 0

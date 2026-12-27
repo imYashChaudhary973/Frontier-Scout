@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import time
 import urllib.error
 import urllib.request
@@ -16,7 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from common import AlertEvent, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_LABELS, USER_AGENT
-from storage import save_json, stage_updates
+from storage import save_json, stage_log, stage_updates
 
 
 ANSI_RESET = "\033[0m"
@@ -80,6 +79,7 @@ def _post_json(url: str, payload: dict) -> tuple[int, str]:
             if attempt == 3 or exc.code not in (429, 500, 502, 503, 504):
                 raise
             wait = exc.headers.get("Retry-After") if exc.headers else None
+            exc.close()
             time.sleep(min(float(wait), 30) if wait and re.fullmatch(r"[\d.]+", wait) else 2 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             if attempt == 3:
@@ -98,23 +98,39 @@ def is_model_alert(ev: AlertEvent) -> bool:
     return ev.severity != "info" and any(MODEL_NAME.search(b) for b in ev.bullets)
 
 
+# Isolate payload errors. Authentication, throttling and server failures
+# affect the endpoint itself and must leave the outstanding queue intact.
+PAYLOAD_ERRORS = {400, 413, 422}
+
+
 def send_discord(webhook_url: str, events: Iterable[AlertEvent], on_sent: Callable[[int], None] | None = None) -> None:
+    def post(embeds: list[dict]) -> None:
+        try:
+            _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": embeds})
+        except urllib.error.HTTPError as exc:
+            if exc.code not in PAYLOAD_ERRORS or len(embeds) == 1:
+                raise
+            exc.close()
+            # A bad embed must not cause valid neighbours to be discarded.
+            middle = len(embeds) // 2
+            post(embeds[:middle])
+            post(embeds[middle:])
+        else:
+            if on_sent:
+                on_sent(len(embeds))
+
     batch: list[dict] = []
     size = 0
     for ev in events:
         embed = ev.to_discord_embed()
         length = len(embed["title"]) + len(embed["description"]) + len(embed["footer"]["text"])
         if batch and (len(batch) == 10 or size + length > 5800):  # Discord allows 10 embeds and 6,000 characters
-            _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": batch})
-            if on_sent:
-                on_sent(len(batch))
+            post(batch)
             batch, size = [], 0
         batch.append(embed)
         size += length
     if batch:
-        _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": batch})
-        if on_sent:
-            on_sent(len(batch))
+        post(batch)
 
 
 def send_slack(webhook_url: str, events: Iterable[AlertEvent], on_sent: Callable[[int], None] | None = None) -> None:
@@ -134,28 +150,51 @@ def send_slack(webhook_url: str, events: Iterable[AlertEvent], on_sent: Callable
             on_sent(1)
 
 
+def _waiting(queue: Path) -> list[dict]:
+    if not queue.exists():
+        return []
+    cursor = queue.with_suffix(".offset")
+    first = int(cursor.read_text()) if cursor.exists() else 0
+    return json.loads(queue.read_text(encoding="utf-8"))[first:]
+
+
 def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent], Callable[[int], None]], None], queue: Path) -> None:
-    """Checkpoint each successful HTTP request so later failures retry only the remainder."""
+    """Persist only the acknowledged position after each request, even for large backlogs."""
     if not queue.exists():
         return
     rows = json.loads(queue.read_text(encoding="utf-8"))
-    sent = 0
+    cursor = queue.with_suffix(".offset")
+    first = int(cursor.read_text()) if cursor.exists() else 0
+    position = first
+    rejected = 0
 
     def acknowledge(count: int) -> None:
-        nonlocal sent
-        if sent + count < len(rows):
-            save_json(queue, rows[sent + count:])
-        else:
+        nonlocal position
+        position += count
+        if position == len(rows):
             queue.unlink()
-        sent += count
+            cursor.unlink(missing_ok=True)
+        else:
+            save_json(cursor, position)
 
-    try:
-        send(url, (AlertEvent(**row) for row in rows), acknowledge)
-    except Exception as exc:
-        reason = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
-        print(f"[warn] {name} delivery failed ({reason}). {len(rows) - sent} alert(s) waiting for the next run.")
-    else:
-        print(f"[{name.lower()}] Sent {sent} alert(s)")
+    while position < len(rows):
+        try:
+            send(url, (AlertEvent(**rows[i]) for i in range(position, len(rows))), acknowledge)
+        except Exception as exc:
+            if isinstance(exc, urllib.error.HTTPError):
+                exc.close()
+            if isinstance(exc, urllib.error.HTTPError) and exc.code in PAYLOAD_ERRORS:
+                path = queue.with_name(f"rejected_{name.lower()}.jsonl")
+                with path.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps({"status": exc.code, "event": rows[position]}) + "\n")
+                print(f"[warn] {name} rejected one alert (HTTP {exc.code}). Saved in {path.name}.")
+                rejected += 1
+                acknowledge(1)
+                continue
+            reason = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+            print(f"[warn] {name} delivery failed ({reason}). {len(rows) - position} alert(s) waiting for the next run.")
+            return
+    print(f"[{name.lower()}] Sent {position - first - rejected} alert(s)")
 
 
 def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False,
@@ -172,16 +211,13 @@ def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = Fa
         for path, data in (checkpoint or {}).items():
             save_json(stage / path.name, data)
         if events or not events_log.exists():
-            log = stage / events_log.name
-            if events_log.exists():
-                shutil.copyfile(events_log, log)
-            with log.open("a", encoding="utf-8") as fh:
-                for ev in events:
-                    fh.write(json.dumps(ev.to_dict()) + "\n")
+            stage_log(stage, events_log, (ev.to_dict() for ev in events))
         if outgoing:
             for _, _, _, queue in channels:
-                waiting = json.loads(queue.read_text(encoding="utf-8")) if queue.exists() else []
-                save_json(stage / queue.name, waiting + outgoing)
+                save_json(stage / queue.name, _waiting(queue) + outgoing)
+                cursor = queue.with_suffix(".offset")
+                if cursor.exists():
+                    save_json(stage / cursor.name, 0)
 
     if not quiet:
         for ev in events:

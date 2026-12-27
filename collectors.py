@@ -20,7 +20,7 @@ import xml.etree.ElementTree as ET
 from typing import Any, Callable
 
 from common import AlertEvent, PROVIDER_LABELS, http_get_json, http_get_paged, http_get_text, is_stealth_or_preview
-from official import CLAUDE_RELEASES, _npm, _staged_candidates, canonical_id, claude_manifest, lab_name
+from official import CLAUDE_RELEASES, ClaudeReleases, _staged_candidates, canonical_id, claude_manifest, lab_name
 
 Result = tuple[dict[str, Any], list[AlertEvent]]
 
@@ -67,15 +67,16 @@ def _text(url: str) -> str:
 # Anthropic
 # ---------------------------------------------------------------------------
 
-def _staged_builds(latest: str, npm_tags: dict[str, str]) -> list[dict[str, Any]]:
+def _staged_builds(latest: str, npm_tags: dict[str, str], releases: ClaudeReleases | None = None) -> list[dict[str, Any]]:
     def key(v: str) -> tuple[int, ...]:
         return tuple(int(x) for x in v.split("."))
 
     candidates = {v for v in npm_tags.values() if re.fullmatch(r"\d+\.\d+\.\d+", v) and key(v) > key(latest)}
     candidates.update(_staged_candidates(latest))
+    manifest = releases.manifest if releases else claude_manifest
     out = []
     for ver in sorted(candidates, key=key):
-        if man := claude_manifest(ver):
+        if man := manifest(ver):
             out.append({"version": ver, "buildDate": man.get("buildDate"), "commit": man.get("commit"),
                         "manifest_url": f"{CLAUDE_RELEASES}/{ver}/manifest.json"})
     return out
@@ -86,19 +87,20 @@ def _anthropic_pages() -> list[str]:
     return sorted(set(re.findall(r"<loc>(https://www\.anthropic\.com/(?:news|research|engineering)/[^<]+)</loc>", xml)))
 
 
-def collect_anthropic(prev: dict[str, Any]) -> Result:
+def collect_anthropic(prev: dict[str, Any], releases: ClaudeReleases | None = None) -> Result:
     events: list[AlertEvent] = []
     feeds = Feeds(prev)
 
     latest = feeds.read("claude_code_latest", lambda: _text(f"{CLAUDE_RELEASES}/latest").strip())
     feeds.read("claude_code_stable", lambda: _text(f"{CLAUDE_RELEASES}/stable").strip())
-    tags = feeds.read("claude_code_npm_tags", lambda: _npm("@anthropic-ai/claude-code")["dist-tags"]) or {}
+    releases = releases or ClaudeReleases()
+    tags = feeds.read("claude_code_npm_tags", lambda: releases.registry()["dist-tags"]) or {}
 
     # No staged build is a normal answer here, so this is stored directly instead of through read().
     feeds.state["claude_code_staged"] = prev.get("claude_code_staged", [])
     if latest:
         try:
-            staged = _staged_builds(latest, tags)
+            staged = _staged_builds(latest, tags, releases)
         except Exception as exc:
             feeds.errors["claude_code_staged"] = str(exc)[:300]
         else:
@@ -118,11 +120,12 @@ def collect_anthropic(prev: dict[str, Any]) -> Result:
 
     new_pages = feeds.new_items("sitemap_urls", _anthropic_pages)
     feeds.state["sitemap_count"] = len(feeds.state.get("sitemap_urls", []))
-    if new_pages:
+    for i in range(0, len(new_pages), 8):
+        batch = new_pages[i:i + 8]
         events.append(AlertEvent(
             provider="anthropic", source="anthropic_sitemap", title="New Anthropic News / Research Page Published",
-            subtitle="`anthropic.com/sitemap.xml`", bullets=[f"**New Page:** {u}" for u in new_pages[:8]],
-            url=new_pages[0], severity="high",
+            subtitle="`anthropic.com/sitemap.xml`", bullets=[f"**New Page:** {u}" for u in batch],
+            url=batch[0], severity="high",
         ))
     return feeds.finish(), events
 
@@ -159,11 +162,12 @@ def collect_google(prev: dict[str, Any]) -> Result:
                 posts[post["link"]] = post
             seen[post["link"]] = None
     feeds.state["blog_links_seen"] = list(seen)[-400:]
-    if posts:
-        new = list(posts.values())
+    new = list(posts.values())
+    for i in range(0, len(new), 5):
+        batch = new[i:i + 5]
         events.append(AlertEvent(
             provider="google", source="google_blog_rss", title="New Google AI Announcement", subtitle="`blog.google`",
-            bullets=[f"**{p['title']}** — {p['link']}" for p in new[:5]], url=new[0]["link"], severity="high",
+            bullets=[f"**{p['title']}** — {p['link']}" for p in batch], url=batch[0]["link"], severity="high",
         ))
     return feeds.finish(), events
 
@@ -239,13 +243,20 @@ def collect_huggingface(prev: dict[str, Any], providers: set[str]) -> Result:
 
 LITELLM_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
 LITELLM_FAMILIES = re.compile(r"claude-|gpt-\d|gemini-|gemma-|llama-\d|muse-|grok-|deepseek-|qwen\d|mistral|kimi-")
+EXTRA_FAMILIES = {
+    "openai": re.compile(r"^(?:gpt|o\d+|chat-latest|chatgpt|codex|sora|babbage-\d+|davinci-\d+|computer-use|"
+                         r"omni-moderation|text-embedding-(?:\d|ada)|text-moderation|tts-\d+|whisper)(?:-|$)"),
+    "google": re.compile(r"^(?:imagen|veo|lyria|nano-banana)-"),
+    "open_weights": re.compile(r"^(?:qwen|codestral|devstral|magistral|ministral|mixtral|pixtral|voxtral)(?:-|$)"),
+}
 
 
 def base_model(listing: str) -> str:
     """`us.anthropic.claude-opus-5-6-v1:0` and `opencode/claude-opus-5.6:batch` are both `claude-opus-5-6`."""
     name = listing.lower().lstrip("~").split("/")[-1].split(":")[0]
-    if name.startswith("system.ai."):  # Databricks replaces version dots with dashes.
-        name = re.sub(r"^((?:gpt-|gemini-|deepseek-v)\d)-(\d{1,2})(?=-|$)", r"\1.\2", name.removeprefix("system.ai."))
+    if name.startswith(("system.ai.", "databricks-")):  # Databricks replaces version dots with dashes.
+        name = name.removeprefix("system.ai.").removeprefix("databricks-")
+        name = re.sub(r"^((?:gpt-|gpt-image-|gemini-|deepseek-v)\d)-(\d{1,2})(?=-|$)", r"\1.\2", name)
     name = re.sub(r"^(?:(?:[a-z]{2,6}|us-gov)\.)?(?:anthropic|openai|google|meta|deepseek|mistral|qwen|xai|moonshotai|moonshot)\.", "", name)
     return canonical_id(name)
 
@@ -253,6 +264,9 @@ def base_model(listing: str) -> str:
 def infer_provider(model_id: str, default: str) -> str:
     low = model_id.lower().lstrip("~")
     model = base_model(low)
+    for provider, pattern in EXTRA_FAMILIES.items():
+        if pattern.match(model):
+            return provider
     # Prefer the actual model family over any reseller or base architecture in the path.
     if model.startswith(("deepseek", "qwen", "mistral")):
         return "open_weights"
@@ -294,7 +308,14 @@ def _litellm_models() -> list[str]:
     status, data = http_get_json(LITELLM_URL, timeout=40)
     if status != 200 or not data:
         raise RuntimeError(f"HTTP {status}")
-    return sorted(k for k in data if LITELLM_FAMILIES.search(k.lower()))
+
+    def tracked(key: str) -> bool:
+        if LITELLM_FAMILIES.search(key.lower()):
+            return True
+        model = base_model(key)
+        return model == "ocr" or any(pattern.match(model) for pattern in EXTRA_FAMILIES.values())
+
+    return sorted(k for k in data if tracked(k))
 
 
 def _catalog_events(catalog: str, url: str, new: list[str], official: set[str], describe: Callable[[str], str]) -> list[AlertEvent]:
@@ -303,7 +324,7 @@ def _catalog_events(catalog: str, url: str, new: list[str], official: set[str], 
         groups.setdefault(infer_provider(mid, catalog.lower()), []).append(mid)
     events = []
     for provider, mids in groups.items():
-        known = [m for m in mids if base_model(m) in official]
+        known = [m for m in mids if provider != catalog.lower() and base_model(m) in official]
         unseen = [m for m in mids if m not in known]
         bullets = [describe(m) for m in mids[:8]]
         if known:

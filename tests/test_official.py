@@ -245,6 +245,75 @@ class Engine(unittest.TestCase):
         self.run_with(names, contents, heavy=True)
         self.assertEqual(self.state["scanned"][-1], "10")
 
+    def test_public_release_after_staging_is_scanned_once_even_if_name_is_reused(self):
+        versions = [o.Version("1", "2026-12-01"), o.Version("2", "2026-12-02", {"staged": True})]
+        contents = {"2": ["claude-opus-5-5"]}
+        src = source([], contents, heavy=True)
+        src.versions = lambda: versions
+        src.scan = mock.Mock(wraps=src.scan)
+        for _ in range(2):
+            self.assertEqual(o.run_official(self.ledger, {"anthropic"}, [src]), [])
+        self.assertEqual(src.scan.call_count, 1)
+        versions[1] = o.Version("2", "2026-12-03")
+        contents["2"].append("claude-opus-5-6")
+        events = o.run_official(self.ledger, {"anthropic"}, [src])
+        self.assertEqual([e.models for e in events], [["claude-opus-5-6"]])
+        self.assertEqual(o.run_official(self.ledger, {"anthropic"}, [src]), [])
+        self.assertEqual(src.scan.call_count, 2)
+
+    def test_release_times_keep_precision_and_allow_distinct_names_at_same_instant(self):
+        ts = "2026-12-01T00:00:00"
+        a, b = o._iso(ts + ".100Z"), o._iso(ts + ".900Z")
+        self.assertLess(a, b)
+        versions = [o.Version("1", ts + "Z"), o.Version("2", a), o.Version("3", b), o.Version("4", b)]
+        src = source([], dict.fromkeys("234", ["claude-opus-5-5"]))
+        src.versions = lambda: versions
+        for _ in range(2):
+            o.run_official(self.ledger, {"anthropic"}, [src])
+        self.assertEqual(self.state["scanned"], list("1234"))
+
+    def test_baseline_corroborates_an_existing_source_without_suppressing_it(self):
+        ids = ["claude-opus-5-5", "claude-opus-5-6"]
+        existing = source(["1", "2"], {"2": ids})
+        new = source(["a"], {"a": ids + ["claude-haiku-5"]})
+        new.id = "new"
+        events = o.run_official(self.ledger, {"anthropic"}, [new, existing])
+        self.assertEqual([e.models for e in events], [["claude-opus-5-6"]])
+        entry = self.ledger["models"]["anthropic"]["claude-opus-5-6"]
+        self.assertEqual(entry["seen_in"], {"new": "a", "fake": "2"})
+        self.assertFalse(entry["baseline"])
+
+    def test_simultaneous_releases_larger_than_history_are_not_rescanned(self):
+        names = [str(i) for i in range(2, 68)]
+        versions = [o.Version(name, "2026-12-02") for name in names]
+        src = source([], dict.fromkeys(names, ["claude-opus-5-5"]), heavy=True)
+        src.versions = lambda: versions
+        src.scan = mock.Mock(wraps=src.scan)
+        for _ in range(19):
+            o.run_official(self.ledger, {"anthropic"}, [src])
+        self.assertEqual(src.scan.call_count, len(names))
+        self.assertNotIn("pending", self.state["health"])
+
+    def test_announcements_keep_the_correct_url_per_model(self):
+        pages = {"anthropic": {"https://one": o._plain("Claude Opus 5.6"), "https://two": o._plain("Claude Haiku 5")}}
+        with mock.patch.object(o, "load_announcements", return_value=(pages, {})):
+            events = self.run_with(["1", "2"], {"2": ["claude-opus-5-5", "claude-opus-5-6", "claude-haiku-5"]})
+        self.assertEqual({tuple(e.models): e.bullets[-1].split()[-1] for e in events},
+                         {("claude-opus-5-6",): "https://one", ("claude-haiku-5",): "https://two"})
+
+    def test_binary_glue_is_checked_against_previous_builds(self):
+        versions = [o.Version("1")]
+        def scan(v):
+            blob = b'"gemini-4-carbon" "gemini-4-neon"' if v.name == "1" else b'"gemini-4-carbon" "gemini-4-neoninvalid"'
+            found, unclear = o.scan_compiled([("bin", blob)], "google")
+            return o.ScanResult(found, unclear=unclear)
+        src = o.Source("bin", "google", "binary", lambda: versions, scan)
+        o.run_official(self.ledger, {"google"}, [src])
+        versions[0] = o.Version("2")
+        self.assertEqual(o.run_official(self.ledger, {"google"}, [src]), [])
+        self.assertIn("gemini-4-neoninvalid", self.ledger["sources"]["bin"]["unclear"])
+        self.assertNotIn("gemini-4-neoninvalid", self.ledger["models"]["google"])
+
     def test_official_alert_once_when_docs_catch_up(self):
         self.run_with(["1", "2"], {"2": ["claude-opus-5-5", "claude-opus-5-6"]})
         pages = {"anthropic": {"https://docs": o._plain("Claude Opus 5.6")}}
@@ -258,6 +327,14 @@ class Engine(unittest.TestCase):
 
 
 class FeedFailures(unittest.TestCase):
+    def test_rss_news_past_the_first_five_items_reaches_webhooks_once(self):
+        posts = [{"title": "Office" if i < 5 else "Gemini 5", "link": f"https://example.test/{i}"} for i in range(6)]
+        state = {"deepmind_rss": [], "gemini_rss": [], "blog_links_seen": ["old"]}
+        with mock.patch.object(c, "_rss", return_value=posts):
+            state, events = c.collect_google(state)
+            self.assertEqual([e.url for e in events if n.is_model_alert(e)], [posts[-1]["link"]])
+            self.assertEqual(c.collect_google(state)[1], [])
+
     def test_outage_keeps_the_baseline(self):
         def fail():
             raise RuntimeError("HTTP 503")
@@ -361,6 +438,15 @@ class HealthWarnings(unittest.TestCase):
 
 
 class Catalogs(unittest.TestCase):
+    def test_litellm_non_numeric_gpt_and_other_model_families(self):
+        extra = ["openai/gpt-image-2", "azure/o3", "google/veo-3.1-generate-001", "qwen-image-3.0-pro"]
+        data = dict.fromkeys(["gpt-5", *extra, "example/unrelated", "other/o3fake"], {})
+        with mock.patch.object(c, "http_get_json", return_value=(200, data)):
+            state, events = c.collect_litellm({"listings": ["gpt-5"]}, set())
+            self.assertEqual(c.collect_litellm(state, set())[1], [])
+        self.assertEqual({m: e.provider for e in events for m in e.models},
+                         dict(zip(extra, ["openai", "openai", "google", "open_weights"])))
+
     def test_resellers_and_spellings_are_one_model(self):
         for listing in ("us.anthropic.claude-opus-5-6-v1:0", "opencode/claude-opus-5.6", "~anthropic/claude-opus-5.6:batch", "claude-opus-5-6"):
             self.assertEqual(c.base_model(listing), "claude-opus-5-6")
