@@ -129,7 +129,7 @@ def send_slack(webhook_url: str, events: Iterable[AlertEvent]) -> None:
 def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent]], None], events: list[AlertEvent], queue: Path) -> None:
     """Send new alerts, plus any that could not be delivered last time. Failures wait for the next run."""
     waiting = [AlertEvent(**row) for row in json.loads(queue.read_text(encoding="utf-8"))] if queue.exists() else []
-    batch = waiting + [ev for ev in events if is_model_alert(ev)]
+    batch = waiting + events
     if not batch:
         return
     try:
@@ -143,7 +143,8 @@ def _deliver(name: str, url: str, send: Callable[[str, Iterable[AlertEvent]], No
         print(f"[{name.lower()}] Sent {len(batch)} alert(s)")
 
 
-def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False) -> None:
+def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = False, notices: Iterable[AlertEvent] = ()) -> None:
+    """Log and send alerts. `notices` are about the tracker itself, so they are sent but never logged as finds."""
     events_log.parent.mkdir(parents=True, exist_ok=True)
     with events_log.open("a", encoding="utf-8") as fh:
         for ev in events:
@@ -154,10 +155,11 @@ def dispatch_alerts(events: list[AlertEvent], events_log: Path, quiet: bool = Fa
             print()
             print(format_terminal_card(ev))
 
+    outgoing = [ev for ev in events if is_model_alert(ev)] + list(notices)
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if discord_url:
-        _deliver("Discord", discord_url, send_discord, events, events_log.with_name("undelivered_discord.json"))
+        _deliver("Discord", discord_url, send_discord, outgoing, events_log.with_name("undelivered_discord.json"))
 
     slack_url = os.environ.get("SLACK_WEBHOOK_URL", "").strip()
     if slack_url:
-        _deliver("Slack", slack_url, send_slack, events, events_log.with_name("undelivered_slack.json"))
+        _deliver("Slack", slack_url, send_slack, outgoing, events_log.with_name("undelivered_slack.json"))

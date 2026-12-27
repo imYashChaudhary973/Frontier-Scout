@@ -985,6 +985,7 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
     }
     labs = {sc.source.provider for hits in fresh.values() for sc, _ in hits} | {p for p, _ in undocumented}
     if not labs:
+        ledger["announcement_errors"] = {}
         return []
     pages, errors = load_announcements(labs)
     ledger["announcement_errors"] = errors

@@ -24,6 +24,7 @@ jobs:
           python-version: "3.14"
 
       - name: Run multi-lab model scan
+        timeout-minutes: 15
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -36,7 +37,7 @@ jobs:
           git config user.email "imYash973-tracker[bot]@users.noreply.github.com"
           git add state/ cards/ dashboard.html
           git diff --cached --quiet || git commit -m "chore(tracker): update snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          git push || { git pull --rebase && git push; }
 
   keep-timer-running:
     if: github.ref == 'refs/heads/main'
@@ -53,3 +54,38 @@ jobs:
           active=$(gh run list --workflow timer.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
           echo "Active timers: $active"
           if [ "$active" -eq 0 ]; then gh workflow run timer.yml --ref main; fi
+
+  report-crash:
+    # Failing checks are reported by the scan itself. This covers a scan that crashed and could not.
+    needs: track
+    if: always() && github.ref == 'refs/heads/main' && contains(fromJSON('["success", "failure"]'), needs.track.result)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Tell Discord when scans start crashing, and when they recover
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RESULT: ${{ needs.track.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          before=success
+          for id in $(gh run list --workflow track.yml --branch main --status completed --limit 10 --json databaseId --jq '.[].databaseId'); do
+            job=$(gh run view "$id" --json jobs --jq '.jobs[] | select(.name == "track") | .conclusion')
+            case "$job" in success|failure) before=$job; break ;; esac
+          done
+          echo "Previous scan: $before. This scan: $RESULT."
+          if [ "$before" = "$RESULT" ] || [ -z "$DISCORD_WEBHOOK_URL" ]; then exit 0; fi
+          if [ "$RESULT" = failure ]; then
+            title="⚠️ Frontier Scout has a problem"
+            text="The whole scan crashed, so nothing is being checked. It tries again every 30 minutes."
+          else
+            title="✅ Frontier Scout: working again"
+            text="Scans are finishing normally again."
+          fi
+          jq -n --arg title "$title" --arg text "$text" --arg url "$RUN_URL" \
+            '{username: "Frontier Scout", embeds: [{title: $title, description: $text, url: $url, color: 16436245}]}' |
+            curl -sS --fail --retry 3 --retry-all-errors -o /dev/null -H "Content-Type: application/json" --data-binary @- "$DISCORD_WEBHOOK_URL"

@@ -10,6 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import health as h  # noqa: E402
 import official as o  # noqa: E402
 import collectors as c  # noqa: E402
 import notifiers as n  # noqa: E402
@@ -235,9 +236,9 @@ class Delivery(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
-    def dispatch(self, events, **kw):
+    def dispatch(self, events, notices=(), **kw):
         with mock.patch.object(n, "_post_json", **kw) as post, mock.patch("builtins.print"):
-            n.dispatch_alerts(events, self.log, quiet=True)
+            n.dispatch_alerts(events, self.log, quiet=True, notices=notices)
         return [e["title"] for call in post.call_args_list for e in call.args[1]["embeds"]]
 
     def test_only_model_finds_reach_discord(self):
@@ -247,6 +248,11 @@ class Delivery(unittest.TestCase):
         other = AlertEvent("anthropic", "s", "other", "", bullets=["https://www.anthropic.com/news/new-office"], severity="high")
         self.assertEqual(self.dispatch([find, build, news, other]), ["find", "news"])
         self.assertEqual(len(self.log.read_text().splitlines()), 4)
+
+    def test_tracker_warnings_are_sent_but_not_logged_as_finds(self):
+        warning = AlertEvent("tracker", "tracker_health", "warning", "")
+        self.assertEqual(self.dispatch([], notices=[warning]), ["warning"])
+        self.assertEqual(self.log.read_text(), "")
 
     def test_large_batches_are_split_to_fit_discord(self):
         big = [AlertEvent("xai", "s", f"find {i}", "", bullets=["x" * 1900], models=["grok-5"]) for i in range(5)]
@@ -261,6 +267,44 @@ class Delivery(unittest.TestCase):
         self.dispatch([find], side_effect=OSError("down"))
         self.assertEqual(self.dispatch([]), ["find"])
         self.assertEqual(self.dispatch([]), [])
+
+
+class HealthWarnings(unittest.TestCase):
+    BAD = {"openai_docs": ("OpenAI model docs", "HTTP 404")}
+
+    def run_scans(self, scans, state=None):
+        titles, state = [], state or {}
+        for failing in scans:
+            state, notices = h.track_failures(state, failing)
+            titles.append([ev.title[0] for ev in notices])
+        return titles, state
+
+    def test_warns_once_after_three_failures_then_once_when_fixed(self):
+        titles, state = self.run_scans([self.BAD] * 5 + [{}, {}])
+        self.assertEqual(titles, [[], [], ["⚠"], [], [], ["✅"], []])
+        self.assertEqual(state, {})
+
+    def test_failures_that_are_not_in_a_row_stay_quiet(self):
+        titles, _ = self.run_scans([self.BAD, self.BAD, {}, self.BAD, self.BAD, {}])
+        self.assertEqual(titles, [[]] * 6)
+
+    def test_a_wide_outage_is_one_message(self):
+        many = {f"s{i}": (f"Source {i}", "e" * 500) for i in range(38)}
+        _, state = self.run_scans([many, many])
+        _, notices = h.track_failures(state, many)
+        self.assertEqual(len(notices), 1)
+        text = notices[0].to_discord_embed()["description"]
+        self.assertIn("and 28 more", text)
+        self.assertLess(len(text), 4000)
+
+    def test_every_kind_of_failure_is_seen(self):
+        ledger = {"sources": {"openai_docs": {"health": {"ok": False, "error": "HTTP 404"}}, "xai_docs": {"health": {"ok": True}},
+                              "retired": {"health": {"ok": False, "error": "x"}}},
+                  "announcement_errors": {"https://example.test": "HTTP 500"}}
+        snapshot = {"meta": {"feed_errors": {"repos": "HTTP 403"}}, "huggingface": {"feed_errors": {"Qwen": "HTTP 500"}},
+                    "google": {"feed_errors": {"gemini_rss": "old"}}}
+        found = h.failing_checks(snapshot, ledger, {"google": "KeyError: x"})
+        self.assertEqual(set(found), {"openai_docs", "announcements/https://example.test", "meta/repos", "huggingface/Qwen", "google"})
 
 
 class Catalogs(unittest.TestCase):

@@ -27,6 +27,8 @@ Each listing says whether the same model is in the lab's own sources.
 
 GitHub Actions runs a scan every 30 minutes. GitHub's own schedule is unreliable, so `timer.yml` keeps the pace: it waits 30 minutes in the `every-30-minutes` environment, starts a scan, and queues itself again. Each scan restarts the timer if it has stopped. Discord and Slack get model finds and lab news that names a model. Routine build notices stay on the dashboard. If a message cannot be delivered, it is sent on the next run.
 
+Discord also gets a warning when a check fails three scans in a row or a whole scan crashes, and a message when it works again. Single failures are only logged.
+
 ## How It Stays Accurate
 
 - **Every version is read.** If five builds ship between two runs, all five are scanned.

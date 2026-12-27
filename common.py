@@ -33,6 +33,7 @@ PROVIDER_COLORS = {
     "moonshot": 0x2DD4BF,     # Moonshot teal
     "openrouter": 0x8B5CF6,   # Cross-lab purple
     "litellm": 0xF59E0B,      # Registry amber
+    "tracker": 0xFACC15,      # Warnings about the tracker itself
 }
 
 PROVIDER_HEX = {k: f"#{v:06x}" for k, v in PROVIDER_COLORS.items()}
@@ -47,6 +48,7 @@ PROVIDER_LABELS = {
     "moonshot": "Moonshot (Kimi)",
     "openrouter": "OpenRouter Multi-Lab",
     "litellm": "LiteLLM Registry",
+    "tracker": "Tracker health",
 }
 
 FALLBACK_LOGO_SVG = (

@@ -35,12 +35,14 @@ from collectors import (
 )
 from common import AlertEvent, BRAND_NAME, BRAND_TAGLINE, utc_now_iso
 from dashboard import render_dashboard
+from health import failing_checks, track_failures
 from notifiers import dispatch_alerts, format_terminal_card
 from official import SOURCES, SourceError, canonical_id, check_announced, load_announcements, replay, run_official
 
 BASE_DIR = Path(__file__).resolve().parent
 STATE_FILE = BASE_DIR / "state" / "snapshot.json"
 LEDGER_FILE = BASE_DIR / "state" / "ledger.json"
+HEALTH_FILE = BASE_DIR / "state" / "health.json"
 EVENTS_LOG = BASE_DIR / "state" / "events.jsonl"
 DASHBOARD_FILE = BASE_DIR / "dashboard.html"
 CARDS_DIR = BASE_DIR / "cards"
@@ -81,6 +83,7 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
     is_first_run = not ledger
     snapshot = {k: v for k, v in prev.items() if k not in RETIRED}
     all_events: list[AlertEvent] = []
+    crashed: dict[str, str] = {}
 
     jobs: dict[str, Any] = {"huggingface": lambda: collect_huggingface(prev.get("huggingface", {}), selected)}
     for name, fn in (("anthropic", collect_anthropic), ("google", collect_google), ("meta", collect_meta)):
@@ -94,6 +97,7 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
                 snapshot[name], events = fut.result()
                 all_events.extend(events)
             except Exception as exc:
+                crashed[name] = f"{type(exc).__name__}: {exc}"
                 print(f"[warn] Feed '{name}' failed: {exc}", file=sys.stderr)
         sightings = official.result()
 
@@ -104,6 +108,7 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
             snapshot[name], events = CATALOGS[name](prev.get(name, {}), known)
             all_events.extend(events)
         except Exception as exc:
+            crashed[name] = f"{type(exc).__name__}: {exc}"
             print(f"[warn] Catalog '{name}' failed: {exc}", file=sys.stderr)
     all_events.extend(sightings)  # last, so the newest card shows an official sighting
 
@@ -113,8 +118,12 @@ def run_scan(selected: set[str], quiet: bool = False) -> list[AlertEvent]:
     snapshot["updated_at"] = utc_now_iso()
     save_json(LEDGER_FILE, ledger)
     save_json(STATE_FILE, snapshot)
+    notices: list[AlertEvent] = []
+    if selected == ALL_PROVIDERS:  # a partial scan says nothing about the checks it left out
+        health, notices = track_failures(load_json(HEALTH_FILE), failing_checks(snapshot, ledger, crashed))
+        save_json(HEALTH_FILE, health)
 
-    dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet)  # also resends anything Discord missed last time
+    dispatch_alerts(all_events, EVENTS_LOG, quiet=quiet, notices=notices)  # also resends anything Discord missed last time
     if all_events:
         latest_card = render_alert_card_html(all_events[-1].to_dict(), CARDS_DIR / "latest_alert_card.html")
         if not quiet:
