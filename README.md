@@ -21,7 +21,7 @@ Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, so
 - **OpenRouter:** new models with price and context size, including stealth and preview listings.
 - **LiteLLM:** new models only. Another reseller listing a model that is already there does not alert.
 
-Each listing is checked against the lab's own releases, docs and Hugging Face repositories. The tracker remembers IDs missing from a partial catalog so they don't trigger new alerts when they reappear.
+Each listing is checked against the lab's own releases, docs and Hugging Face repositories. The tracker remembers IDs missing from partial catalog and Hugging Face responses so they don't trigger new alerts when they reappear. Hugging Face counts include previously seen repositories. The `check` command accepts both model IDs and full repository names such as `openai/gpt-oss-safeguard-20b`.
 
 ## Notifications
 
@@ -31,9 +31,9 @@ Discord also gets a warning when a check fails three scans in a row or a whole s
 
 The tracker saves the baseline, new event log entries and pending notifications together. Each successful webhook request advances a small queue offset. If a scan is interrupted, the next run in the same workspace finishes pending file updates and retries outstanding notifications. A request that reached the service but lost its response may still arrive twice. Run one scan or watch process at a time per state directory.
 
-GitHub Actions uses `ci_scan.py` to push the scan results and a record of each outgoing webhook batch before posting it. If that push fails, delivery stops. If a runner disappears during delivery, the next run keeps the uncertain batch in `state/review_unconfirmed_<channel>_<run-id>.json`, logs a warning and continues with the remaining queue. Check the destination before resending an uncertain batch. The runner may have stopped either before or after the service accepted it.
+GitHub Actions uses `ci_scan.py` to push the scan results and a record of each outgoing webhook batch before posting it. For Slack queues of three or more alerts, Actions groups up to ten short alerts per request to reduce Git pushes. Local delivery keeps one Slack message per alert. If a checkpoint push fails, delivery stops. If a runner disappears during delivery, the next run keeps the uncertain batch in `state/review_unconfirmed_<channel>_<run-id>.json`, logs a warning and continues with the remaining queue. Check the destination before resending an uncertain batch. The runner may have stopped either before or after the service accepted it.
 
-If a webhook rejects a single alert with HTTP 400, 413 or 422, the tracker saves it for inspection in `state/rejected_discord.jsonl` or `state/rejected_slack.jsonl` and continues with later alerts. It splits rejected Discord batches to isolate the affected alert. Network, rate limit and authentication failures leave messages queued for the next scan.
+If a webhook rejects a single alert with HTTP 400, 413 or 422, the tracker saves it for inspection in `state/rejected_discord.jsonl` or `state/rejected_slack.jsonl` and continues with later alerts. It splits rejected Discord and Slack batches to isolate the affected alert. Network, rate limit and authentication failures leave messages queued for the next scan.
 
 ## How It Stays Accurate
 
@@ -41,7 +41,7 @@ If a webhook rejects a single alert with HTTP 400, 413 or 422, the tracker saves
 - **Downloads are verified** against the publisher's checksum where one exists (Claude Code, Grok CLI, npm, PyPI, Antigravity).
 - **Test files are skipped.** Labs put fake models such as `gpt-99-sol` in them.
 - **Each new ID is checked against the lab's own docs and news** before it is called unannounced.
-- **A failed scan is never saved as "no models".** Failed versions stay eligible for retry even after newer builds are scanned. A temporarily forbidden download is retried while the release is listed.
+- **A failed scan is never saved as "no models".** Failed versions stay eligible for retry even after newer builds are scanned. A forbidden or missing download is retried while the release is listed. If it temporarily disappears from the registry, the tracker remembers it for retry when it returns. Staged probe errors are reported separately and public builds still run.
 - **Unclear names never raise an alert.** Text stuck together in a compiled app is listed under "needs a look".
 
 ## Quick Start

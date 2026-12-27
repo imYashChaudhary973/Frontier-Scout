@@ -209,3 +209,59 @@ class TrackerTests(unittest.TestCase):
             self.dispatch(100)
         self.assertEqual(sum(isinstance(c.args[1], list) for c in writes.call_args_list), 1)
         self.assertEqual([c.args[1] for c in writes.call_args_list if c.args[0].suffix == ".offset"], list(range(1, 100)))
+
+    def test_check_includes_huggingface_evidence(self):
+        repo = "openai/gpt-oss-safeguard-20b"
+        tracker.save_json(tracker.STATE_FILE, {"huggingface": {"openai": [repo]}})
+        with patch.object(tracker, "load_announcements", return_value=({"openai": {}}, {})):
+            for name in [repo, repo.split("/")[1]]:
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(tracker.print_check(name), 0)
+                self.assertIn("https://huggingface.co/" + repo, output.getvalue())
+                self.assertNotIn("no official SDK", output.getvalue())
+
+    def test_full_dashboard_count_and_index_recovery(self):
+        log = tracker.EVENTS_LOG
+        log.write_bytes(b'broken\n[]\n{"title":"older"}')
+        self.dispatch(72)
+        self.assertEqual(storage.event_count(log), 73)
+        self.assertEqual(len(tracker.load_recent_events()), 50)
+        with patch.object(storage, "event_record", side_effect=AssertionError("recounted")):
+            tracker.render_dashboard({}, {}, tracker.load_recent_events(), tracker.DASHBOARD_FILE)
+        self.assertIn(">73<", tracker.DASHBOARD_FILE.read_text().split("Logged Alerts</div>")[1][:70])
+        log.write_bytes(log.read_bytes() + b'{"title":"another"}\n')
+        self.assertEqual(storage.event_count(log), 74)
+        self.dispatch(1)
+        self.assertEqual(storage.event_count(log), 75)
+
+    def test_hosted_slack_backlog_is_batched_and_rejections_are_isolated(self):
+        os.environ["SLACK_WEBHOOK_URL"] = "https://slack.test"
+        events = [AlertEvent("openai", "test", str(i), "", models=["gpt-7"]) for i in range(30)]
+        notifiers.dispatch_alerts(events, tracker.EVENTS_LOG, quiet=True, queue_only=True)
+        claims, delivered = [], []
+
+        def claim(queue, start, rows):
+            claims.append((start, [row["title"] for row in rows]))
+
+        def post(url, payload):
+            titles = [part.split("*")[1] for part in payload["text"].split("\n\n")]
+            self.assertEqual(claims[-1], (int(titles[0]), titles))
+            if "14" in titles:
+                raise urllib.error.HTTPError(url, 400, "invalid", {}, io.BytesIO())
+            delivered.extend(titles)
+
+        with patch.object(notifiers, "_post_json", post):
+            notifiers.deliver_pending(tracker.EVENTS_LOG, claim)
+        self.assertEqual(delivered, [str(i) for i in range(30) if i != 14])
+        self.assertEqual(len(claims[0][1]), 10)
+        self.assertEqual(json.loads((self.root / "rejected_slack.jsonl").read_text())["event"]["title"], "14")
+
+    def test_hosted_slack_retries_only_the_failed_batch(self):
+        os.environ["SLACK_WEBHOOK_URL"] = "https://slack.test"
+        events = [AlertEvent("google", "test", str(i), "", models=["gemini-4"]) for i in range(30)]
+        notifiers.dispatch_alerts(events, tracker.EVENTS_LOG, quiet=True, queue_only=True)
+        claim = Mock()
+        with patch.object(notifiers, "_post_json", side_effect=[None, OSError("offline"), None, None]):
+            notifiers.deliver_pending(tracker.EVENTS_LOG, claim)
+            notifiers.deliver_pending(tracker.EVENTS_LOG, claim)
+        self.assertEqual([c.args[1] for c in claim.call_args_list], [0, 10, 10, 20])

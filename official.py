@@ -49,7 +49,7 @@ class SourceError(RuntimeError):
 
 
 class VersionGone(SourceError):
-    """The publisher removed this version, so retrying will never work."""
+    """An artifact is missing at its published URL, possibly temporarily."""
 
 
 class AccessDenied(SourceError):
@@ -75,20 +75,22 @@ VERSIONED: dict[str, bytes] = {
         + rb"|sora-\d(?:\.\d)?" + _WORDS + rb"{0,2}" + _DATE + rb")"
     ),
     "google": (
-        rb"(?:gemini-\d(?:\.\d{1,2})?" + _WORDS + rb"{1,5}" + _DATE
+        rb"(?:gemini-\d(?:\.\d{1,2})?" + _WORDS + rb"{1,6}(?:-\d+b)?(?:-exp)?(?:-\d{3,4})?" + _DATE
+        + rb"|gemini-embedding-(?:\d{3}|exp)" + _DATE + rb"|gemini-exp-\d{4}|lyria-realtime-exp|gemma-\dn(?:-[a-z0-9]{1,14}){1,4}"
         + rb"|gemini-[a-z]{2,12}" + _WORDS + rb"{0,2}-\d(?:\.\d)?" + _WORDS + rb"{0,3}" + _DATE
-        + rb"|(?:veo|imagen|lyria|gemma)-\d(?:\.\d)?(?:-[a-z0-9]{1,14}){0,4})"
+        + rb"|(?:veo|imagen|lyria|gemma)-\d(?:\.\d)?(?:-[a-z0-9]{1,14}){0,4}" + _DATE + rb")"
     ),
     "meta": rb"(?:muse-[a-z]{3,12}(?:-[a-z]{3,12})?-\d\.\d" + _WORDS + rb"{0,2}|llama-\d(?:\.\d)?(?:-[a-z0-9]{2,14}){1,4})",
     "open_weights": (
-        rb"(?:deepseek-[vr]\d(?:\.\d)?(?!\d)(?:-[a-z0-9]{2,14}){0,3}"
+        rb"(?:deepseek-(?:flash|chat|reasoner|coder)|deepseek-[vr]\d(?:\.\d)?(?!\d)(?:-[a-z0-9]{2,14}){0,3}"
         rb"|qwen\d(?:\.\d)?(?:-[a-z0-9]{2,14}){1,4}|qwen-[a-z]{2,12}-\d(?:\.\d)?(?:-[a-z0-9]{2,14}){0,3})"
     ),
     "xai": (
         rb"(?:grok-[1-9](?:[.-]\d{1,2}(?!\d))?(?:-(?:[a-z][a-z0-9]{1,14}|\d{4}(?!\d))){0,5}"
         rb"|grok(?:-[a-z]{3,12}){1,3}-\d(?:\.\d)?(?!\d)" + _WORDS + rb"{0,2})"
     ),
-    "moonshot": rb"kimi-k\d{1,2}(?:[.-]\d(?!\d))?(?:-(?:[a-z][a-z0-9]{1,14}|\d{4}(?!\d))){0,4}",
+    "moonshot": (rb"(?:kimi-k\d{1,2}(?:[.-]\d(?!\d))?(?:-(?:[a-z][a-z0-9]{1,14}|\d{4}(?!\d))){0,4}"
+                 rb"|kimi-(?:latest|thinking-preview)|moonshot-v\d+-(?:auto|\d+k(?:-vision-preview)?))"),
 }
 
 # Codename-style IDs without a version, such as `gemini-helium` or `gpt-daybreak-red-latest`. Too close
@@ -159,7 +161,7 @@ def canonical_id(raw: str) -> str:
     s = re.sub(r"-(?:20\d{6}|20\d\d-\d\d-\d\d|\d\d-20\d\d|\d\d-\d\d)$", "", s)
     if s.startswith("claude-"):
         s = re.sub(r"-latest$", "", s.replace(".", "-"))
-    if s.startswith(("grok-", "kimi-")):
+    if s.startswith(("grok-", "kimi-")) and s not in {"grok-latest", "kimi-latest"}:
         s = re.sub(r"^(grok-\d|kimi-k\d{1,2})-(\d{1,2})(?=-|$)", r"\1.\2", s)  # grok-4-7 is grok-4.7
         s = re.sub(r"(?:-latest|-\d{4})$", "", s)
     return s
@@ -369,10 +371,10 @@ def scan_archive(data: bytes, provider: str, typed: str = "", only: str = "") ->
     found: Findings = {}
     typed_re, only_re = re.compile(typed or r"(?!)"), re.compile(only or "")
 
-    def add(name: str, buf: bytes) -> None:
-        rel = name.split("/", 1)[-1]
-        if TEST_PATH.search(rel) or not only_re.search(rel):
-            return
+    def wanted(rel: str) -> bool:
+        return not TEST_PATH.search(rel) and bool(only_re.search(rel))
+
+    def add(rel: str, buf: bytes) -> None:
         if rel.endswith(".rs"):
             buf = _strip_rust_tests(buf)
         for mid, ev in extract_ids(buf, provider, "typed" if typed_re.search(rel) else "code", rel).items():
@@ -381,13 +383,15 @@ def scan_archive(data: bytes, provider: str, typed: str = "", only: str = "") ->
     if data[:2] == b"PK":
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
             for info in zf.infolist():
-                if not info.is_dir():
-                    add("wheel/" + info.filename, zf.read(info))
+                if not info.is_dir() and wanted(info.filename):
+                    add(info.filename, zf.read(info))
     else:
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tf:
             for member in tf:
-                if member.isfile() and (fh := tf.extractfile(member)):
-                    add(member.name, fh.read())
+                rel = member.name.split("/", 1)[-1]
+                if member.isfile() and wanted(rel) and (fh := tf.extractfile(member)):
+                    with fh:
+                        add(rel, fh.read())
     return found
 
 
@@ -579,13 +583,36 @@ def _staged_candidates(newest: str) -> list[str]:
     return [f"{major}.{minor}.{patch + d}" for d in range(1, 6)] + [f"{major}.{minor + 1}.0", f"{major + 1}.0.0"]
 
 
+def claude_candidates(latest: str, tags: dict[str, str]) -> list[str]:
+    def key(version: str) -> tuple[int, ...]:
+        return tuple(map(int, version.split(".")))
+
+    candidates = set(_staged_candidates(latest))
+    candidates.update(v for v in tags.values() if re.fullmatch(r"\d+\.\d+\.\d+", v) and key(v) > key(latest))
+    return sorted(candidates, key=key)
+
+
+def probe_builds(candidates: list[str], probe: Callable[[str], Optional[dict]]) -> tuple[dict[str, dict], list[str]]:
+    """Keep successful probes in version order even when a neighbour times out."""
+    found, errors = {}, []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = {v: pool.submit(probe, v) for v in candidates}
+        for v, job in jobs.items():
+            try:
+                if result := job.result():
+                    found[v] = result
+            except Exception as exc:
+                errors.append(f"{v}: {type(exc).__name__}: {exc}"[:200])
+    return found, errors
+
+
 class ClaudeReleases:
     """Share the registry and manifest reads between the two workers of one scan."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._registry = None
-        self._manifests: dict[str, dict[str, Any] | None] = {}
+        self._manifests: dict[str, concurrent.futures.Future] = {}
 
     def registry(self) -> dict[str, Any]:
         with self._lock:
@@ -594,16 +621,27 @@ class ClaudeReleases:
             return self._registry
 
     def manifest(self, version: str) -> dict[str, Any] | None:
+        # Only the first caller does I/O. Other versions can proceed independently.
         with self._lock:
-            if version not in self._manifests:
+            pending = self._manifests.get(version)
+            if pending is None:
+                pending = self._manifests[version] = concurrent.futures.Future()
+                owner = True
+            else:
+                owner = False
+        if owner:
+            try:
                 try:
-                    self._manifests[version] = claude_manifest(version)
+                    result = claude_manifest(version)
                 except AccessDenied:
-                    # A speculative probe can be forbidden even when the registry is public.
                     if self._registry is None or version in self._registry["versions"]:
                         raise
-                    self._manifests[version] = None
-            return self._manifests[version]
+                    result = None
+            except BaseException as exc:
+                pending.set_exception(exc)
+                raise
+            pending.set_result(result)
+        return pending.result()
 
 
 def claude_code_versions(releases: ClaudeReleases | None = None) -> list[Version]:
@@ -611,9 +649,14 @@ def claude_code_versions(releases: ClaudeReleases | None = None) -> list[Version
     data = releases.registry()
     out = [Version(v, _iso(data["time"].get(v, ""))) for v in data["versions"] if re.fullmatch(r"\d+\.\d+\.\d+", v)]
     out.sort(key=lambda v: tuple(int(x) for x in v.name.split(".")))
-    for cand in _staged_candidates(out[-1].name):
-        if man := releases.manifest(cand):
-            out.append(Version(cand, _iso(man.get("buildDate", "")), {"staged": True, "manifest": man}))
+    if not out:
+        return []
+    candidates = claude_candidates(out[-1].name, data.get("dist-tags", {}))
+    manifests, errors = probe_builds(candidates, releases.manifest)
+    if errors:
+        out[-1].meta["probe_errors"] = errors
+    for cand, man in manifests.items():
+        out.append(Version(cand, _iso(man.get("buildDate", "")), {"staged": True, "manifest": man}))
     return out
 
 
@@ -671,9 +714,11 @@ def grok_versions() -> list[Version]:
     # Probe numeric releases only, even when the most recent publish was an alpha.
     stable = [v.name for v in out if "-" not in v.name]
     newest = max(stable or [out[-1].name.partition("-")[0]], key=lambda n: tuple(map(int, n.split("."))))
-    for cand in _staged_candidates(newest):
-        if head := _head(_grok_url(cand), probe=True):
-            out.append(Version(cand, _iso(head.get("last-modified", "")), {"staged": True}))
+    heads, errors = probe_builds(_staged_candidates(newest), lambda v: _head(_grok_url(v), probe=True))
+    if errors:
+        out[-1].meta["probe_errors"] = errors
+    for cand, head in heads.items():
+        out.append(Version(cand, _iso(head.get("last-modified", "")), {"staged": True, "head": head}))
     return out
 
 
@@ -684,7 +729,7 @@ def scan_rust(data: bytes, provider: str, where: str) -> tuple[Findings, dict[st
 
 def _grok_scan(v: Version) -> ScanResult:
     url = _grok_url(v.name)
-    head = _head(url)
+    head = v.meta.get("head") or _head(url)
     if head is None:
         raise VersionGone(f"Grok {v.name} is not in the release bucket")
     blob = fetch_ranges(url, int(head["content-length"]))
@@ -799,7 +844,9 @@ SOURCES: list[Source] = [
 
     docs_source("meta_docs", "meta", "Meta model docs", "https://dev.meta.ai/docs/models"),
     docs_source("deepseek_docs", "open_weights", "DeepSeek API docs", "https://api-docs.deepseek.com/quick_start/pricing"),
-    docs_source("mistral_docs", "open_weights", "Mistral model docs", "https://docs.mistral.ai/llms.txt", r"/models/([a-z0-9.-]+?)\.md"),
+    # Skip hosted models, including listings that omit the third-party label.
+    docs_source("mistral_docs", "open_weights", "Mistral model docs", "https://docs.mistral.ai/llms.txt",
+                r"(?i)/models/((?!(?:zai|glm|deepseek|qwen)-)[a-z0-9.-]+?)\.md(?![^\n]*third[- ]party)"),
     docs_source("qwen_docs", "open_weights", "Qwen model docs", "https://www.alibabacloud.com/help/en/model-studio/models", own="qwen"),
     npm_source("qwen_code", "open_weights", "@qwen-code/qwen-code", own="qwen", heavy=True),
     docs_source("deepseek_updates", "open_weights", "DeepSeek update log", "https://api-docs.deepseek.com/updates",
@@ -908,6 +955,10 @@ class Announced:
 
 def check_announced(mid: str, pages: dict[str, str], complete: bool) -> Announced:
     """Look an ID up in the lab's own docs and news. `pages` maps URL -> _plain() text."""
+    # The open-weights group shares a fetch pool. A reseller's documentation
+    # must not confirm an announcement by another lab.
+    if mid.startswith(("deepseek-", "qwen")):
+        pages = {url: text for url, text in pages.items() if not url.startswith("https://docs.mistral.ai/")}
     exact, family = _name_forms(mid)
     related = None
     for form in exact:
@@ -974,10 +1025,14 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
     done: list[Scanned] = []
     previous = st.get("health", {})
     retry = dict.fromkeys(previous.get("retry", []))
+    deferred = previous.get("deferred", [])
     try:
         versions = src.versions()
         if not versions:
             raise SourceError("The source lists no versions")
+        probe_errors = [error for v in versions for error in v.meta.get("probe_errors", [])]
+        if probe_errors:
+            health.update(ok=False, error="Staged probes: " + "; ".join(probe_errors)[:280])
         scanned = st.get("scanned", [])
         staged = set(st.get("staged", []))
         baseline = not scanned
@@ -1002,6 +1057,11 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
         # Retry one older failure first, then give new builds a chance before
         # spending the remaining slots on retries. Failed attempts rotate to the back.
         by_name = {v.name: v for v in versions}
+        # A partial registry can omit an older failed version after the floor has
+        # advanced. Park its name without spending retry slots while it is absent.
+        if not src.page:
+            retry.update(dict.fromkeys(deferred))
+        deferred = [name for name in retry if name not in by_name and not src.page and not baseline]
         retry = {name: None for name in retry if name in by_name and not baseline}
         older = [by_name[name] for name in retry]
         todo = older[:1] + [v for v in todo if v.name not in retry] + older[1:]
@@ -1022,6 +1082,10 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
                 if known and not known & result.ids.keys():
                     raise SourceError("none of the known models were found, so the scan is not trusted")
             except VersionGone as exc:
+                # Missing artifacts cost no heavy download slot. Keep trying while
+                # listed, including after later releases have moved the floor.
+                retry[v.name] = None
+                health.update(ok=False, error=f"{v.name}: {exc}"[:300])
                 health.setdefault("skipped", []).append(f"{v.name}: {exc}"[:200])
                 continue
             except Exception as exc:
@@ -1035,6 +1099,8 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
             health.update(ok=False, error=f"{len(retry)} failed build(s) still waiting for retry")
     except Exception as exc:
         health.update(ok=False, error=f"{type(exc).__name__}: {exc}"[:300])
+    if deferred:
+        health["deferred"] = deferred
     if retry:
         health["retry"] = list(retry)
     latest = max(done, key=lambda s: s.version.published, default=None)

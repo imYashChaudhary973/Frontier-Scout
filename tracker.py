@@ -28,6 +28,7 @@ from typing import Any, BinaryIO, Iterator
 from card_generator import render_alert_card_html
 from collectors import (
     HF_ORGS,
+    base_model,
     catalog_evidence,
     collect_anthropic,
     collect_google,
@@ -37,12 +38,12 @@ from collectors import (
     collect_openrouter,
 )
 from common import AlertEvent, BRAND_NAME, BRAND_TAGLINE, utc_now_iso
-from dashboard import render_dashboard
+import dashboard
 from health import failing_checks, track_failures
 from notifiers import dispatch_alerts, format_terminal_card
 from official import (SOURCES, ClaudeReleases, SourceError, canonical_id, check_announced, claude_source,
                       load_announcements, replay, run_official)
-from storage import recover_pending, save_json as save_json
+from storage import event_count, event_record, recover_pending, save_json as save_json
 
 BASE_DIR = Path(__file__).resolve().parent
 STATE_FILE = BASE_DIR / "state" / "snapshot.json"
@@ -81,13 +82,12 @@ def _events(reverse: bool = False) -> Iterator[dict[str, Any]]:
         return
     with EVENTS_LOG.open("rb") as fh:
         for line in _reverse_lines(fh) if reverse else fh:
-            if line:
-                try:
-                    event = json.loads(line)
-                except (json.JSONDecodeError, UnicodeDecodeError):
-                    continue
-                if isinstance(event, dict):
-                    yield event
+            if line and (event := event_record(line)) is not None:
+                yield event
+
+
+def render_dashboard(snapshot: dict, ledger: dict, recent_events: list[dict], out_path: Path) -> None:
+    dashboard.render_dashboard(snapshot, ledger, recent_events, out_path, total_events=event_count(EVENTS_LOG))
 
 
 def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
@@ -211,15 +211,27 @@ MODEL_PREFIXES = {
 
 
 def print_check(model: str) -> int:
-    mid = canonical_id(model)
+    org, sep, name = model.partition("/")
+    owners = {key.lower(): provider for key, provider in HF_ORGS.items()}
+    owner = owners.get(org.lower()) if sep else None
+    mid = canonical_id(name if owner else model)
     ledger = load_json(LEDGER_FILE)
-    hits = {p: m[mid] for p, m in ledger.get("models", {}).items() if mid in m}
+    hits = {p: m[mid] for p, m in ledger.get("models", {}).items() if mid in m and (not owner or p == owner)}
+    hf = load_json(STATE_FILE).get("huggingface", {})
+    repos: dict[str, list[str]] = {}
+    for key, provider in HF_ORGS.items():
+        if sep and key.lower() != org.lower():
+            continue
+        for repo in hf.get(key, []):
+            if base_model(repo) == mid:
+                repos.setdefault(provider, []).append(repo)
+    providers = sorted(hits.keys() | repos.keys())
     guess = next((p for prefix, p in MODEL_PREFIXES.items() if mid.startswith(prefix)), None)
-    if not hits and not guess:
+    if not providers and not guess:
         print(f"{mid}: not found in any official source")
         return 1
     labels = {src.id: src.label for src in SOURCES}
-    for provider in hits or [guess]:
+    for provider in providers or [guess]:
         pages, errors = load_announcements({provider})
         status = check_announced(mid, pages[provider], not errors)
         print(f"{mid} ({provider})")
@@ -227,15 +239,19 @@ def print_check(model: str) -> int:
                "family": f"  Announced: `{status.name}` is public ({status.url}), but not this exact ID",
                "none": "  Announced: no mention in the lab's own docs or news feeds",
                "unknown": f"  Announced: unknown, could not read {', '.join(errors)}"}[status.status])
+        for repo in repos.get(provider, []):
+            print(f"  Seen in:    Hugging Face https://huggingface.co/{repo}")
         entry = hits.get(provider)
         if not entry:
+            if provider in repos:
+                continue
             print("  Seen in:    no official SDK, app, repo or docs page this tracker reads")
             continue
         since = "already there when tracking began" if entry["baseline"] else entry["first_seen"]
         print(f"  First seen: {since}, in {labels.get(entry['source'], entry['source'])} {entry['version']}")
         print(f"  Evidence:   {entry['file']}: {entry['snippet']}")
         print("  Seen in:    " + ", ".join(f"{labels.get(k, k)} {v}" for k, v in entry["seen_in"].items()))
-    return 0 if hits else 1
+    return 0 if providers else 1
 
 
 def main() -> int:

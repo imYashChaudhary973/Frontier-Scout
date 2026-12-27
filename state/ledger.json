@@ -587,6 +587,90 @@
     "url": "https://github.com/googleapis/js-genai/tree/be662e312db2b5f2387b2b68e5fe38427c3572d6",
     "version": "be662e312db2"
    },
+   "gemini-1.5-flash-001": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "lly available (GA). * [Gemini 1.5 Flash](/docs/models) (`gemini-1.5-flash-001`) is generally available (GA). ## May 14, 2024 {#05-1",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-flash-002": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "sh-latest` and `gemini-1.5-flash` model aliases to use `gemini-1.5-flash-002`. * Change to `top_k` parameter: The `gemini-1.5-fla",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-flash-8b": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "models are now shut down: - `gemini-1.5-pro` - `gemini-1.5-flash-8b` - `gemini-1.5-flash` ## September 25, 2025 {#09-25",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-flash-8b-001": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "ober 3, 2024 {#10-03-24} **Model updates:** * Released `gemini-1.5-flash-8b-001`, a stable version of our smallest Gemini API model. #",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-flash-8b-exp-0827": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "* Released `gemini-1.5-flash-8b-exp-0924` to replace `gemini-1.5-flash-8b-exp-0827`. * Released the [civic integrity safety filter](/docs/s",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-flash-8b-exp-0924": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "t` model code to use `gemini-1.5-flash-002`. * Released `gemini-1.5-flash-8b-exp-0924` to replace `gemini-1.5-flash-8b-exp-0827`. * Releas",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-flash-exp-0827": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "(/docs/models): * `gemini-1.5-pro-exp-0827` * `gemini-1.5-flash-exp-0827` * `gemini-1.5-flash-8b-exp-0827` ## August 9, 2024",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
    "gemini-1.5-flash-latest": {
     "baseline": true,
     "file": "codegen_instructions.md",
@@ -612,6 +696,54 @@
     "source": "genai_github",
     "url": "https://github.com/googleapis/js-genai/tree/be662e312db2b5f2387b2b68e5fe38427c3572d6",
     "version": "be662e312db2"
+   },
+   "gemini-1.5-pro-001": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "} **Model updates:** * [Gemini 1.5 Pro](/docs/models) (`gemini-1.5-pro-001`) is generally available (GA). * [Gemini 1.5 Flash](",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-pro-002": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "ber 24, 2024 {#09-24-24} **Model updates:** * Released `gemini-1.5-pro-002` and `gemini-1.5-flash-002`, two new stable versions of",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-pro-exp-0801": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "gust 1, 2024 {#08-01-24} **Model updates:** * Released `gemini-1.5-pro-exp-0801`, a new experimental version of [Gemini 1.5 Pro](/docs/",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-1.5-pro-exp-0827": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "he following [experimental models](/docs/models): * `gemini-1.5-pro-exp-0827` * `gemini-1.5-flash-exp-0827` * `gemini-1.5-fl",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
    },
    "gemini-1.5-pro-latest": {
     "baseline": true,
@@ -641,6 +773,18 @@
     "source": "genai_pypi",
     "url": "https://pypi.org/project/google-genai/3.12.0/",
     "version": "3.12.0"
+   },
+   "gemini-2.0-flash-001": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "](/docs/deprecations): * `gemini-2.0-flash` * `gemini-2.0-flash-001` * `gemini-2.0-flash-lite` * `gemini-2.0-flash-",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
    },
    "gemini-2.0-flash-exp": {
     "baseline": true,
@@ -682,6 +826,18 @@
     "url": "https://pypi.org/project/google-genai/3.12.0/",
     "version": "3.12.0"
    },
+   "gemini-2.0-flash-lite-001": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "ini-2.0-flash-001` * `gemini-2.0-flash-lite` * `gemini-2.0-flash-lite-001` Use [`gemini-3.5-flash`](/docs/models/gemini-3.5-flas",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
    "gemini-2.0-flash-lite-preview": {
     "baseline": true,
     "file": "https://aistudio.google.com/docs/changelog.md",
@@ -693,6 +849,18 @@
     "source": "gemini_changelog",
     "url": "https://aistudio.google.com/docs/changelog.md",
     "version": "dbc6fbf1a780"
+   },
+   "gemini-2.0-flash-live-001": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "ollowing Gemini Live API models are now shut down: - `gemini-2.0-flash-live-001` - `gemini-live-2.5-flash-preview` ## December 5, 2",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
    },
    "gemini-2.0-flash-live-preview": {
     "baseline": true,
@@ -731,6 +899,18 @@
     "source": "gemini_changelog",
     "url": "https://aistudio.google.com/docs/changelog.md",
     "version": "dbc6fbf1a780"
+   },
+   "gemini-2.0-flash-thinking-exp-1219": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "- `gemini-2.0-flash-thinking-exp-01-21` - `gemini-2.0-flash-thinking-exp-1219` - `gemini-2.5-pro-preview-03-25` - `ge",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
    },
    "gemini-2.0-pro-exp": {
     "baseline": true,
@@ -774,6 +954,18 @@
     "source": "genai_pypi",
     "url": "https://pypi.org/project/google-genai/3.12.0/",
     "version": "3.12.0"
+   },
+   "gemini-2.5-flash-exp-native-audio-thinking-dialog": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "- `gemini-2.5-flash-preview-native-audio-dialog` - `gemini-2.5-flash-exp-native-audio-thinking-dialog` You can use `gemini-2.5-flash-native-audio-preview-09",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
    },
    "gemini-2.5-flash-image": {
     "baseline": true,
@@ -1507,6 +1699,19 @@
     "url": "https://aistudio.google.com/docs/models.md",
     "version": "2d754c3655e1"
    },
+   "gemini-embedding-001": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/models.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296",
+     "gemini_docs": "050fb5cb8439"
+    },
+    "snippet": "-2` </td> </tr> <tr> <td> [Gemini Embedding](/docs/models/gemini-embedding-001) </td> <td> High-dimensional vector representations for a",
+    "source": "gemini_docs",
+    "url": "https://aistudio.google.com/docs/models.md",
+    "version": "050fb5cb8439"
+   },
    "gemini-embedding-2": {
     "baseline": true,
     "file": "PKG-INFO",
@@ -1545,6 +1750,30 @@
     "source": "gemini_changelog",
     "url": "https://aistudio.google.com/docs/changelog.md",
     "version": "7ef95b68cc5c"
+   },
+   "gemini-exp-1114": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "ber 14, 2024 {#11-14-24} **Model updates:** * Released `gemini-exp-1114`, a powerful experimental Gemini API model. ## November 8,",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
+   "gemini-exp-1121": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "ber 21, 2024 {#11-21-24} **Model updates:** * Released `gemini-exp-1121`, an even more powerful experimental Gemini API model.",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
    },
    "gemini-flash-latest": {
     "baseline": true,
@@ -1862,6 +2091,18 @@
     "url": "https://aistudio.google.com/docs/changelog.md",
     "version": "dbc6fbf1a780"
    },
+   "gemma-3n-e4b-it": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "emini 2.5 Flash Native Audio](/docs/models). * Released `gemma-3n-e4b-it` preview, available on [AI Studio](https://aistudio.goo",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
    "gemma-4": {
     "baseline": true,
     "file": "packages/core/src/config/defaultModelConfigs.ts",
@@ -2022,6 +2263,18 @@
     "url": "https://aistudio.google.com/docs/changelog.md",
     "version": "dbc6fbf1a780"
    },
+   "imagen-4.0-ultra-generate-preview": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/changelog.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296"
+    },
+    "snippet": "09-25` * `imagen-4.0-generate-preview-06-06` * `imagen-4.0-ultra-generate-preview-06-06` ## January 29, 2026 {#01-29-2026} * Launched support",
+    "source": "gemini_changelog",
+    "url": "https://aistudio.google.com/docs/changelog.md",
+    "version": "20a43e240296"
+   },
    "imagen-4.0-upscale-preview": {
     "baseline": true,
     "file": "PKG-INFO",
@@ -2099,6 +2352,19 @@
     "source": "genai_pypi",
     "url": "https://pypi.org/project/google-genai/3.12.0/",
     "version": "3.12.0"
+   },
+   "lyria-realtime-exp": {
+    "baseline": true,
+    "file": "https://aistudio.google.com/docs/models.md",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "gemini_changelog": "20a43e240296",
+     "gemini_docs": "050fb5cb8439"
+    },
+    "snippet": "> </thead> <tbody> <tr> <th> [Lyria RealTime](/docs/models/lyria-realtime-exp) (Shut down) </th> <th> Experimental real-time streaming",
+    "source": "gemini_docs",
+    "url": "https://aistudio.google.com/docs/models.md",
+    "version": "050fb5cb8439"
    },
    "nano-banana-pro-preview": {
     "baseline": true,
@@ -2523,6 +2789,114 @@
     "source": "kimi_pricing",
     "url": "https://platform.kimi.ai/docs/pricing/chat.md",
     "version": "2b6236a6fdcd"
+   },
+   "kimi-latest": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "| Deprecated | | `kimi-k2-thinking-turbo` | Deprecated | | `kimi-latest` | Deprecated | | `kimi-thinking-preview` | Deprecated | F",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
+   },
+   "kimi-thinking-preview": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "ing-turbo` | Deprecated | | `kimi-latest` | Deprecated | | `kimi-thinking-preview` | Deprecated | For further assistance, please [contact sa",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
+   },
+   "moonshot-v1-128k": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "v1-8k` | Deprecated | | `moonshot-v1-32k` | Deprecated | | `moonshot-v1-128k` | Deprecated | | `moonshot-v1-auto` | Deprecated | | `moon",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
+   },
+   "moonshot-v1-128k-vision-preview": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "ated | | `moonshot-v1-32k-vision-preview` | Deprecated | | `moonshot-v1-128k-vision-preview` | Deprecated | | `kimi-k2-0905-preview` | Deprecated | | `",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
+   },
+   "moonshot-v1-32k": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "i-k2.5` | Deprecated | | `moonshot-v1-8k` | Deprecated | | `moonshot-v1-32k` | Deprecated | | `moonshot-v1-128k` | Deprecated | | `moon",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
+   },
+   "moonshot-v1-32k-vision-preview": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "cated | | `moonshot-v1-8k-vision-preview` | Deprecated | | `moonshot-v1-32k-vision-preview` | Deprecated | | `moonshot-v1-128k-vision-preview` | Depre",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
+   },
+   "moonshot-v1-8k": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "ed in late December 2026. | | `kimi-k2.5` | Deprecated | | `moonshot-v1-8k` | Deprecated | | `moonshot-v1-32k` | Deprecated | | `moons",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
+   },
+   "moonshot-v1-8k-vision-preview": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "128k` | Deprecated | | `moonshot-v1-auto` | Deprecated | | `moonshot-v1-8k-vision-preview` | Deprecated | | `moonshot-v1-32k-vision-preview` | Deprec",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
+   },
+   "moonshot-v1-auto": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/models",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "kimi_docs": "109e5b48a3b0"
+    },
+    "snippet": "-32k` | Deprecated | | `moonshot-v1-128k` | Deprecated | | `moonshot-v1-auto` | Deprecated | | `moonshot-v1-8k-vision-preview` | Depreca",
+    "source": "kimi_docs",
+    "url": "https://platform.kimi.ai/docs/models",
+    "version": "109e5b48a3b0"
    }
   },
   "open_weights": {
@@ -2561,6 +2935,18 @@
     "source": "mistral_docs",
     "url": "https://docs.mistral.ai/llms.txt",
     "version": "fc366d0a2bf5"
+   },
+   "deepseek-flash": {
+    "baseline": true,
+    "file": "https://api-docs.deepseek.com/quick_start/pricing",
+    "first_seen": "2026-12-27T11:40:55Z",
+    "seen_in": {
+     "deepseek_docs": "71ea40eac802"
+    },
+    "snippet": "<tr><td colspan=\"3\" style=\"text-align:center\">MODEL</td><td>deepseek-flash<sup>(1)</sup></td><td>deepseek-v4-pro</td></tr><tr><td cols",
+    "source": "deepseek_docs",
+    "url": "https://api-docs.deepseek.com/quick_start/pricing",
+    "version": "71ea40eac802"
    },
    "deepseek-r1": {
     "baseline": true,
@@ -2754,18 +3140,6 @@
     "source": "deepseek_updates",
     "url": "https://api-docs.deepseek.com/updates",
     "version": "3f3177e639d3"
-   },
-   "deepseek-v4-flash-1017": {
-    "baseline": true,
-    "file": "https://docs.mistral.ai/llms.txt",
-    "first_seen": "2026-12-26T19:45:25Z",
-    "seen_in": {
-     "mistral_docs": "fc366d0a2bf5"
-    },
-    "snippet": "under an open license. - [DeepSeek V4.1 Flash 1017](/models/deepseek-v4-flash-1017.md): DeepSeek V4.1 Flash 1017 is a third-party open weight",
-    "source": "mistral_docs",
-    "url": "https://docs.mistral.ai/llms.txt",
-    "version": "fc366d0a2bf5"
    },
    "deepseek-v4-flash-preview": {
     "baseline": true,
@@ -4595,54 +4969,6 @@
      "mistral_docs": "fc366d0a2bf5"
     },
     "snippet": "and long audio across 54 languages. - [Voxtral TTS](/models/voxtral-tts-26-03.md): Speech generation with reference voices. - [GLM 5.2](/",
-    "source": "mistral_docs",
-    "url": "https://docs.mistral.ai/llms.txt",
-    "version": "fc366d0a2bf5"
-   },
-   "zai-glm-5-2": {
-    "baseline": true,
-    "file": "https://docs.mistral.ai/llms.txt",
-    "first_seen": "2026-12-26T19:45:25Z",
-    "seen_in": {
-     "mistral_docs": "fc366d0a2bf5"
-    },
-    "snippet": "peech generation with reference voices. - [GLM 5.2](/models/zai-glm-5-2.md): Third-party model specializing in long-context agentic",
-    "source": "mistral_docs",
-    "url": "https://docs.mistral.ai/llms.txt",
-    "version": "fc366d0a2bf5"
-   },
-   "zai-glm-5-3": {
-    "baseline": true,
-    "file": "https://docs.mistral.ai/llms.txt",
-    "first_seen": "2026-12-26T19:45:25Z",
-    "seen_in": {
-     "mistral_docs": "fc366d0a2bf5"
-    },
-    "snippet": "g-context agentic workflows and coding. - [GLM 5.3](/models/zai-glm-5-3.md): Third-party model specializing in long-context agentic",
-    "source": "mistral_docs",
-    "url": "https://docs.mistral.ai/llms.txt",
-    "version": "fc366d0a2bf5"
-   },
-   "zai-glm-5-3-flash": {
-    "baseline": true,
-    "file": "https://docs.mistral.ai/llms.txt",
-    "first_seen": "2026-12-26T19:45:25Z",
-    "seen_in": {
-     "mistral_docs": "fc366d0a2bf5"
-    },
-    "snippet": "ext agentic workflows and coding. - [GLM 5.3 Flash](/models/zai-glm-5-3-flash.md): Z.AI's GLM 5.3 Flash is a multimodal 320B-parameter (1",
-    "source": "mistral_docs",
-    "url": "https://docs.mistral.ai/llms.txt",
-    "version": "fc366d0a2bf5"
-   },
-   "zai-glm-5-4": {
-    "baseline": true,
-    "file": "https://docs.mistral.ai/llms.txt",
-    "first_seen": "2026-12-26T19:45:25Z",
-    "seen_in": {
-     "mistral_docs": "fc366d0a2bf5"
-    },
-    "snippet": "s served without Mistral modifications. - [GLM-5.4](/models/zai-glm-5-4.md): GLM-5.4 is the first model built on Z.ai's Loop Transf",
     "source": "mistral_docs",
     "url": "https://docs.mistral.ai/llms.txt",
     "version": "fc366d0a2bf5"
@@ -7677,18 +8003,19 @@
    ]
   },
   "deepseek_docs": {
-   "floor": "2026-12-26T22:44:19Z",
+   "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-27T11:40:26Z",
+    "checked_at": "2026-12-27T11:40:55Z",
     "error": "",
-    "ids": 3,
+    "ids": 4,
     "label": "DeepSeek API docs",
     "ok": true,
     "provider": "open_weights",
-    "version": "8ebeb35085f7"
+    "version": "71ea40eac802"
    },
    "scanned": [
-    "8ebeb35085f7"
+    "8ebeb35085f7",
+    "71ea40eac802"
    ]
   },
   "deepseek_updates": {
@@ -7707,18 +8034,19 @@
    ]
   },
   "gemini_changelog": {
-   "floor": "2026-12-26T19:51:39Z",
+   "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-27T11:40:26Z",
+    "checked_at": "2026-12-27T11:40:55Z",
     "error": "",
-    "ids": 99,
+    "ids": 121,
     "label": "Gemini API changelog",
     "ok": true,
     "provider": "google",
-    "version": "7ef95b68cc5c"
+    "version": "20a43e240296"
    },
    "scanned": [
-    "7ef95b68cc5c"
+    "7ef95b68cc5c",
+    "20a43e240296"
    ]
   },
   "gemini_cli_github": {
@@ -7737,18 +8065,19 @@
    ]
   },
   "gemini_docs": {
-   "floor": "2026-12-26T19:51:39Z",
+   "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-27T11:40:26Z",
+    "checked_at": "2026-12-27T11:40:55Z",
     "error": "",
-    "ids": 57,
+    "ids": 59,
     "label": "Gemini API model docs",
     "ok": true,
     "provider": "google",
-    "version": "9f290c47ba4a"
+    "version": "050fb5cb8439"
    },
    "scanned": [
-    "9f290c47ba4a"
+    "9f290c47ba4a",
+    "050fb5cb8439"
    ]
   },
   "genai_github": {
@@ -7847,18 +8176,19 @@
    ]
   },
   "kimi_docs": {
-   "floor": "2026-12-26T22:44:22Z",
+   "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-27T11:40:27Z",
+    "checked_at": "2026-12-27T11:40:55Z",
     "error": "",
-    "ids": 12,
+    "ids": 21,
     "label": "Kimi model docs",
     "ok": true,
     "provider": "moonshot",
-    "version": "78e27610af11"
+    "version": "109e5b48a3b0"
    },
    "scanned": [
-    "78e27610af11"
+    "78e27610af11",
+    "109e5b48a3b0"
    ]
   },
   "kimi_github": {
@@ -7914,18 +8244,19 @@
    ]
   },
   "mistral_docs": {
-   "floor": "2026-12-26T19:45:25Z",
+   "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-27T11:40:26Z",
+    "checked_at": "2026-12-27T11:40:55Z",
     "error": "",
-    "ids": 87,
+    "ids": 82,
     "label": "Mistral model docs",
     "ok": true,
     "provider": "open_weights",
-    "version": "fc366d0a2bf5"
+    "version": "d9f4df492e1a"
    },
    "scanned": [
-    "fc366d0a2bf5"
+    "fc366d0a2bf5",
+    "d9f4df492e1a"
    ]
   },
   "openai_docs": {

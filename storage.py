@@ -16,11 +16,37 @@ def save_json(path: Path, data: Any) -> None:
     tmp.replace(path)
 
 
+def event_record(line: bytes) -> dict | None:
+    try:
+        row = json.loads(line)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None
+    return row if isinstance(row, dict) else None
+
+
+def event_count(log: Path) -> int:
+    """Use the append checkpoint, streaming old logs once when no matching index exists."""
+    if not log.exists():
+        return 0
+    index = log.with_suffix(".count.json")
+    if index.exists():
+        try:
+            record = json.loads(index.read_bytes())
+            if record["bytes"] == log.stat().st_size:
+                return int(record["count"])
+        except (KeyError, TypeError, ValueError):
+            pass
+    with log.open("rb") as fh:
+        return sum(event_record(line) is not None for line in fh)
+
+
 def stage_log(stage: Path, log: Path, rows: Iterable[dict[str, Any]]) -> None:
     """Record just the new JSON lines and their starting offset for repeatable recovery."""
     offset = log.stat().st_size if log.exists() else 0
+    count = event_count(log)
     with (stage / (log.name + ".append")).open("wb") as fh:
         fh.write(f"{offset}\n".encode())
+        header = fh.tell()
         if offset:
             with log.open("rb") as old:
                 old.seek(offset - 1)
@@ -28,6 +54,9 @@ def stage_log(stage: Path, log: Path, rows: Iterable[dict[str, Any]]) -> None:
                     fh.write(b"\n")
         for row in rows:
             fh.write(json.dumps(row).encode() + b"\n")
+            count += 1
+        size = offset + fh.tell() - header
+    save_json(stage / log.with_suffix(".count.json").name, {"bytes": size, "count": count})
 
 
 def _apply_append(path: Path, log: Path) -> None:

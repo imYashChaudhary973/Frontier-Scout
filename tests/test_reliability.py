@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import json
 import os
 import sys
 import tempfile
@@ -18,6 +19,7 @@ import health
 import notifiers as n
 import official as o
 import tracker as t
+from common import AlertEvent
 
 
 def scan(*models, url="https://example.test"):
@@ -214,3 +216,17 @@ class HostedDelivery(unittest.TestCase):
         self.assertEqual(post.call_count, 3)
         self.assertEqual(post.call_args_list[0].args[1], post.call_args_list[1].args[1])
         self.assertNotIn("undelivered_slack.json", self.remote)
+
+    def test_interrupted_slack_backlog_preserves_exactly_one_uncertain_request(self):
+        events = [AlertEvent("openai", "sdk", str(i), "", models=["gpt-5"]).to_dict() for i in range(22)]
+        self.remote["undelivered_slack.json"] = json.dumps(events).encode()
+        with patch.object(c, "_litellm_models", return_value=["gpt-5"]), \
+                patch.object(n, "_post_json", side_effect=[None, KeyboardInterrupt, None, None]) as post:
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_fresh()
+            self.run_fresh()
+            self.run_fresh()
+        self.assertEqual(post.call_count, 4)
+        self.assertEqual(json.loads(self.remote["review_unconfirmed_slack_123.json"]), events[10:20])
+        self.assertIn("*20*", post.call_args_list[-2].args[1]["text"])
+        self.assertIn("*21*", post.call_args_list[-1].args[1]["text"])

@@ -36,7 +36,8 @@ def _pills(items: list[str], limit: int = 12, highlight_tokens: tuple[str, ...] 
     return "".join(out)
 
 
-def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_events: list[dict[str, Any]], out_path: Path) -> None:
+def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_events: list[dict[str, Any]],
+                     out_path: Path, *, total_events: int | None = None) -> None:
     anth = snapshot.get("anthropic", {})
     goog = snapshot.get("google", {})
     meta = snapshot.get("meta", {})
@@ -537,7 +538,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
-      <div class="kpi-val">{len(recent_events)}</div>
+      <div class="kpi-val">{total_events if total_events is not None else len(recent_events)}</div>
     </div>
   </section>
 
@@ -612,7 +613,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       <div class="kv">
         Kimi Code: <code>{_esc(version('kimi_code'))}</code> · HF repos: <code>{len(hf.get('moonshotai', []))}</code>
       </div>
-      <div class="pills">{_pills(sorted(models.get('moonshot', {}), reverse=True), 12)}</div>
+      <div class="pills">{_pills(sorted(models.get('moonshot', {}), key=lambda m: (m.startswith('kimi-k'), m), reverse=True), 12)}</div>
     </section>
 
     <section class="card open_weights" data-provider="open_weights">

@@ -11,6 +11,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
@@ -88,7 +89,7 @@ def _post_json(url: str, payload: dict) -> tuple[int, str]:
     raise AssertionError("unreachable")
 
 
-MODEL_NAME = re.compile(r"claude|opus|sonnet|haiku|gpt|codex|gemini|gemma|veo|imagen|llama|muse|deepseek|qwen|grok|kimi|mistral", re.I)
+MODEL_NAME = re.compile(r"claude|opus|sonnet|haiku|gpt|codex|gemini|gemma|veo|imagen|lyria|nano[ -]banana|llama|muse|deepseek|qwen|grok|kimi|mistral", re.I)
 
 
 def is_model_alert(ev: AlertEvent) -> bool:
@@ -111,24 +112,29 @@ class CheckpointError(RuntimeError):
     """No webhook may run until the hosted runner has persisted this batch."""
 
 
+def _post_batch(url: str, batch: list, payload: Callable, on_sent: BatchHook | None,
+                before_send: BatchHook | None) -> None:
+    """One claim per request, splitting rejected payloads to isolate a bad alert."""
+    if before_send:
+        before_send(len(batch))
+    try:
+        _post_json(url, payload(batch))
+    except urllib.error.HTTPError as exc:
+        if exc.code not in PAYLOAD_ERRORS or len(batch) == 1:
+            raise
+        exc.close()
+        middle = len(batch) // 2
+        _post_batch(url, batch[:middle], payload, on_sent, before_send)
+        _post_batch(url, batch[middle:], payload, on_sent, before_send)
+    else:
+        if on_sent:
+            on_sent(len(batch))
+
+
 def send_discord(webhook_url: str, events: Iterable[AlertEvent], on_sent: BatchHook | None = None,
                  before_send: BatchHook | None = None) -> None:
-    def post(embeds: list[dict]) -> None:
-        if before_send:
-            before_send(len(embeds))
-        try:
-            _post_json(webhook_url, {"username": PRODUCT_NAME, "embeds": embeds})
-        except urllib.error.HTTPError as exc:
-            if exc.code not in PAYLOAD_ERRORS or len(embeds) == 1:
-                raise
-            exc.close()
-            # A bad embed must not cause valid neighbours to be discarded.
-            middle = len(embeds) // 2
-            post(embeds[:middle])
-            post(embeds[middle:])
-        else:
-            if on_sent:
-                on_sent(len(embeds))
+    def payload(embeds: list[dict]) -> dict:
+        return {"username": PRODUCT_NAME, "embeds": embeds}
 
     batch: list[dict] = []
     size = 0
@@ -136,16 +142,21 @@ def send_discord(webhook_url: str, events: Iterable[AlertEvent], on_sent: BatchH
         embed = ev.to_discord_embed()
         length = len(embed["title"]) + len(embed["description"]) + len(embed["footer"]["text"])
         if batch and (len(batch) == 10 or size + length > 5800):  # Discord allows 10 embeds and 6,000 characters
-            post(batch)
+            _post_batch(webhook_url, batch, payload, on_sent, before_send)
             batch, size = [], 0
         batch.append(embed)
         size += length
     if batch:
-        post(batch)
+        _post_batch(webhook_url, batch, payload, on_sent, before_send)
 
 
 def send_slack(webhook_url: str, events: Iterable[AlertEvent], on_sent: BatchHook | None = None,
-               before_send: BatchHook | None = None) -> None:
+               before_send: BatchHook | None = None, *, batch_size: int = 1) -> None:
+    def payload(messages: list[str]) -> dict:
+        return {"text": "\n\n".join(messages)}
+
+    batch: list[str] = []
+    size = 0
     for ev in events:
         lines = [f"*{ev.title}* ({PROVIDER_LABELS.get(ev.provider, ev.provider)})"]
         if ev.subtitle:
@@ -157,11 +168,14 @@ def send_slack(webhook_url: str, events: Iterable[AlertEvent], on_sent: BatchHoo
         if ev.url:
             lines.append(f"<{ev.url}|View source>")
         lines.append(f"_{BRAND_TAGLINE}_")
-        if before_send:
-            before_send(1)
-        _post_json(webhook_url, {"text": "\n".join(lines)})
-        if on_sent:
-            on_sent(1)
+        message = "\n".join(lines)
+        if batch and (len(batch) >= batch_size or size + len(message) > 3800):
+            _post_batch(webhook_url, batch, payload, on_sent, before_send)
+            batch, size = [], 0
+        batch.append(message)
+        size += len(message) + 2
+    if batch:
+        _post_batch(webhook_url, batch, payload, on_sent, before_send)
 
 
 def _waiting(queue: Path) -> list[dict]:
@@ -183,6 +197,10 @@ def _deliver(name: str, url: str, send: Callable, queue: Path, claim: Claim | No
         queue.unlink()
         cursor.unlink(missing_ok=True)
         return
+    # On hosted runners each POST needs its own Git push. Group backlogs,
+    # keeping one-off alerts and pairs individually addressable.
+    if claim and send is send_slack and len(rows) - first > 2:
+        send = partial(send_slack, batch_size=10)
     position = first
     rejected = 0
 

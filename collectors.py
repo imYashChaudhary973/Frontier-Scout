@@ -14,13 +14,14 @@ Frontier Scout by imYash973.
 
 from __future__ import annotations
 
+import concurrent.futures
 import os
 import re
 import xml.etree.ElementTree as ET
 from typing import Any, Callable
 
 from common import AlertEvent, PROVIDER_LABELS, http_get_json, http_get_paged, http_get_text, is_stealth_or_preview
-from official import CLAUDE_RELEASES, ClaudeReleases, _staged_candidates, canonical_id, claude_manifest, lab_name
+from official import CLAUDE_RELEASES, ClaudeReleases, canonical_id, claude_candidates, claude_manifest, lab_name, probe_builds
 
 Result = tuple[dict[str, Any], list[AlertEvent]]
 
@@ -68,18 +69,14 @@ def _text(url: str) -> str:
 # ---------------------------------------------------------------------------
 
 def _staged_builds(latest: str, npm_tags: dict[str, str], releases: ClaudeReleases | None = None) -> list[dict[str, Any]]:
-    def key(v: str) -> tuple[int, ...]:
-        return tuple(int(x) for x in v.split("."))
-
-    candidates = {v for v in npm_tags.values() if re.fullmatch(r"\d+\.\d+\.\d+", v) and key(v) > key(latest)}
-    candidates.update(_staged_candidates(latest))
     manifest = releases.manifest if releases else claude_manifest
-    out = []
-    for ver in sorted(candidates, key=key):
-        if man := manifest(ver):
-            out.append({"version": ver, "buildDate": man.get("buildDate"), "commit": man.get("commit"),
-                        "manifest_url": f"{CLAUDE_RELEASES}/{ver}/manifest.json"})
-    return out
+    found, errors = probe_builds(claude_candidates(latest, npm_tags), manifest)
+    if errors:
+        # Keep the last complete dashboard snapshot. The official scanner can
+        # still process all public builds and every successful staged probe.
+        raise RuntimeError("; ".join(errors))
+    return [{"version": ver, "buildDate": man.get("buildDate"), "commit": man.get("commit"),
+             "manifest_url": f"{CLAUDE_RELEASES}/{ver}/manifest.json"} for ver, man in found.items()]
 
 
 def _anthropic_pages() -> list[str]:
@@ -154,11 +151,12 @@ def collect_google(prev: dict[str, Any]) -> Result:
     feeds = Feeds(prev)
     posts: dict[str, dict[str, str]] = {}
     seen = dict.fromkeys(prev.get("blog_links_seen", []))
+    previous_links = set(seen)
     for i, url in enumerate(GOOGLE_FEEDS):
         key = ("deepmind_rss", "gemini_rss")[i]
         first_time = key not in prev or "blog_links_seen" not in prev
         for post in feeds.read(key, lambda: _rss(url)) or []:
-            if post["link"] not in seen and not first_time:
+            if post["link"] not in previous_links and not first_time:
                 posts[post["link"]] = post
             seen[post["link"]] = None
     feeds.state["blog_links_seen"] = list(seen)[-400:]
@@ -220,14 +218,21 @@ def _hf_models(org: str) -> list[str]:
 def collect_huggingface(prev: dict[str, Any], providers: set[str]) -> Result:
     events: list[AlertEvent] = []
     feeds = Feeds(prev)
+    # Pages within one organization depend on the previous cursor. Different
+    # organizations can be read concurrently and merged in a stable order.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = {org: pool.submit(_hf_models, org) for org, provider in HF_ORGS.items() if provider in providers}
     for org, provider in HF_ORGS.items():
-        if provider not in providers:
+        if org not in jobs:
             if org in prev:
                 feeds.state[org] = prev[org]
             if org in prev.get("feed_errors", {}):
                 feeds.errors[org] = prev["feed_errors"][org]
             continue
-        new = feeds.new_items(org, lambda: _hf_models(org))
+        new = feeds.new_items(org, jobs[org].result)
+        if org in feeds.state:
+            # Retain prior evidence through truncated responses, newest first.
+            feeds.state[org] = list(dict.fromkeys(feeds.state[org] + prev.get(org, [])))
         if new:
             events.append(AlertEvent(
                 provider=provider, source=f"hf_{org.lower()}", title=f"New {org} Weights on Hugging Face",
@@ -253,7 +258,21 @@ EXTRA_FAMILIES = {
 
 def base_model(listing: str) -> str:
     """`us.anthropic.claude-opus-5-6-v1:0` and `opencode/claude-opus-5.6:batch` are both `claude-opus-5-6`."""
-    name = listing.lower().lstrip("~").split("/")[-1].split(":")[0]
+    path = listing.lower().lstrip("~").split("/")
+    # A fal endpoint ends with an operation, sometimes preceded by a
+    # version and a variant. Preserve the model, not the operation.
+    if path[0] == "fal_ai" and len(path) >= 3 and path[-1] in {
+        "edit", "edit-video", "extend", "extend-video", "image-to-video",
+        "reference-to-video", "text-to-image", "text-to-video", "upscale",
+    }:
+        name = "-".join(path[2:-1] or path[1:-1])
+        name = re.sub(r"^gemini-omni-flash-v(\d+\.\d+)", r"gemini-omni-\1-flash", name)
+        name = re.sub(r"^grok-imagine-video-v(\d+\.\d+)", r"grok-imagine-video-\1", name)
+    else:
+        name = path[-1]
+    name, _, tag = name.partition(":")
+    if path[0] in ("ollama", "ollama_chat") and re.fullmatch(r"\d+(?:\.\d+)?b(?:-cloud)?", tag):
+        name += "-" + tag.removesuffix("-cloud")
     if name.startswith(("system.ai.", "databricks-")):  # Databricks replaces version dots with dashes.
         name = name.removeprefix("system.ai.").removeprefix("databricks-")
         name = re.sub(r"^((?:gpt-|gpt-image-|gemini-|deepseek-v)\d)-(\d{1,2})(?=-|$)", r"\1.\2", name)
