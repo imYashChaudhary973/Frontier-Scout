@@ -8189,6 +8189,7 @@
    "deepseek/deepseek-v3.1-terminus",
    "deepseek/deepseek-v3.2",
    "deepseek/deepseek-v3.2-exp",
+   "deepseek/deepseek-v3.2:tee",
    "deepseek/deepseek-v4-flash",
    "deepseek/deepseek-v4-flash-0731",
    "deepseek/deepseek-v4-flash-0731:batch",
@@ -8433,6 +8434,7 @@
    "openai/gpt-chat-latest",
    "openai/gpt-oss-120b",
    "openai/gpt-oss-120b:batch",
+   "openai/gpt-oss-120b:tee",
    "openai/gpt-oss-20b",
    "openai/gpt-oss-20b:batch",
    "openai/gpt-oss-safeguard-20b",
@@ -8816,7 +8818,7 @@
    }
   ],
   "stealth_count": 43,
-  "total_count": 493
+  "total_count": 495
  },
- "updated_at": "2026-12-26T23:03:48Z"
+ "updated_at": "2026-12-27T02:32:24Z"
 }
