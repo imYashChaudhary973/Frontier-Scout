@@ -214,6 +214,18 @@ class FeedFailures(unittest.TestCase):
         self.assertEqual(Feeds({"pages": ["a"]}).new_items("pages", lambda: ["a", "b"]), ["b"])
 
 
+class MetaRepos(unittest.TestCase):
+    def headers_sent(self, env):
+        with mock.patch.dict("os.environ", env, clear=True), \
+                mock.patch.object(c, "http_get_json", return_value=(200, [{"full_name": "meta-llama/x"}])) as get:
+            self.assertEqual(c._meta_repos(), ["meta-llama/x"])
+        return get.call_args.kwargs["headers"]
+
+    def test_uses_the_github_token_only_when_there_is_one(self):
+        self.assertEqual(self.headers_sent({"GITHUB_TOKEN": "t"}), {"Authorization": "Bearer t"})
+        self.assertIsNone(self.headers_sent({}))
+
+
 class Delivery(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

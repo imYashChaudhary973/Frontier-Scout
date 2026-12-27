@@ -14,6 +14,7 @@ Frontier Scout by imYash973.
 
 from __future__ import annotations
 
+import os
 import re
 import xml.etree.ElementTree as ET
 from typing import Any, Callable
@@ -172,7 +173,12 @@ def collect_google(prev: dict[str, Any]) -> Result:
 # ---------------------------------------------------------------------------
 
 def _meta_repos() -> list[str]:
-    status, data = http_get_json("https://api.github.com/orgs/meta-llama/repos?per_page=100")
+    # Without a token, GitHub's hourly limit is shared by everyone on the same runner address.
+    token = os.environ.get("GITHUB_TOKEN")
+    status, data = http_get_json(
+        "https://api.github.com/orgs/meta-llama/repos?per_page=100",
+        headers={"Authorization": f"Bearer {token}"} if token else None,
+    )
     if status != 200 or not isinstance(data, list):
         raise RuntimeError(f"HTTP {status}")
     return sorted(r["full_name"] for r in data)
