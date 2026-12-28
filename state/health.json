@@ -1,9 +1,1 @@
-{
- "deepseek_updates": {
-  "count": 1,
-  "error": "SourceError: HTTP 525 from https://api-docs.deepseek.com/updates",
-  "label": "DeepSeek update log",
-  "since": "2026-12-28T02:19:00Z",
-  "warned": false
- }
-}
+{}
