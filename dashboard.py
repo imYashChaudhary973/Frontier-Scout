@@ -44,6 +44,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
     hf = snapshot.get("huggingface", {})
     orr = snapshot.get("openrouter", {})
     lml = snapshot.get("litellm", {})
+    quotas = snapshot.get("vertex_quotas", {})
     updated_at = snapshot.get("updated_at", "never")
 
     labels = {src.id: src.label for src in SOURCES}
@@ -502,7 +503,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       {brand_lg}
       <div>
         <h1>{PRODUCT_NAME}</h1>
-        <div class="brand-sub">New AI models, spotted early · by {handle_sm} · Anthropic, OpenAI, Google, Meta, xAI, Moonshot, DeepSeek, Qwen &amp; Mistral · Official sources + OpenRouter &amp; LiteLLM</div>
+        <div class="brand-sub">New AI models, spotted early · by {handle_sm} · Anthropic, OpenAI, Google, Meta, xAI, Moonshot, DeepSeek, Qwen &amp; Mistral · Official sources + OpenRouter, LiteLLM &amp; Vertex quotas</div>
       </div>
     </div>
     <div class="live-chip">
@@ -535,6 +536,10 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
     <div class="kpi">
       <div class="kpi-label">OpenRouter / LiteLLM</div>
       <div class="kpi-val">{_esc(orr.get('total_count', 0))} / {len(lml.get('listings', []))}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Vertex Quota IDs</div>
+      <div class="kpi-val">{len(quotas.get('quota_ids', []))}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
@@ -667,7 +672,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       <span style="color:#64748b">·</span>
       {handle_md}
     </div>
-    <div>Read from the labs' own releases, plus OpenRouter and LiteLLM · Run <code>python3 tracker.py card</code> to export X-ready alert cards</div>
+    <div>Read from the labs' own releases, plus OpenRouter, LiteLLM and Vertex AI quota IDs · Run <code>python3 tracker.py card</code> to export X-ready alert cards</div>
   </footer>
 </div>
 
