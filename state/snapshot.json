@@ -1376,6 +1376,7 @@
    "deepseek-ai/deepseek-coder-6.7b-base"
   ],
   "facebook": [
+   "facebook/stem-fission",
    "facebook/cowtracker2",
    "facebook/gslm2-6.5b",
    "facebook/gslm2-1.2b",
@@ -9546,5 +9547,5 @@
   "stealth_count": 39,
   "total_count": 491
  },
- "updated_at": "2026-12-28T17:26:40Z"
+ "updated_at": "2026-12-28T17:56:59Z"
 }

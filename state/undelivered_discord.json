@@ -1,0 +1,18 @@
+[
+ {
+  "bullets": [
+   "**New Models:** 1 new repo(s) published by `facebook`"
+  ],
+  "detected_at": "2026-12-28T17:56:50Z",
+  "flags": [],
+  "models": [
+   "facebook/stem-fission"
+  ],
+  "provider": "meta",
+  "severity": "high",
+  "source": "hf_facebook",
+  "subtitle": "`huggingface.co/facebook`",
+  "title": "New facebook Weights on Hugging Face",
+  "url": "https://huggingface.co/facebook/stem-fission"
+ }
+]
