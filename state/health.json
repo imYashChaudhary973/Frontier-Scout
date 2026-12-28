@@ -1,9 +1,1 @@
-{
- "deepseek_docs": {
-  "count": 1,
-  "error": "SourceError: HTTP 522 from https://api-docs.deepseek.com/quick_start/pricing",
-  "label": "DeepSeek API docs",
-  "since": "2026-12-28T07:21:11Z",
-  "warned": false
- }
-}
+{}
