@@ -1,10 +1,11 @@
-"""Feeds that announce releases, plus two third-party catalogs.
+"""Feeds that announce releases, plus three third-party lists.
 
   - Anthropic : Claude Code release channels, staged builds, anthropic.com sitemap
   - Google    : Google DeepMind and Gemini blog feeds
   - Meta      : github.com/meta-llama
   - Weights   : the labs' own Hugging Face organisations
   - Catalogs  : OpenRouter and LiteLLM, always labelled as third-party in alerts
+  - Quotas    : Vertex AI quota IDs, read from the public ModelPulse copy because Google's own list needs a login
 
 Model IDs inside SDKs, apps and docs are handled by official.py. Every feed keeps its last good value
 when a request fails, so an outage never turns into a false alert or a lost baseline.
@@ -18,6 +19,7 @@ import concurrent.futures
 import os
 import re
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
 from common import AlertEvent, PROVIDER_LABELS, http_get_json, http_get_paged, http_get_text, is_stealth_or_preview
@@ -243,7 +245,7 @@ def collect_huggingface(prev: dict[str, Any], providers: set[str]) -> Result:
 
 
 # ---------------------------------------------------------------------------
-# Third-party catalogs: OpenRouter and LiteLLM
+# Third-party lists: OpenRouter, LiteLLM and Vertex AI quotas
 # ---------------------------------------------------------------------------
 
 LITELLM_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
@@ -323,18 +325,44 @@ def _openrouter_models() -> dict[str, dict[str, Any]]:
     return out
 
 
+def is_tracked(listing: str) -> bool:
+    """Whether a listing names a model family this tracker follows."""
+    if LITELLM_FAMILIES.search(listing.lower()):
+        return True
+    model = base_model(listing)
+    return model == "ocr" or any(pattern.match(model) for pattern in EXTRA_FAMILIES.values())
+
+
 def _litellm_models() -> list[str]:
     status, data = http_get_json(LITELLM_URL, timeout=40)
     if status != 200 or not data:
         raise RuntimeError(f"HTTP {status}")
+    return sorted(k for k in data if is_tracked(k))
 
-    def tracked(key: str) -> bool:
-        if LITELLM_FAMILIES.search(key.lower()):
-            return True
-        model = base_model(key)
-        return model == "ocr" or any(pattern.match(model) for pattern in EXTRA_FAMILIES.values())
 
-    return sorted(k for k in data if tracked(k))
+QUOTA_URL = "https://raw.githubusercontent.com/statswire/modelpulse/main/data/gcp_quota_freshness.json"
+QUOTA_PAGE = "https://github.com/statswire/modelpulse/blob/main/data/gcp_quota_freshness.json"
+VERTEX_SERVICE = "aiplatform.googleapis.com"
+QUOTA_MAX_AGE = timedelta(hours=24)
+
+
+def quota_model(quota_id: str) -> str:
+    """`gemini-4-neon-qcd` and `anthropic-claude-opus-4-7` are quotas for `gemini-4-neon` and `claude-opus-4-7`."""
+    name = re.sub(r"-qcd$", "", quota_id.lower())
+    return canonical_id(re.sub(r"^(?:anthropic-(?=claude-)|mistralai-)", "", name))
+
+
+def _vertex_quotas() -> list[str]:
+    """Vertex AI quota IDs of known model families. Placeholder and random names in the list are left out."""
+    status, data = http_get_json(QUOTA_URL, timeout=40)
+    if status != 200 or not data:
+        raise RuntimeError(f"HTTP {status}")
+    # The file stays online when its owner's Google Cloud reader breaks, so an old copy counts as a failure.
+    checked = data["service_last_confirmed_at"][VERTEX_SERVICE]
+    if datetime.now(timezone.utc) - datetime.fromisoformat(checked) > QUOTA_MAX_AGE:
+        raise RuntimeError(f"stale: ModelPulse last read Vertex AI quotas at {checked}")
+    return sorted(k for k, row in data["models"].items() if VERTEX_SERVICE in row["services"]
+                  and re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,99}", k) and is_tracked(k))
 
 
 OfficialModels = dict[str, set[str]] | set[str]
@@ -359,26 +387,28 @@ def _catalog_history(prev: dict[str, Any], state: dict[str, Any], key: str, norm
     return before
 
 
-def _catalog_events(catalog: str, url: str, new: list[str], official: OfficialModels, describe: Callable[[str], str]) -> list[AlertEvent]:
+def _catalog_events(catalog: str, url: str, new: list[str], official: OfficialModels, describe: Callable[[str], str],
+                    *, source: str = "", subtitle: str = "", normalize: Callable[[str], str] = base_model) -> list[AlertEvent]:
+    source = source or catalog.lower()
     groups: dict[str, list[str]] = {}
     for mid in new:
-        groups.setdefault(infer_provider(mid, catalog.lower()), []).append(mid)
+        groups.setdefault(infer_provider(mid, source), []).append(mid)
     events = []
     for provider, group in groups.items():
         evidence = official.get(provider, set()) if isinstance(official, dict) else official
         for start in range(0, len(group), 6):
             mids = group[start:start + 6]
-            known = [m for m in mids if provider != catalog.lower() and base_model(m) in evidence]
+            known = [m for m in mids if provider != source and normalize(m) in evidence]
             unseen = [m for m in mids if m not in known]
             bullets = [describe(m) for m in mids]
             if known:
                 bullets.append("**Official check:** Also in the lab's own releases or docs: " + ", ".join(f"`{m}`" for m in known))
             if unseen:
                 bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " + ", ".join(f"`{m}`" for m in unseen))
-            lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != catalog.lower() else "Other-Lab"
+            lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != source else "Other-Lab"
             events.append(AlertEvent(
-                provider=provider, source=catalog.lower(), title=f"New {lab} Model Listed on {catalog}",
-                subtitle=f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
+                provider=provider, source=source, title=f"New {lab} Model Listed on {catalog}",
+                subtitle=subtitle or f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
                 flags=["STEALTH/PREVIEW"] if any(is_stealth_or_preview(m) for m in mids) else [],
             ))
     return events
@@ -417,4 +447,21 @@ def collect_litellm(prev: dict[str, Any], official: OfficialModels) -> Result:
             fresh.setdefault(base_model(key), key)
     events = _catalog_events("LiteLLM", "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json",
                              sorted(fresh.values()), official, lambda m: f"**Listed as:** `{m}`")
+    return feeds.finish(), events
+
+
+def collect_vertex_quotas(prev: dict[str, Any], official: OfficialModels) -> Result:
+    feeds = Feeds(prev)
+    quotas = feeds.read("quota_ids", _vertex_quotas)
+    if not quotas:
+        return {**prev, **feeds.finish()}, []
+    # One model can have several quota IDs, such as `gemini-4-neon` and `gemini-4-neon-qcd`.
+    before = _catalog_history(prev, feeds.state, "quota_ids", quota_model)
+    fresh: dict[str, str] = {}
+    for quota_id in quotas:
+        if before and quota_model(quota_id) not in before:
+            fresh.setdefault(quota_model(quota_id), quota_id)
+    events = _catalog_events("Vertex AI Quotas", QUOTA_PAGE, sorted(fresh.values()), official, lambda m: f"**Quota ID:** `{m}`",
+                             source="vertex_quotas", subtitle="Google Cloud quota list, via ModelPulse (third-party copy)",
+                             normalize=quota_model)
     return feeds.finish(), events

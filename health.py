@@ -29,6 +29,7 @@ FEED_LABELS = {
 GROUP_LABELS = {
     "anthropic": "Anthropic feeds", "google": "Google blogs", "meta": "Meta Llama GitHub repos",
     "huggingface": "Hugging Face", "openrouter": "OpenRouter catalog", "litellm": "LiteLLM catalog",
+    "vertex_quotas": "Vertex AI quotas (ModelPulse)",
 }
 
 

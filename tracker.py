@@ -2,7 +2,7 @@
 """Frontier Scout by imYash973: finds new AI models in what the labs publish.
 
 Reads what Anthropic, OpenAI, Google, Meta, xAI, Moonshot, DeepSeek, Qwen and Mistral publish themselves,
-plus the OpenRouter and LiteLLM catalogs. Python 3.14 standard library only, no logins.
+plus the OpenRouter and LiteLLM catalogs and Vertex AI quota IDs. Python 3.14 standard library only, no logins.
 
 Commands:
   python3 tracker.py scan [--providers all]
@@ -36,6 +36,7 @@ from collectors import (
     collect_litellm,
     collect_meta,
     collect_openrouter,
+    collect_vertex_quotas,
 )
 from common import AlertEvent, BRAND_NAME, BRAND_TAGLINE, utc_now_iso
 import dashboard
@@ -53,8 +54,9 @@ EVENTS_LOG = BASE_DIR / "state" / "events.jsonl"
 DASHBOARD_FILE = BASE_DIR / "dashboard.html"
 CARDS_DIR = BASE_DIR / "cards"
 
-ALL_PROVIDERS = {"anthropic", "openai", "google", "meta", "xai", "moonshot", "open_weights", "openrouter", "litellm"}
-CATALOGS = {"openrouter": collect_openrouter, "litellm": collect_litellm}  # third-party
+ALL_PROVIDERS = {"anthropic", "openai", "google", "meta", "xai", "moonshot", "open_weights", "openrouter", "litellm",
+                 "vertex_quotas"}
+CATALOGS = {"openrouter": collect_openrouter, "litellm": collect_litellm, "vertex_quotas": collect_vertex_quotas}  # third-party
 RETIRED = {"openai", "open_weights"}  # snapshot keys from feeds that official.py replaced
 
 
@@ -175,7 +177,7 @@ def problems(snapshot: dict[str, Any], ledger: dict[str, Any]) -> list[str]:
     for sid, st in ledger.get("sources", {}).items():
         out += [f"{sid}: skipped {s}" for s in st.get("health", {}).get("skipped", [])]
     out += [f"announcement check: {u}: {e}" for u, e in ledger.get("announcement_errors", {}).items()]
-    for name in ("anthropic", "google", "meta", "huggingface", "openrouter", "litellm"):
+    for name in ("anthropic", "google", "meta", "huggingface", *CATALOGS):
         if error := snapshot.get(name, {}).get("collector_error"):
             out.append(f"{name}: {error}")
         out += [f"{name}/{k}: {e}" for k, e in snapshot.get(name, {}).get("feed_errors", {}).items()]
