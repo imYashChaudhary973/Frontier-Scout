@@ -1,1 +1,9 @@
-{}
+{
+ "deepseek_updates": {
+  "count": 1,
+  "error": "SourceError: HTTP 522 from https://api-docs.deepseek.com/updates",
+  "label": "DeepSeek update log",
+  "since": "2026-12-29T09:35:36Z",
+  "warned": false
+ }
+}
