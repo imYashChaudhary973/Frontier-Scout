@@ -5982,7 +5982,9 @@
    "databricks/gpt-terra-latest",
    "databricks/grok-latest",
    "databricks/kimi-latest",
+   "databricks/system.ai.claude-fable-5-1-pre-efs-zdr",
    "databricks/system.ai.claude-fable-5-2",
+   "databricks/system.ai.claude-fable-5-2-pre-efs-zdr",
    "databricks/system.ai.claude-opus-5-6",
    "databricks/system.ai.claude-sonnet-5-6",
    "databricks/system.ai.deepseek-v4-flash-0731",
@@ -9547,7 +9549,7 @@
   "stealth_count": 39,
   "total_count": 491
  },
- "updated_at": "2026-12-29T02:31:33Z",
+ "updated_at": "2026-12-29T03:01:59Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [
