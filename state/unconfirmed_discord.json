@@ -1,0 +1,26 @@
+[
+ {
+  "bullets": [
+   "**Found:** `qwen-audio-4-asr` in `https://www.alibabacloud.com/help/en/model-studio/models`",
+   "**Found:** `qwen-audio-4-asr-streaming` in `https://www.alibabacloud.com/help/en/model-studio/models`",
+   "**Found:** `qwen-audio-4-live` in `https://www.alibabacloud.com/help/en/model-studio/models`",
+   "**Found:** `qwen-audio-4-tts` in `https://www.alibabacloud.com/help/en/model-studio/models`",
+   "**Source:** Qwen model docs, seen 2026-12-30T18:21:57Z",
+   "**Official:** Already on the lab's own site: https://www.alibabacloud.com/help/en/model-studio/models"
+  ],
+  "detected_at": "2026-12-30T18:21:57Z",
+  "flags": [],
+  "models": [
+   "qwen-audio-4-asr",
+   "qwen-audio-4-asr-streaming",
+   "qwen-audio-4-live",
+   "qwen-audio-4-tts"
+  ],
+  "provider": "open_weights",
+  "severity": "high",
+  "source": "qwen_docs",
+  "subtitle": "Qwen model docs",
+  "title": "New Qwen Model in Official Sources",
+  "url": "https://www.alibabacloud.com/help/en/model-studio/models"
+ }
+]
