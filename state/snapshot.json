@@ -6375,6 +6375,7 @@
    "fireworks_ai/accounts/fireworks/models/kimi-k2p7-code",
    "fireworks_ai/accounts/fireworks/models/kimi-k3",
    "fireworks_ai/accounts/fireworks/models/kimi-k3p1-pro",
+   "fireworks_ai/accounts/fireworks/models/kimi-k3p2-flash",
    "fireworks_ai/accounts/fireworks/models/ministral-3-14b-instruct-2512",
    "fireworks_ai/accounts/fireworks/models/ministral-3-3b-instruct-2512",
    "fireworks_ai/accounts/fireworks/models/ministral-3-8b-instruct-2512",
@@ -9552,7 +9553,7 @@
   "stealth_count": 39,
   "total_count": 491
  },
- "updated_at": "2026-12-30T21:53:47Z",
+ "updated_at": "2026-12-30T22:24:04Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [
