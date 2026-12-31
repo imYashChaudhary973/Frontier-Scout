@@ -6502,6 +6502,7 @@
    "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-ultrafast",
    "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-us",
    "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
+   "fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-us",
    "fireworks_ai/accounts/fireworks/routers/kimi-latest",
    "fireworks_ai/accounts/fireworks/routers/muse-spark-open-spot",
    "fireworks_ai/accounts/fireworks/routers/muse-spark-open-ultrafast",
@@ -9553,7 +9554,7 @@
   "stealth_count": 39,
   "total_count": 491
  },
- "updated_at": "2026-12-31T00:40:05Z",
+ "updated_at": "2026-12-31T00:55:03Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [
