@@ -8367,7 +8367,7 @@
   "anthropic_github": {
    "floor": "2026-12-22T18:31:56Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 21,
     "label": "github.com/anthropics/anthropic-sdk-typescript",
@@ -8382,7 +8382,7 @@
   "anthropic_npm": {
    "floor": "2026-12-22T18:40:05Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 21,
     "label": "@anthropic-ai/sdk (npm)",
@@ -8397,7 +8397,7 @@
   "anthropic_pypi": {
    "floor": "2026-12-22T18:34:01Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 23,
     "label": "anthropic (PyPI)",
@@ -8412,7 +8412,7 @@
   "antigravity_app": {
    "floor": "",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 3,
     "label": "Antigravity desktop app",
@@ -8442,7 +8442,7 @@
   "antigravity_cli": {
    "floor": "",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 5,
     "label": "Antigravity CLI",
@@ -8498,7 +8498,7 @@
   "antigravity_pypi": {
    "floor": "2026-11-19T15:44:26Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 3,
     "label": "google-antigravity (PyPI)",
@@ -8513,7 +8513,7 @@
   "claude_agent_sdk": {
    "floor": "2026-12-24T03:48:44Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 28,
     "label": "@anthropic-ai/claude-agent-sdk (npm)",
@@ -8537,7 +8537,7 @@
    },
    "floor": "2026-12-24T03:45:46Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 34,
     "label": "Claude Code build",
@@ -8552,7 +8552,7 @@
   "claude_desktop": {
    "floor": "2026-12-31T07:14:16.764000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 32,
     "label": "Claude desktop app",
@@ -8571,7 +8571,7 @@
   "claude_docs": {
    "floor": "2026-12-26T19:45:15Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 4,
     "label": "Claude model docs",
@@ -8586,7 +8586,7 @@
   "claude_notes": {
    "floor": "2026-12-31T10:59:47Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:43Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 35,
     "label": "Claude release notes",
@@ -8601,7 +8601,7 @@
   "codex_app": {
    "floor": "2026-12-28T16:15:30.000000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 21,
     "label": "Codex desktop app",
@@ -8617,7 +8617,7 @@
   "codex_github": {
    "floor": "2026-12-28T16:19:28.000000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 30,
     "label": "github.com/openai/codex",
@@ -8652,7 +8652,7 @@
   "deepseek_docs": {
    "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 4,
     "label": "DeepSeek API docs",
@@ -8668,7 +8668,7 @@
   "deepseek_updates": {
    "floor": "2026-12-26T22:44:21Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 22,
     "label": "DeepSeek update log",
@@ -8683,7 +8683,7 @@
   "gemini_changelog": {
    "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 121,
     "label": "Gemini API changelog",
@@ -8699,7 +8699,7 @@
   "gemini_cli_github": {
    "floor": "2026-12-30T22:43:15.000000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 23,
     "label": "github.com/google-gemini/gemini-cli",
@@ -8717,7 +8717,7 @@
   "gemini_docs": {
    "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 59,
     "label": "Gemini API model docs",
@@ -8733,7 +8733,7 @@
   "genai_github": {
    "floor": "2026-12-23T21:01:55Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 71,
     "label": "github.com/googleapis/js-genai",
@@ -8748,7 +8748,7 @@
   "genai_npm": {
    "floor": "2026-12-18T17:01:45Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 57,
     "label": "@google/genai (npm)",
@@ -8763,7 +8763,7 @@
   "genai_pypi": {
    "floor": "2026-12-18T16:51:05Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 61,
     "label": "google-genai (PyPI)",
@@ -8778,7 +8778,7 @@
   "grok_cli": {
    "floor": "2026-12-30T22:35:37.907000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 6,
     "label": "Grok CLI build",
@@ -8820,7 +8820,7 @@
   "grok_github": {
    "floor": "2026-09-29T16:57:09Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 8,
     "label": "github.com/xai-org/grok-build",
@@ -8835,7 +8835,7 @@
   "grok_notes": {
    "floor": "2026-12-31T10:59:47Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:43Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 18,
     "label": "Grok release notes",
@@ -8850,7 +8850,7 @@
   "kimi_changelog": {
    "floor": "2026-12-31T10:59:47Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:43Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 15,
     "label": "Kimi platform changelog",
@@ -8865,7 +8865,7 @@
   "kimi_code": {
    "floor": "2026-12-31T08:49:06.033000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 1,
     "label": "@moonshot-ai/kimi-code (npm)",
@@ -8887,7 +8887,7 @@
   "kimi_docs": {
    "floor": "2026-12-28T09:21:49Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 22,
     "label": "Kimi model docs",
@@ -8904,7 +8904,7 @@
   "kimi_github": {
    "floor": "2026-12-31T17:43:12.000000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 1,
     "label": "github.com/MoonshotAI/kimi-code",
@@ -8978,7 +8978,7 @@
   "kimi_pricing": {
    "floor": "2026-12-28T09:21:49Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:43Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 2,
     "label": "Kimi API pricing",
@@ -8994,7 +8994,7 @@
   "meta_docs": {
    "floor": "2026-12-26T19:45:24Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 11,
     "label": "Meta model docs",
@@ -9009,7 +9009,7 @@
   "mistral_docs": {
    "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 82,
     "label": "Mistral model docs",
@@ -9025,7 +9025,7 @@
   "openai_changelog": {
    "floor": "2026-12-31T10:59:47Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:43Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 99,
     "label": "OpenAI API changelog",
@@ -9040,7 +9040,7 @@
   "openai_docs": {
    "floor": "2026-12-27T10:40:02Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 111,
     "label": "OpenAI model docs",
@@ -9056,7 +9056,7 @@
   "openai_github": {
    "floor": "2026-12-30T23:15:24.000000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 127,
     "label": "github.com/openai/openai-node",
@@ -9078,7 +9078,7 @@
   "openai_news": {
    "floor": "2026-12-31T10:59:47Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:43Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 43,
     "label": "OpenAI news RSS",
@@ -9093,7 +9093,7 @@
   "openai_npm": {
    "floor": "2026-12-30T21:13:22.850000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 121,
     "label": "openai (npm)",
@@ -9109,7 +9109,7 @@
   "openai_openapi": {
    "floor": "2026-12-30T21:42:00.000000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 119,
     "label": "OpenAI API spec (openapi.yaml)",
@@ -9126,7 +9126,7 @@
   "openai_pypi": {
    "floor": "2026-12-30T20:53:36.841657Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 121,
     "label": "openai (PyPI)",
@@ -9142,7 +9142,7 @@
   "qwen_code": {
    "floor": "2026-12-31T01:55:03.855000Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:50Z",
     "error": "",
     "ids": 51,
     "label": "@qwen-code/qwen-code (npm)",
@@ -9166,7 +9166,7 @@
   "qwen_docs": {
    "floor": "2026-12-30T18:21:54Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 19,
     "label": "Qwen model docs",
@@ -9183,7 +9183,7 @@
   "xai_docs": {
    "floor": "2026-12-26T22:44:20Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 34,
     "label": "Grok model docs",
@@ -9198,7 +9198,7 @@
   "xai_github": {
    "floor": "2026-10-30T16:14:09Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 25,
     "label": "github.com/xai-org/xai-sdk-python",
@@ -9213,7 +9213,7 @@
   "xai_pypi": {
    "floor": "2026-10-23T19:46:58Z",
    "health": {
-    "checked_at": "2026-12-31T18:03:42Z",
+    "checked_at": "2026-12-31T18:33:51Z",
     "error": "",
     "ids": 25,
     "label": "xai-sdk (PyPI)",
