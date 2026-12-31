@@ -1,0 +1,19 @@
+[
+ {
+  "bullets": [
+   "**Listed as:** `oathbreaker/oathbreaker-muse-glimmer-1.5`",
+   "**Official check:** Not seen in the lab's own sources by this tracker: `oathbreaker/oathbreaker-muse-glimmer-1.5`"
+  ],
+  "detected_at": "2026-12-31T04:57:07Z",
+  "flags": [],
+  "models": [
+   "oathbreaker/oathbreaker-muse-glimmer-1.5"
+  ],
+  "provider": "meta",
+  "severity": "high",
+  "source": "litellm",
+  "subtitle": "LiteLLM (third-party catalog)",
+  "title": "New Meta Model Listed on LiteLLM",
+  "url": "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
+ }
+]

@@ -296,7 +296,7 @@
     </div>
     <div class="live-chip">
       <span class="pulse"></span>
-      Synced · 2026-12-31T04:26:37Z
+      Synced · 2026-12-31T04:57:08Z
     </div>
   </header>
 
@@ -323,7 +323,7 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">OpenRouter / LiteLLM</div>
-      <div class="kpi-val">491 / 4424</div>
+      <div class="kpi-val">491 / 4426</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Vertex Quota IDs</div>
@@ -331,7 +331,7 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
-      <div class="kpi-val">52</div>
+      <div class="kpi-val">53</div>
     </div>
   </section>
 
@@ -420,6 +420,26 @@
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
   <div id="alertsList">
+        <article class="alert-card" data-provider="meta" data-search="new meta model listed on litellm oathbreaker/oathbreaker-muse-glimmer-1.5" style="border-left-color:#0668e1">
+          <div class="alert-head">
+            <div>
+              <h3>New Meta Model Listed on LiteLLM</h3>
+              <div class="subtitle">LiteLLM (third-party catalog) · 2026-12-31T04:57:07Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Meta Model Listed on LiteLLM (LiteLLM (third-party catalog)) — oathbreaker/oathbreaker-muse-glimmer-1.5 [Frontier Scout by @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Listed as:</strong> <code>oathbreaker/oathbreaker-muse-glimmer-1.5</code></li><li><strong>Official check:</strong> Not seen in the lab&#x27;s own sources by this tracker: <code>oathbreaker/oathbreaker-muse-glimmer-1.5</code></li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">oathbreaker/oathbreaker-muse-glimmer-1.5</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Frontier Scout by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
         <article class="alert-card" data-provider="open_weights" data-search="new qwen model listed on litellm fal_ai/alibaba/qwen-image-3.5/edit" style="border-left-color:#ec4899">
           <div class="alert-head">
             <div>
@@ -899,26 +919,6 @@
             <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
           </div>
         </article>
-        
-        <article class="alert-card" data-provider="openrouter" data-search="new openrouter model(s) live on openrouter tencent/hy4.1-flash" style="border-left-color:#8b5cf6">
-          <div class="alert-head">
-            <div>
-              <h3>New Openrouter Model(s) Live on OpenRouter</h3>
-              <div class="subtitle">OpenRouter Public Catalog (<code>/api/v1/models</code>) · 2026-12-24T06:29:10Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-high">HIGH</span>
-              <button class="copy-btn" data-copy="New Openrouter Model(s) Live on OpenRouter (OpenRouter Public Catalog (`/api/v1/models`)) — tencent/hy4.1-flash [Frontier Scout by @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Tencent: Hy4.1 flash</strong> (<code>tencent/hy4.1-flash</code>) · ctx <code>1048576</code> · $0.04/$0.14 per 1M</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">tencent/hy4.1-flash</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Frontier Scout by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://openrouter.ai/models" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
         </div>
 
   <h2 class="section-title">New Model IDs in Official Sources</h2>
@@ -1353,7 +1353,7 @@
         <tr data-provider="moonshot" data-unannounced="false" data-search="github.com/moonshotai/kimi-code">
           <td>github.com/MoonshotAI/kimi-code</td>
           <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
-          <td class="mono">c3269923c8e8</td>
+          <td class="mono">b1ca2421b600</td>
           <td class="mono">1</td>
           <td></td>
         </tr>
