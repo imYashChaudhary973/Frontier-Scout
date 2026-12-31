@@ -8,7 +8,7 @@ Commands:
   python3 tracker.py scan [--providers all]
   python3 tracker.py watch --interval 300
   python3 tracker.py status                                    # health of every source
-  python3 tracker.py check <model-id>                          # where it was seen, and is it announced?
+  python3 tracker.py check <model-id>                          # where it was seen, and is it documented?
   python3 tracker.py replay <source> <old_ver> <new_ver>       # compare two published versions
   python3 tracker.py claude-diff <old_ver> <new_ver> [--save]
   python3 tracker.py card [--index -1] [--out cards/latest_alert_card.html]
@@ -37,6 +37,7 @@ from collectors import (
     collect_meta,
     collect_openrouter,
     collect_vertex_quotas,
+    quota_model,
 )
 from common import AlertEvent, BRAND_NAME, BRAND_TAGLINE, utc_now_iso
 import dashboard
@@ -129,9 +130,15 @@ def run_scan(selected: set[str], quiet: bool = False, *, queue_only: bool = Fals
 
     # Catalogs run after the official scan, so each listing can be checked against it.
     known = catalog_evidence(ledger, snapshot)
-    for name in sorted(CATALOGS.keys() & selected):
+    # Prefer OpenRouter's price/context details when catalogs agree in one scan.
+    for name in CATALOGS:
+        if name not in selected:
+            continue
         try:
             snapshot[name], events = CATALOGS[name](prev.get(name, {}), known)
+            normalize = quota_model if name == "vertex_quotas" else base_model
+            for event in events:
+                known.setdefault(event.provider, set()).update(map(normalize, event.models))
             all_events.extend(events)
         except Exception as exc:
             crashed[name] = f"{type(exc).__name__}: {exc}"
@@ -237,10 +244,10 @@ def print_check(model: str) -> int:
         pages, errors = load_announcements({provider})
         status = check_announced(mid, pages[provider], not errors)
         print(f"{mid} ({provider})")
-        print({"documented": f"  Announced: yes, {status.url}",
-               "family": f"  Announced: `{status.name}` is public ({status.url}), but not this exact ID",
-               "none": "  Announced: no mention in the lab's own docs or news feeds",
-               "unknown": f"  Announced: unknown, could not read {', '.join(errors)}"}[status.status])
+        print({"documented": f"  Public match: {status.url}",
+               "family": f"  Related match: `{status.name}` ({status.url}). No exact match found.",
+               "none": "  Public match: none in the docs and news feeds checked",
+               "unknown": f"  Public match: unknown, could not read {', '.join(errors)}"}[status.status])
         for repo in repos.get(provider, []):
             print(f"  Seen in:    Hugging Face https://huggingface.co/{repo}")
         entry = hits.get(provider)
@@ -280,7 +287,7 @@ def main() -> int:
 
     sub.add_parser("status", help="Show the health of every official source")
 
-    p_check = sub.add_parser("check", help="Show where a model ID was seen and whether the lab has announced it")
+    p_check = sub.add_parser("check", help="Show where a model ID was seen and whether the lab documents it")
     p_check.add_argument("model")
 
     p_replay = sub.add_parser("replay", help="Compare the model IDs in two published versions of a source")
@@ -341,7 +348,7 @@ def main() -> int:
 
         ev = AlertEvent(
             provider="anthropic",
-            source="claude_code_binary_diff",
+            source="claude_code_binary_diff", stage="official" if new_models else "",
             title="New Claude Code Binary Insights",
             subtitle=f"{args.old_version} → {args.new_version} · GCS Manifest",
             bullets=bullets,

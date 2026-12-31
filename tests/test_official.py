@@ -461,9 +461,9 @@ class Catalogs(unittest.TestCase):
         state, events = self.litellm(state, ["claude-opus-5-6", "coreweave/claude-opus-5-6"])
         self.assertEqual(events, [])
         _, events = self.litellm(state, ["claude-opus-5-6", "azure/gpt-7-sol", "gpt-7-sol", "grok-9"])
-        self.assertEqual([(e.provider, e.models) for e in events], [("openai", ["gpt-7-sol"]), ("xai", ["grok-9"])])
-        self.assertIn("Also in the lab's own", events[0].bullets[-1])
-        self.assertIn("Not seen", events[1].bullets[-1])
+        self.assertEqual([(e.provider, e.models) for e in events], [("xai", ["grok-9"])])
+        self.assertIn("Not seen", events[0].bullets[-1])
+        self.assertNotIn("gpt-7-sol", str(events[0].to_discord_embed()))
 
     def test_reseller_prefixes_do_not_create_new_models(self):
         before = ["claude-opus-5-6", "gpt-6.3-astra"]
@@ -493,16 +493,19 @@ class Catalogs(unittest.TestCase):
                 state, again = c.collect_litellm(state, {})
                 self.assertEqual(again, [])
         event, = events
-        self.assertEqual((event.provider, event.models), ("moonshot", tiers))
+        self.assertEqual((event.provider, event.source), ("moonshot", "fireworks_tier"))
+        self.assertFalse(n.is_model_alert(event))
+        self.assertEqual(event.models, [])
+        self.assertEqual(len(event.bullets), len(tiers))
         self.assertEqual(event.title, "New Fireworks Tiers for Kimi K3.1 Pro and Kimi K3.2 Flash")
         self.assertEqual(event.bullets[0], f"**Kimi K3.1 Pro, Flex:** `{tiers[0]}`")
-        self.assertIn("Also in the lab's own", event.bullets[-1])
+        self.assertNotIn("Official check", " ".join(event.bullets))
         self.assertNotIn("Not seen", " ".join(event.bullets))
 
     def test_new_model_with_fireworks_tiers_alerts_once_as_a_model(self):
         model = "fireworks_ai/accounts/fireworks/models/kimi-k4p1"
         _, events = self.litellm({"listings": ["kimi-k3"]}, ["kimi-k3", "fireworks_ai/kimi-k4p1-fast", model])
-        self.assertEqual([(e.title, e.models) for e in events], [("New Moonshot Model Listed on LiteLLM", [model])])
+        self.assertEqual([(e.stage, e.provider, e.models) for e in events], [("early", "moonshot", [model])])
 
     def test_reseller_name_does_not_override_model_family(self):
         for key in ("ollama/deepseek-v4-pro", "ollama_chat/deepseek-v4.1-flash:cloud", "llamagate/deepseek-r1-8b"):

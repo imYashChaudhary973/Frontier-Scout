@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from official import SOURCES
-from common import BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_LABELS, PROVIDER_SVGS, brand_handle_html, brand_logo_html
+from common import EVIDENCE, BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_LABELS, PROVIDER_SVGS, brand_handle_html, brand_logo_html
 
 
 
@@ -116,7 +116,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
     for idx, ev in enumerate(reversed(recent_events[-25:])):
         prov = ev.get("provider", "")
         sev = ev.get("severity", "info")
-        accent = PROVIDER_HEX.get(prov, "#8b5cf6")
+        evidence = EVIDENCE.get(ev.get("stage"))
+        accent = evidence.hex if evidence else PROVIDER_HEX.get(prov, "#8b5cf6")
         bullets = "".join(f"<li>{_inline_md(b)}</li>" for b in ev.get("bullets", []))
         models_html = (
             f'<div class="row-label">Models</div><div class="pills">{_pills(ev.get("models", []), 14)}</div>'
@@ -133,15 +134,18 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
             + " | ".join(ev.get("models", [])[:6])
             + f" [{BRAND_TAGLINE}]"
         )
+        if evidence:
+            summary_text = f"{evidence.label} · {summary_text}"
         event_cards += f"""
         <article class="alert-card" data-provider="{_esc(prov)}" data-search="{_esc((ev.get('title','') + ' ' + ' '.join(ev.get('models',[]))).lower())}" style="border-left-color:{accent}">
           <div class="alert-head">
             <div>
+              {f'<strong style="color:{accent}">{evidence.label}</strong>' if evidence else ''}
               <h3>{_esc(ev.get('title'))}</h3>
               <div class="subtitle">{_inline_md(ev.get('subtitle', ''))} · {_esc(ev.get('detected_at'))}</div>
             </div>
             <div class="head-actions">
-              <span class="sev-pill sev-{_esc(sev)}">{_esc(sev.upper())}</span>
+              {'' if evidence else f'<span class="sev-pill sev-{_esc(sev)}">{_esc(sev.upper())}</span>'}
               <button class="copy-btn" data-copy="{_esc(summary_text)}" onclick="copyAlert(this)">Copy Summary</button>
             </div>
           </div>
@@ -158,14 +162,14 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
         event_cards = '<div class="empty">Baseline captured. Run <code>python3 tracker.py scan</code> or <code>watch</code> to catch the next drop!</div>'
 
     # Model IDs first seen since tracking began, with the evidence for each
-    status_text = {"documented": "Announced", "family": "Variant not documented", "none": "Not announced", "unknown": "Not confirmed"}
+    status_text = {"documented": "Documented", "family": "Related ID found", "none": "No match found", "unknown": "Not confirmed"}
     sight_rows = "".join(f"""
         <tr data-provider="{_esc(prov)}" data-unannounced="{str(e.get('status') in ('none', 'family')).lower()}" data-search="{_esc(mid)}">
           <td><code>{_esc(mid)}</code></td>
           <td><span class="prov-dot" style="background:{PROVIDER_HEX.get(prov, '#8b5cf6')}"></span>{_esc(PROVIDER_LABELS.get(prov, prov))}</td>
           <td class="mono">{_esc(first)}</td>
           <td><a href="{_esc(e['url'])}" target="_blank">{_esc(labels.get(e['source'], e['source']))} {_esc(e['version'])}</a></td>
-          <td>{_esc(status_text.get(e.get('status', ''), '—'))}</td>
+          <td>{'🟢 Confirmed release' if e.get('release_url') else _esc(status_text.get(e.get('status', ''), '—'))}</td>
         </tr>""" for first, mid, prov, e in sightings[:40])
     if not sight_rows:
         sight_rows = '<tr><td colspan="5">Nothing new since the baseline.</td></tr>'
@@ -530,8 +534,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       <div class="kpi-val">{len(sightings)}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Not Announced</div>
-      <div class="kpi-val">{sum(1 for _, _, _, e in sightings if e.get('status') == 'none')}</div>
+      <div class="kpi-label">No Exact Docs Match</div>
+      <div class="kpi-val">{sum(1 for _, _, _, e in sightings if e.get('status') in ('none', 'family'))}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">OpenRouter / LiteLLM</div>
@@ -559,7 +563,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       <button class="tab" data-filter="xai">Grok</button>
       <button class="tab" data-filter="moonshot">Kimi</button>
       <button class="tab" data-filter="open_weights">DeepSeek / Qwen / Mistral</button>
-      <button class="tab" data-filter="unannounced">Not Announced</button>
+      <button class="tab" data-filter="unannounced">No Exact Docs Match</button>
     </div>
     <input class="search-input" id="searchBox" type="search" placeholder="Filter models, alerts, flags..." />
   </div>
@@ -631,6 +635,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
   </div>
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
+  <p class="kv">🟡 Early signal · Third-party listing &nbsp; 🟠 Official discovery · Lab source &nbsp; 🟢 Confirmed release · Lab states availability</p>
   <div id="alertsList">{event_cards}</div>
 
   <h2 class="section-title">New Model IDs in Official Sources</h2>

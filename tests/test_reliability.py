@@ -117,8 +117,7 @@ class FeedChecks(unittest.TestCase):
         evidence = c.catalog_evidence({}, {"huggingface": {"openai": [name.upper()]}})
         self.assertIn(c.base_model(name), evidence["openai"])
         self.assertNotIn(c.base_model(name), evidence["google"])
-        event, = c._catalog_events("OpenRouter", "https://example.test", [name], evidence, str)
-        self.assertIn("Also in the lab", event.bullets[-1])
+        self.assertEqual(c._catalog_events("OpenRouter", "https://example.test", [name], evidence, str), [])
 
     def test_catalog_recovery_preserves_history_through_an_outage(self):
         full = ["gpt-5", "gpt-6", "gpt-7"]
@@ -158,10 +157,11 @@ class FeedChecks(unittest.TestCase):
 
     def test_slack_reports_evidence_for_all_models_in_large_listing(self):
         ids = [f"gpt-7-preview-{i}" for i in range(17)]
-        events = c._catalog_events("LiteLLM", "https://example.test", ids, set(ids[::2]), str)
+        events = c._catalog_events("LiteLLM", "https://example.test", ids, set(), str)
         with patch.object(n, "_post_json") as post:
             n.send_slack("https://example.test", events)
         messages = [call.args[1]["text"] for call in post.call_args_list]
+        self.assertEqual(len(events), 3)
         self.assertTrue(all("Official check" in m for m in messages))
         for mid in ids:
             self.assertTrue(any("Official check" in line and f"`{mid}`" in line for m in messages for line in m.splitlines()))

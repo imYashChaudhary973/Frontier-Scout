@@ -43,7 +43,7 @@ def format_terminal_card(event: AlertEvent, use_color: bool = True) -> str:
     bar = f"{c}▌{r}"
 
     lines = [
-        f"{bar} {b}{event.title}{r}  {d}[{PROVIDER_LABELS.get(event.provider, event.provider)}]{r}",
+        f"{bar} {b}{event.display_title}{r}  {d}[{PROVIDER_LABELS.get(event.provider, event.provider)}]{r}",
     ]
     if event.subtitle:
         lines.append(f"{bar} {d}{event.subtitle}{r}")
@@ -158,7 +158,7 @@ def send_slack(webhook_url: str, events: Iterable[AlertEvent], on_sent: BatchHoo
     batch: list[str] = []
     size = 0
     for ev in events:
-        lines = [f"*{ev.title}* ({PROVIDER_LABELS.get(ev.provider, ev.provider)})"]
+        lines = [f"*{ev.display_title}* ({PROVIDER_LABELS.get(ev.provider, ev.provider)})"]
         if ev.subtitle:
             lines.append(ev.subtitle)
         for bullet in ev.bullets:

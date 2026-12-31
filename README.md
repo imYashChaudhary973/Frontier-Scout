@@ -18,11 +18,25 @@ Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, so
 
 ## Third-Party Lists
 
-- **OpenRouter:** new models with price and context size, including stealth and preview listings.
-- **LiteLLM:** new models only. Another reseller listing a model that is already there does not alert. A new Fireworks tier of a known model, such as Flex or Spot, alerts as a new tier instead of a new model.
+- **OpenRouter:** listings with price and context size, including stealth and preview listings.
+- **LiteLLM:** model IDs from third-party providers. Fireworks spellings such as `kimi-k3p2-flash` map to `kimi-k3.2-flash`. New Fireworks serving tiers such as `-flex`, `-us` and `-spot` for known models appear on the dashboard only. They do not trigger Discord or Slack alerts. Names under `/models/` keep their full endings. Pro and Flash stay distinct.
 - **Vertex AI quotas:** new model names in Google Cloud's quota list, where names such as `gemini-4-neon-2-qcd` can show up before launch. Google only shows this list after a login, so the tracker reads the public copy kept by [ModelPulse](https://github.com/statswire/modelpulse). A copy older than 24 hours counts as a failed check. Only known model families are reported, because the list also holds test entries and random strings. A quota ID does not prove that a model will launch.
 
-Each listing is checked against the lab's own releases, docs and Hugging Face repositories. The tracker remembers IDs missing from partial catalog and Hugging Face responses so they don't trigger new alerts when they reappear. Hugging Face counts include previously seen repositories. The `check` command accepts both model IDs and full repository names such as `openai/gpt-oss-safeguard-20b`.
+A third-party listing is a lead. It cannot establish a launch date or availability. The first sighting alerts immediately. For recognized families, the tracker skips IDs already seen in another catalog, the lab's own sources or its Hugging Face repositories. If multiple catalogs report the same ID in one scan, OpenRouter takes priority for its pricing and context details. An official sighting can still alert later.
+
+The tracker remembers IDs missing from partial catalog and Hugging Face responses so they don't trigger new alerts when they reappear. Hugging Face counts include previously seen repositories. The `check` command accepts both model IDs and full repository names such as `openai/gpt-oss-safeguard-20b`.
+
+## Reading alerts
+
+| Label | Evidence | What you can say |
+| --- | --- | --- |
+| 🟡 Early signal | A third-party listing or quota ID | “This ID appeared on LiteLLM.” |
+| 🟠 Official discovery | A lab build, SDK, repository, documentation page or news item | “The lab mentioned this ID.” |
+| 🟢 Confirmed release | The lab explicitly states availability for the exact model | Quote the linked statement, including any limits on access. |
+
+The tracker checks newly discovered official IDs again on later scans. A sentence such as “GPT-7 is now available in the API” can trigger one green alert with the statement and link. This is an illustrative example. Pricing pages, deprecation lists and related model names cannot trigger green. The matcher is deliberately narrow and may miss other wording. Orange can therefore include models that have already shipped. A green alert records what the lab said when checked. It doesn't establish a launch date or guarantee access for your account.
+
+Existing documented IDs get a quiet first availability check. Older alerts keep their original labels. Tracker health and routine build notices use their own formatting.
 
 ## Notifications
 
@@ -41,7 +55,7 @@ If a webhook rejects a single alert with HTTP 400, 413 or 422, the tracker saves
 - **Every version is read.** If five builds ship between two runs, all five are scanned. A staged build is scanned again when published, even if the version number stays the same.
 - **Downloads are verified** against the publisher's checksum where one exists (Claude Code, Grok CLI, npm, PyPI, Antigravity).
 - **Test files are skipped.** Labs put fake models such as `gpt-99-sol` in them.
-- **Each new ID is checked against the lab's own docs and news** before it is called unannounced.
+- **Official sightings are checked against the lab's docs and news.** A missing match only describes the pages checked. A model ID in an SDK or staged build may never ship.
 - **A failed scan is never saved as "no models".** Failed versions stay eligible for retry even after newer builds are scanned. A forbidden or missing download is retried while the release is listed. If it temporarily disappears from the registry, the tracker remembers it for retry when it returns. Staged probe errors are reported separately and public builds still run.
 - **Unclear names never raise an alert.** Text stuck together in a compiled app is listed under "needs a look".
 

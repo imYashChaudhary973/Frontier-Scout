@@ -157,6 +157,6 @@ class Discovery(unittest.TestCase):
                "ollama/gpt-oss:120b-cloud"]
         aliases = ["fal_ai/google/gemini-omni-flash/v1.1/text-to-video", "openai/gpt-oss-20b"]
         with patch.object(c, "_litellm_models", return_value=first + new + aliases):
-            _, events = c.collect_litellm({"listings": first}, {"gpt-oss-120b"})
+            _, events = c.collect_litellm({"listings": first}, {"gpt-oss-20b"})
         self.assertEqual({m: e.provider for e in events for m in e.models}, dict(zip(new, ["google", "meta", "openai"])))
         self.assertEqual(c.base_model("fal_ai/low/1024-x-1024/openai/gpt-image-2"), "gpt-image-2")

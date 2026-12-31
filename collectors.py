@@ -122,7 +122,7 @@ def collect_anthropic(prev: dict[str, Any], releases: ClaudeReleases | None = No
     for i in range(0, len(new_pages), 8):
         batch = new_pages[i:i + 8]
         events.append(AlertEvent(
-            provider="anthropic", source="anthropic_sitemap", title="New Anthropic News / Research Page Published",
+            provider="anthropic", source="anthropic_sitemap", stage="official", title="New Anthropic News / Research Page Published",
             subtitle="`anthropic.com/sitemap.xml`", bullets=[f"**New Page:** {u}" for u in batch],
             url=batch[0], severity="high",
         ))
@@ -166,7 +166,7 @@ def collect_google(prev: dict[str, Any]) -> Result:
     for i in range(0, len(new), 5):
         batch = new[i:i + 5]
         events.append(AlertEvent(
-            provider="google", source="google_blog_rss", title="New Google AI Announcement", subtitle="`blog.google`",
+            provider="google", source="google_blog_rss", stage="official", title="New Google AI Announcement", subtitle="`blog.google`",
             bullets=[f"**{p['title']}** — {p['link']}" for p in batch], url=batch[0]["link"], severity="high",
         ))
     return feeds.finish(), events
@@ -192,7 +192,7 @@ def collect_meta(prev: dict[str, Any]) -> Result:
     feeds = Feeds(prev)
     new = feeds.new_items("repos", _meta_repos)
     events = [AlertEvent(
-        provider="meta", source="meta_github", title="New Meta Llama GitHub Repository", subtitle="`github.com/meta-llama`",
+        provider="meta", source="meta_github", stage="official", title="New Meta Llama GitHub Repository", subtitle="`github.com/meta-llama`",
         bullets=[f"**New Repo:** `{n}`" for n in new], url=f"https://github.com/{new[0]}", severity="high",
     )] if new else []
     return feeds.finish(), events
@@ -237,7 +237,7 @@ def collect_huggingface(prev: dict[str, Any], providers: set[str]) -> Result:
             feeds.state[org] = list(dict.fromkeys(feeds.state[org] + prev.get(org, [])))
         if new:
             events.append(AlertEvent(
-                provider=provider, source=f"hf_{org.lower()}", title=f"New {org} Weights on Hugging Face",
+                provider=provider, source=f"hf_{org.lower()}", stage="official", title=f"New {org} model repositories on Hugging Face",
                 subtitle=f"`huggingface.co/{org}`", bullets=[f"**New Models:** {len(new)} new repo(s) published by `{org}`"],
                 models=new, url=f"https://huggingface.co/{new[0]}", severity="high",
             ))
@@ -265,7 +265,7 @@ _TIER_SUFFIX = re.compile(rf"(?:-(?:{'|'.join(FIREWORKS_TIERS)}))+$")
 
 def split_tier(listing: str) -> tuple[str, str]:
     """`fireworks_ai/.../routers/kimi-k3p1-pro-us-spot` is `fireworks_ai/.../routers/kimi-k3p1-pro` served as `us-spot`."""
-    low = listing.lower()
+    low = listing.lower().lstrip("~").partition(":")[0]
     # Under /models/ the whole name belongs to the model.
     if low.startswith("fireworks_ai/") and "/models/" not in low and (m := _TIER_SUFFIX.search(low)):
         return low[:m.start()], m.group()[1:]
@@ -381,15 +381,25 @@ def _vertex_quotas() -> list[str]:
                   and re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,99}", k) and is_tracked(k))
 
 
-OfficialModels = dict[str, set[str]] | set[str]
+KnownModels = dict[str, set[str]] | set[str]
 
 
 def catalog_evidence(ledger: dict[str, Any], snapshot: dict[str, Any]) -> dict[str, set[str]]:
-    """Keep the official ID index scoped to the lab that published each model."""
+    """Seed discovery with official evidence and all prior catalog observations."""
     known = {p: set(models) for p, models in ledger.get("models", {}).items()}
     for org, provider in HF_ORGS.items():
         repos = snapshot.get("huggingface", {}).get(org, [])
         known.setdefault(provider, set()).update(base_model(repo) for repo in repos)
+    for source, key, normalize in (
+        ("openrouter", "model_ids", base_model),
+        ("litellm", "listings", base_model),
+        ("vertex_quotas", "quota_ids", quota_model),
+    ):
+        state = snapshot.get(source, {})
+        for listing in (*state.get(key, []), *state.get("absent_models", [])):
+            provider = infer_provider(listing, source)
+            if provider != source:
+                known.setdefault(provider, set()).add(normalize(listing))
     return known
 
 
@@ -403,35 +413,41 @@ def _catalog_history(prev: dict[str, Any], state: dict[str, Any], key: str, norm
     return before
 
 
-def _catalog_events(catalog: str, url: str, new: list[str], official: OfficialModels, describe: Callable[[str], str],
-                    *, source: str = "", subtitle: str = "", normalize: Callable[[str], str] = base_model,
-                    title: Callable[[list[str]], str] | None = None) -> list[AlertEvent]:
+def _catalog_events(catalog: str, url: str, new: list[str], history: KnownModels, describe: Callable[[str], str],
+                    *, source: str = "", subtitle: str = "", normalize: Callable[[str], str] = base_model) -> list[AlertEvent]:
     source = source or catalog.lower()
     groups: dict[str, list[str]] = {}
+    seen = set()
     for mid in new:
-        groups.setdefault(infer_provider(mid, source), []).append(mid)
+        provider = infer_provider(mid, source)
+        known = history.get(provider, set()) if isinstance(history, dict) else history
+        model = normalize(mid)
+        # Unrecognized publishers can use the same short name on OpenRouter.
+        key = (provider, model if provider != source else mid.partition(":")[0])
+        if key in seen or (provider != source and model in known):
+            continue
+        seen.add(key)
+        groups.setdefault(provider, []).append(mid)
     events = []
     for provider, group in groups.items():
-        evidence = official.get(provider, set()) if isinstance(official, dict) else official
         for start in range(0, len(group), 6):
             mids = group[start:start + 6]
-            known = [m for m in mids if provider != source and normalize(m) in evidence]
-            unseen = [m for m in mids if m not in known]
             bullets = [describe(m) for m in mids]
-            if known:
-                bullets.append("**Official check:** Also in the lab's own releases or docs: " + ", ".join(f"`{m}`" for m in known))
-            if unseen:
-                bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " + ", ".join(f"`{m}`" for m in unseen))
+            if provider == source:
+                bullets.append("**Official check:** No matching lab tracked for this listing.")
+            else:
+                bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " +
+                               ", ".join(f"`{m}`" for m in mids))
             lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != source else "Other-Lab"
             events.append(AlertEvent(
-                provider=provider, source=source, title=title(mids) if title else f"New {lab} Model Listed on {catalog}",
+                provider=provider, source=source, stage="early", title=f"{lab} ID spotted on {catalog} · Launch unconfirmed",
                 subtitle=subtitle or f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
                 flags=["STEALTH/PREVIEW"] if any(is_stealth_or_preview(m) for m in mids) else [],
             ))
     return events
 
 
-def collect_openrouter(prev: dict[str, Any], official: OfficialModels) -> Result:
+def collect_openrouter(prev: dict[str, Any], history: KnownModels) -> Result:
     feeds = Feeds(prev)
     models = feeds.read("models", _openrouter_models)
     if not models:
@@ -448,7 +464,7 @@ def collect_openrouter(prev: dict[str, Any], official: OfficialModels) -> Result
         m = models[mid]
         return f"**{m['name'] or mid}** (`{mid}`) · ctx `{m['context_length'] or '?'}` · {m['prompt_price']}/{m['completion_price']} per 1M"
 
-    return state, _catalog_events("OpenRouter", "https://openrouter.ai/models", new, official, describe)
+    return state, _catalog_events("OpenRouter", "https://openrouter.ai/models", new, history, describe)
 
 
 def _listing_key(listing: str) -> str:
@@ -474,29 +490,50 @@ def _describe_tier(listing: str) -> str:
     return f"**{_display_name(listing)}, {tier}:** `{listing}`"
 
 
-def collect_litellm(prev: dict[str, Any], official: OfficialModels) -> Result:
+def collect_litellm(prev: dict[str, Any], history: KnownModels) -> Result:
     feeds = Feeds(prev)
     listings = feeds.read("listings", _litellm_models)
     if not listings:
         return {**prev, **feeds.finish()}, []
     # Most additions are another reseller of a model that is already listed, so compare models, not listings.
-    # A new Fireworks tier of a known model still alerts, but not as a new model.
+    # Remember serving tiers separately so a partial response cannot make a tier look new again.
     before = _catalog_history(prev, feeds.state, "listings", _listing_key)
     models = {key.partition(":")[0] for key in before}
     fresh: dict[str, str] = {}
     tiers: dict[str, str] = {}
-    for key in sorted(listings, key=lambda k: (bool(split_tier(k)[1]), k.count("/"), k)) if before else []:
-        if base_model(key) not in models:
-            fresh.setdefault(base_model(key), key)
-        elif split_tier(key)[1] and _listing_key(key) not in before:
-            tiers.setdefault(_listing_key(key), key)
+    if not before:
+        return feeds.finish(), []
+    for key in sorted(listings, key=lambda k: (bool(split_tier(k)[1]), "/routers/" in k, k.count("/"), k)):
+        identity = _listing_key(key)
+        if identity in before:
+            continue
+        model, _, tier = identity.partition(":")
+        provider = infer_provider(key, "litellm")
+        known = history.get(provider, set()) if isinstance(history, dict) else history
+        if model not in models and model not in known:
+            fresh.setdefault(model, key)
+        elif tier:
+            tiers.setdefault(identity, key)
     url = "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
-    events = _catalog_events("LiteLLM", url, sorted(fresh.values()), official, lambda m: f"**Listed as:** `{m}`")
-    events += _catalog_events("LiteLLM", url, sorted(tiers.values()), official, _describe_tier, title=_tier_title)
+    events = []
+    # A catalog match doesn't prove the lab offers this serving tier.
+    groups: dict[str, list[str]] = {}
+    for listing in sorted(tiers.values()):
+        groups.setdefault(infer_provider(listing, "litellm"), []).append(listing)
+    for provider, group in groups.items():
+        for start in range(0, len(group), 6):
+            batch = group[start:start + 6]
+            events.append(AlertEvent(
+                provider=provider, source="fireworks_tier", title=_tier_title(batch),
+                subtitle="Serving options for existing models · LiteLLM", severity="info",
+                bullets=[_describe_tier(m) for m in batch], url=url,
+            ))
+    # Keep a model discovery last for the shareable card when both types arrive together.
+    events.extend(_catalog_events("LiteLLM", url, sorted(fresh.values()), history, lambda m: f"**Listed as:** `{m}`"))
     return feeds.finish(), events
 
 
-def collect_vertex_quotas(prev: dict[str, Any], official: OfficialModels) -> Result:
+def collect_vertex_quotas(prev: dict[str, Any], history: KnownModels) -> Result:
     feeds = Feeds(prev)
     quotas = feeds.read("quota_ids", _vertex_quotas)
     if not quotas:
@@ -507,7 +544,7 @@ def collect_vertex_quotas(prev: dict[str, Any], official: OfficialModels) -> Res
     for quota_id in quotas:
         if before and quota_model(quota_id) not in before:
             fresh.setdefault(quota_model(quota_id), quota_id)
-    events = _catalog_events("Vertex AI Quotas", QUOTA_PAGE, sorted(fresh.values()), official, lambda m: f"**Quota ID:** `{m}`",
+    events = _catalog_events("Vertex AI Quotas", QUOTA_PAGE, sorted(fresh.values()), history, lambda m: f"**Quota ID:** `{m}`",
                              source="vertex_quotas", subtitle="Google Cloud quota list, via ModelPulse (third-party copy)",
                              normalize=quota_model)
     return feeds.finish(), events

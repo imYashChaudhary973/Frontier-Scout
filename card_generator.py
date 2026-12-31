@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from common import BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_SVGS, brand_handle_html, brand_logo_html
+from common import EVIDENCE, BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_SVGS, brand_handle_html, brand_logo_html
 
 
 def _format_inline_md(text: str) -> str:
@@ -40,7 +40,8 @@ def _format_subtitle(sub: str, url: str | None) -> str:
 
 def render_alert_card_html(event: dict[str, Any], out_path: Path) -> Path:
     provider = event.get("provider", "anthropic")
-    accent = PROVIDER_HEX.get(provider, "#d97757")
+    evidence = EVIDENCE.get(event.get("stage"))
+    accent = evidence.hex if evidence else PROVIDER_HEX.get(provider, "#d97757")
     rel_logo = "../assets/logo.png" if out_path.parent.name == "cards" else "assets/logo.png"
     logo_svg = PROVIDER_SVGS.get(provider, brand_logo_html(38, "10px", rel_src=rel_logo))
     brand_avatar = brand_logo_html(26, "50%", rel_src=rel_logo)
@@ -247,6 +248,7 @@ def render_alert_card_html(event: dict[str, Any], out_path: Path) -> Path:
   <article class="card">
     <div class="head">
       <div>
+        {f'<strong style="color:{accent}">{evidence.label}</strong>' if evidence else ''}
         <h1>{title}</h1>
         <div class="sub-row">{subtitle_html}</div>
       </div>

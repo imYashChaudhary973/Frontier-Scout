@@ -978,7 +978,56 @@ def check_announced(mid: str, pages: dict[str, str], complete: bool) -> Announce
     return Announced("none" if complete else "unknown")
 
 
-def load_announcements(providers: set[str]) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
+# Keep sentence boundaries for availability checks. The normalized search text
+# joins unrelated headings, links and paragraphs, so it cannot prove a release.
+_RELEASE = re.compile(
+    r"^(?:[-*#]+\s+)?([a-z][a-z0-9.-]*(?: [a-z0-9.-]+){0,8}) "
+    r"is (?:now |generally |now generally )available"
+    r"(?: (?:to (?:all users|everyone|all developers)|(?:in|on|via|through) "
+    r"(?:the )?(?:(?:openai|anthropic|gemini|xai|deepseek|kimi) )?(?:api|chatgpt|claude\.ai)))?[.!]?$",
+    re.I,
+)
+
+
+class AnnouncementPages(dict[str, str]):
+    """Normalized pages plus explicit release sentences from the same downloads."""
+
+    def __init__(self):
+        super().__init__()
+        self.releases: dict[str, list[tuple[str, str]]] = {}
+
+    def add(self, url: str, raw: str) -> None:
+        self[url] = _plain(raw)
+        if "available" not in raw.lower() or "deprecation" in url or "pricing" in url or "sitemap" in url:
+            return
+        raw = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", raw, flags=re.S)
+        raw = re.sub(r"<(?:script|style)\b[^>]*>.*?</(?:script|style)>", "", raw, flags=re.I | re.S)
+        raw = re.sub(r"</?(?:p|li|h[1-6]|title|description|br|div)\b[^>]*>", "\n", raw, flags=re.I)
+        text = html.unescape(re.sub(r"<[^>]+>", "", raw)).replace("`", "").replace("**", "")
+        for part in re.split(r"[\r\n]+|(?<=[.!])\s+", text):
+            sentence = " ".join(part.split())
+            match = _RELEASE.fullmatch(sentence)
+            if match:
+                name = _plain(match[1]).strip().replace("-", " ")
+                self.releases.setdefault(name, []).append((url, sentence))
+
+    def release(self, mid: str) -> tuple[str, str] | None:
+        if not self.releases:
+            return None
+        for form in _name_forms(mid)[0]:
+            for url, sentence in self.releases.get(form, []):
+                # DeepSeek, Qwen and Mistral share the open_weights fetch pool.
+                if mid.startswith("deepseek") and not url.startswith("https://api-docs.deepseek.com/"):
+                    continue
+                if mid.startswith("qwen") and not url.startswith(("https://docs.qwencloud.com/", "https://www.alibabacloud.com/")):
+                    continue
+                if mid.startswith(("mistral", "ministral", "codestral", "magistral", "devstral", "pixtral", "voxtral", "mixtral")) and not url.startswith("https://docs.mistral.ai/"):
+                    continue
+                return url, sentence
+        return None
+
+
+def load_announcements(providers: set[str]) -> tuple[dict[str, AnnouncementPages], dict[str, str]]:
     jobs = [(p, u) for p in sorted(providers) for u in ANNOUNCEMENTS[p]]
 
     def get(job: tuple[str, str]) -> tuple[str, str, str, str]:
@@ -987,18 +1036,18 @@ def load_announcements(providers: set[str]) -> tuple[dict[str, dict[str, str]], 
             blob = fetch(url, timeout=45)
             if blob[:2] == b"\x1f\x8b":
                 blob = zlib.decompress(blob, 31)
-            return provider, url, _plain(blob.decode("utf-8", "replace")), ""
+            return provider, url, blob.decode("utf-8", "replace"), ""
         except Exception as exc:
             return provider, url, "", str(exc)
 
-    pages: dict[str, dict[str, str]] = {p: {} for p in providers}
+    pages = {p: AnnouncementPages() for p in providers}
     errors: dict[str, str] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for provider, url, text, err in pool.map(get, jobs):
             if err:
                 errors[url] = err
             else:
-                pages[provider][url] = text
+                pages[provider].add(url, text)
     return pages, errors
 
 
@@ -1164,10 +1213,10 @@ def _event(sc: Scanned, mids: list[str], status: Announced, fresh: dict[str, lis
     lab = lab_name(sc.source.provider, mids)
     v, res = sc.version, sc.result
     title, severity = {
-        "documented": (f"New {lab} Model in Official Sources", "high"),
-        "family": (f"New {lab} Model Variant Spotted", "high"),
-        "none": (f"Unannounced {lab} Model ID Spotted", "critical"),
-        "unknown": (f"New {lab} Model ID Spotted", "high"),
+        "documented": (f"{lab} model ID found in public documentation", "high"),
+        "family": (f"{lab} model ID spotted · Related model documented", "high"),
+        "none": (f"{lab} model ID spotted · No public match found", "critical"),
+        "unknown": (f"{lab} model ID spotted · Documentation check incomplete", "high"),
     }[status.status]
     staged = " (staged)" if v.meta.get("staged") else ""
     bullets = []
@@ -1185,12 +1234,12 @@ def _event(sc: Scanned, mids: list[str], status: Announced, fresh: dict[str, lis
         bullets.append("**Also in:** " + ", ".join(others))
     bullets.append({
         "documented": f"**Official:** Already on the lab's own site: {status.url}",
-        "family": f"**Not documented:** `{status.name}` is public ({status.url}), but this exact ID is not",
-        "none": "**Not announced:** No mention in the lab's own docs or news feeds",
+        "family": f"**Related ID:** Found `{status.name}` ({status.url}). No exact match in the pages checked.",
+        "none": "**Public check:** No match in the lab docs and news feeds checked. Release status is unknown.",
         "unknown": "**Unconfirmed:** Some of the lab's docs could not be read, so this may already be announced",
     }[status.status])
     return AlertEvent(
-        provider=sc.source.provider, source=sc.source.id, title=title,
+        provider=sc.source.provider, source=sc.source.id, stage="official", title=title,
         subtitle=f"{sc.source.label} `{v.name}`{staged}" if not sc.source.page else sc.source.label,
         bullets=bullets, models=mids, flags=[x for vals in extras.values() for x in vals][:15],
         url=res.url, severity=severity,
@@ -1215,10 +1264,11 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
             states.setdefault(sid, {})["health"] = health
 
     fresh, extras_new = _merge(ledger, scans)
-    undocumented = {
-        (p, mid) for p in providers for mid, e in ledger.get("models", {}).get(p, {}).items() if e.get("status") in ("none", "family", "unknown")
+    pending = {
+        (p, mid) for p in providers for mid, e in ledger.get("models", {}).get(p, {}).items()
+        if not e.get("baseline") and e.get("status") and not e.get("release_url")
     }
-    labs = {sc.source.provider for hits in fresh.values() for sc, _ in hits} | {p for p, _ in undocumented}
+    labs = {sc.source.provider for hits in fresh.values() for sc, _ in hits} | {p for p, _ in pending}
     previous_errors = ledger.setdefault("announcement_errors", {})
     labs.update(p for p in providers if any(url in previous_errors for url in ANNOUNCEMENTS.get(p, ())))
     if not labs:
@@ -1229,10 +1279,36 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
     complete = {p: not any(u in errors for u in ANNOUNCEMENTS[p]) for p in labs}
 
     events: list[AlertEvent] = []
+    # Only an exact availability statement can advance a model to green.
+    # A first check of pre-existing documented IDs establishes a quiet baseline.
+    released = set()
+    candidates = pending | {(hits[0][0].source.provider, mid) for mid, hits in fresh.items()}
+    for provider, mid in sorted(candidates):
+        entry = ledger["models"][provider][mid]
+        lab_pages = pages[provider]
+        match = lab_pages.release(mid) if isinstance(lab_pages, AnnouncementPages) else None
+        baseline = entry.get("status") == "documented" and not entry.get("release_checked")
+        if complete[provider] or match or not baseline:
+            entry["release_checked"] = True
+        if not match:
+            continue
+        url, sentence = match
+        entry.update(status="documented", announced_url=url, release_url=url, release_statement=sentence)
+        released.add((provider, mid))
+        if not baseline:
+            events.append(AlertEvent(
+                provider=provider, source="official_release", stage="released", severity="high",
+                title=f"{lab_name(provider, [mid])} confirms availability of {mid}",
+                subtitle="Availability stated by the lab", models=[mid], url=url,
+                bullets=[f"**Lab statement:** {sentence}", f"**Source:** {url}"],
+            ))
+
     groups: dict[tuple[str, ...], tuple[Scanned, list[str], Announced]] = {}
     for mid, hits in fresh.items():
         sc = hits[0][0]
         provider = sc.source.provider
+        if (provider, mid) in released:
+            continue
         on_page = next((s for s, _ in hits if s.source.page), None)
         status = Announced("documented", on_page.result.url, mid) if on_page else check_announced(mid, pages[provider], complete[provider])
         ledger["models"][provider][mid].update(status=status.status, announced_url=status.url)
@@ -1242,13 +1318,15 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
         extras = extras_new.get(sc.version.name, {}) if sc.source.id == "claude_code" else {}
         events.append(_event(sc, sorted(mids), status, fresh, extras))
 
-    # Something spotted earlier has now been announced.
+    # A mention in the docs is still an official discovery until availability is explicit.
     labels = {src.id: src.label for src in SOURCES}
     # A validated docs scan is direct evidence even if the separate news fetch failed.
     documented = {(sc.source.provider, mid): sc.result.url for sc in scans if sc.source.page for mid in sc.result.ids}
     confirmed: dict[str, list[str]] = {}
-    for provider, mid in sorted(undocumented):
+    for provider, mid in sorted(pending - released):
         entry = ledger["models"][provider][mid]
+        if entry["status"] == "documented":
+            continue
         url = documented.get((provider, mid))
         status = Announced("documented", url, mid) if url else check_announced(mid, pages[provider], complete[provider])
         if status.status == "documented":
@@ -1259,7 +1337,7 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
     for provider, mids in confirmed.items():
         entries = [ledger["models"][provider][m] for m in mids]
         events.append(AlertEvent(
-            provider=provider, source="official_confirmation", title=f"{lab_name(provider, mids)} Model{'s' if len(mids) > 1 else ''} Now Official",
+            provider=provider, source="official_confirmation", stage="official", title=f"{lab_name(provider, mids)} model ID{'s' if len(mids) > 1 else ''} now documented",
             subtitle="On the lab's own site", models=mids, url=entries[0]["announced_url"], severity="high",
             bullets=[f"**`{m}`:** first spotted {e['first_seen']} in {labels.get(e['source'], e['source'])} `{e['version']}`, now at {e['announced_url']}"
                      for m, e in zip(mids, entries)],
