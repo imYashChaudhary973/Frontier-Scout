@@ -9,7 +9,8 @@
     "seen_in": {
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "-7-sonnet-20250219` | Feb 19, 2026 | `{{SONNET_ID}}` | | `claude-3-5-haiku-20241022` | Feb 19, 2026 | `{{HAIKU_ID}}` | | `claude-3-opus-20",
     "source": "claude_code",
@@ -23,7 +24,8 @@
     "seen_in": {
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "?=[:. ])^[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*$^[\\w .+~@\\\\/-]*$claude-3-5-sonnet-latest< \\u2423|\\\\u[0-9a-f]{4}one_hot_vector\\b(\\d[_\\d]*)('?[iIuUf",
     "source": "claude_code",
@@ -37,7 +39,8 @@
     "seen_in": {
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "haiku-20240307` | Apr 20, 2026 | `{{HAIKU_ID}}` | | `claude-3-7-sonnet-20250219` | Feb 19, 2026 | `{{SONNET_ID}}` | | `claude-3-5-haiku-2",
     "source": "claude_code",
@@ -49,7 +52,8 @@
     "file": "claude (embedded docs)",
     "first_seen": "2026-12-24T03:45:46Z",
     "seen_in": {
-     "claude_code": "2.1.358"
+     "claude_code": "2.1.358",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "onnet-4-20250514` | Jun 15, 2026 | `{{SONNET_ID}}` | | `claude-3-haiku-20240307` | Apr 20, 2026 | `{{HAIKU_ID}}` | | `claude-3-7-son",
     "source": "claude_code",
@@ -62,7 +66,8 @@
     "first_seen": "2026-12-24T03:45:46Z",
     "seen_in": {
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "5-haiku-20241022` | Feb 19, 2026 | `{{HAIKU_ID}}` | | `claude-3-opus-20240229` | Jan 5, 2026 | `{{OPUS_ID}}` | | `claude-3-",
     "source": "claude_code",
@@ -103,7 +108,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "opus-5-5' | 'claude-fable-5-1' | 'claude-sonnet-5' | 'claude-fable-5' | 'claude-opus-5' | 'claude-opus-4-8' | 'claude-opus",
     "source": "anthropic_github",
@@ -120,7 +126,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "iku-5-5' | 'claude-sonnet-5-5' | 'claude-opus-5-5' | 'claude-fable-5-1' | 'claude-sonnet-5' | 'claude-fable-5' | 'claude-opu",
     "source": "anthropic_github",
@@ -138,7 +145,8 @@
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
      "claude_desktop": "20.3155.1",
-     "claude_docs": "e825932b2e9a"
+     "claude_docs": "e825932b2e9a",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "sModel = | 'claude-opus-5-6' | 'claude-sonnet-5-6' | 'claude-fable-5-2' | 'claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude",
     "source": "anthropic_github",
@@ -157,6 +165,30 @@
     "url": "https://downloads.claude.ai/releases/darwin/universal/20.3155.1/Claude-36341367c8cb1f07dc05a61b28902830e86018f4.zip",
     "version": "20.3155.1"
    },
+   "claude-haiku-3": {
+    "baseline": true,
+    "file": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "claude_notes": "34edd64d022b"
+    },
+    "snippet": "tegration guide. ### April 20, 2026 * We ve retired the claude-haiku-3 model (`claude-3-haiku-20240307`). All requests to this mod",
+    "source": "claude_notes",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "version": "34edd64d022b"
+   },
+   "claude-haiku-3-5": {
+    "baseline": true,
+    "file": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "claude_notes": "34edd64d022b"
+    },
+    "snippet": "ude-sonnet-3.7 model (`claude-3-7-sonnet-20250219`) and the claude-haiku-3.5 model (`claude-3-5-haiku-20241022`). All requests to claude",
+    "source": "claude_notes",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "version": "34edd64d022b"
+   },
    "claude-haiku-4-5": {
     "baseline": true,
     "file": "src/resources/beta/agents/agents.ts",
@@ -167,7 +199,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "pus-4-7' | 'claude-opus-4-6' | 'claude-sonnet-4-6' | 'claude-haiku-4-5' | 'claude-haiku-4-5-20251001' | 'claude-opus-4-5' |",
     "source": "anthropic_github",
@@ -185,7 +218,8 @@
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
      "claude_desktop": "20.3155.1",
-     "claude_docs": "e825932b2e9a"
+     "claude_docs": "e825932b2e9a",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "te runner.setMessagesParams({ ...runner.params, model: 'claude-haiku-5-5', max_tokens: 500, }); // Using mutator function runner.",
     "source": "anthropic_github",
@@ -202,7 +236,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "mythos-5-1' | 'claude-sonnet-5' | 'claude-fable-5' | 'claude-mythos-5' | 'claude-opus-5' | 'claude-opus-4-8' | 'claude-opus",
     "source": "anthropic_github",
@@ -219,7 +254,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "nnet-5-5' | 'claude-fable-5-1' | 'claude-opus-5-5' | 'claude-mythos-5-1' | 'claude-sonnet-5' | 'claude-fable-5' | 'claude-myt",
     "source": "anthropic_github",
@@ -236,7 +272,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "us-5-6' | 'claude-sonnet-5-6' | 'claude-fable-5-2' | 'claude-mythos-5-2' | 'claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude",
     "source": "anthropic_github",
@@ -255,6 +292,18 @@
     "url": "https://downloads.claude.ai/releases/darwin/universal/20.3155.1/Claude-36341367c8cb1f07dc05a61b28902830e86018f4.zip",
     "version": "20.3155.1"
    },
+   "claude-opus-3": {
+    "baseline": true,
+    "file": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "claude_notes": "34edd64d022b"
+    },
+    "snippet": "5 announcement. ### January 5, 2026 * We ve retired the claude-opus-3 model (`claude-3-opus-20240229`). All requests to this mode",
+    "source": "claude_notes",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "version": "34edd64d022b"
+   },
    "claude-opus-4": {
     "baseline": true,
     "file": "src/internal/constants.ts",
@@ -265,7 +314,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "st MODEL_NONSTREAMING_TOKENS: Record<string, number> = { 'claude-opus-4@20250514': 8192, 'anthropic.claude-opus-4-1-20250805-v1:0",
     "source": "anthropic_github",
@@ -297,7 +347,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "8192, 'anthropic.claude-opus-4-1-20250805-v1:0': 8192, 'claude-opus-4-1@20250805': 8192, };",
     "source": "anthropic_github",
@@ -314,7 +365,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "EPRECATED_MODELS: { readonly [key: string]: string } = { 'claude-opus-4-5': 'January 22nd, 2027', 'claude-opus-4-5-20251101': 'Janu",
     "source": "anthropic_github",
@@ -331,7 +383,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "LS_TO_WARN_WITH_THINKING_ENABLED: ReadonlyArray<string> = ['claude-opus-4-6'] as const;",
     "source": "anthropic_github",
@@ -343,7 +396,8 @@
     "file": "claude (embedded docs)",
     "first_seen": "2026-12-24T03:45:46Z",
     "seen_in": {
-     "claude_code": "2.1.358"
+     "claude_code": "2.1.358",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "ring alone and flag it. **Exception: `-fast` strings (e.g. `claude-opus-4-6-fast`) are handled by the Fast Mode section below**, which rewri",
     "source": "claude_code",
@@ -360,7 +414,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "ude-fable-5' | 'claude-opus-5' | 'claude-opus-4-8' | 'claude-opus-4-7' | 'claude-opus-4-6' | 'claude-sonnet-4-6' | 'claude-",
     "source": "anthropic_github",
@@ -389,7 +444,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "* middleware: [betaRefusalFallbackMiddleware([{ model: 'claude-opus-4-8' }])], * }); * * const fallbackState = new BetaFallbackS",
     "source": "anthropic_github",
@@ -406,7 +462,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "-fable-5-1' | 'claude-sonnet-5' | 'claude-fable-5' | 'claude-opus-5' | 'claude-opus-4-8' | 'claude-opus-4-7' | 'claude-op",
     "source": "anthropic_github",
@@ -423,7 +480,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "ient.beta.agents.create({ * model: { * id: 'claude-opus-5-5', * effort: 'high', * speed: 'standard',",
     "source": "anthropic_github",
@@ -454,12 +512,49 @@
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
      "claude_desktop": "20.3155.1",
-     "claude_docs": "e825932b2e9a"
+     "claude_docs": "e825932b2e9a",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "and options. */ export type BetaManagedAgentsModel = | 'claude-opus-5-6' | 'claude-sonnet-5-6' | 'claude-fable-5-2' | 'claude",
     "source": "anthropic_github",
     "url": "https://github.com/anthropics/anthropic-sdk-typescript/tree/36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
     "version": "36669d1d1fb1"
+   },
+   "claude-sonnet-3": {
+    "baseline": true,
+    "file": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "claude_notes": "34edd64d022b"
+    },
+    "snippet": "21, 2025 * We ve retired the Claude 2.0, Claude 2.1, and claude-sonnet-3 models. All requests to these models will now return an err",
+    "source": "claude_notes",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "version": "34edd64d022b"
+   },
+   "claude-sonnet-3-5": {
+    "baseline": true,
+    "file": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "claude_notes": "34edd64d022b"
+    },
+    "snippet": "del. Read more in Model deprecations. * We ve retired the claude-sonnet-3.5 models. All requests to these models will now return an err",
+    "source": "claude_notes",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "version": "34edd64d022b"
+   },
+   "claude-sonnet-3-7": {
+    "baseline": true,
+    "file": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "claude_notes": "34edd64d022b"
+    },
+    "snippet": "dry. Learn more in Automatic caching. * We ve retired the claude-sonnet-3.7 model (`claude-3-7-sonnet-20250219`) and the claude-haiku-3",
+    "source": "claude_notes",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+    "version": "34edd64d022b"
    },
    "claude-sonnet-4": {
     "baseline": true,
@@ -468,7 +563,8 @@
     "seen_in": {
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "-20250514` | Jun 15, 2026 | `{{OPUS_ID}}` | | `claude-sonnet-4-20250514` | Jun 15, 2026 | `{{SONNET_ID}}` | | `claude-3-haiku-2",
     "source": "claude_code",
@@ -496,7 +592,8 @@
     "seen_in": {
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "G_ID_TO_KEY idmodel catalog missing entry for 'us.anthropic.claude-sonnet-4-5-20250929-v1:0us.anthropic.claude-3-7-sonnet-20250219-v1:0Haiku 3.5Use t",
     "source": "claude_code",
@@ -513,7 +610,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "-opus-4-8' | 'claude-opus-4-7' | 'claude-opus-4-6' | 'claude-sonnet-4-6' | 'claude-haiku-4-5' | 'claude-haiku-4-5-20251001' |",
     "source": "anthropic_github",
@@ -530,7 +628,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "nnet-5-5' | 'claude-opus-5-5' | 'claude-fable-5-1' | 'claude-sonnet-5' | 'claude-fable-5' | 'claude-opus-5' | 'claude-opus-",
     "source": "anthropic_github",
@@ -547,7 +646,8 @@
      "anthropic_pypi": "2.25.0",
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
-     "claude_desktop": "20.3155.1"
+     "claude_desktop": "20.3155.1",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "net-5-6' | 'claude-fable-5-2' | 'claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude-opus-5-5' | 'claude-fable-5-1' | 'claude-s",
     "source": "anthropic_github",
@@ -565,7 +665,8 @@
      "claude_agent_sdk": "0.3.358",
      "claude_code": "2.1.358",
      "claude_desktop": "20.3155.1",
-     "claude_docs": "e825932b2e9a"
+     "claude_docs": "e825932b2e9a",
+     "claude_notes": "34edd64d022b"
     },
     "snippet": "er = new Anthropic().beta.messages.toolRunner({ model: 'claude-sonnet-5-6', max_tokens: 1024, tools: [browser], messages:",
     "source": "anthropic_github",
@@ -2631,11 +2732,24 @@
    }
   },
   "moonshot": {
+   "kimi-k2": {
+    "baseline": true,
+    "file": "https://platform.kimi.ai/docs/platform-changelog.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "kimi_changelog": "3a23a1090c93"
+    },
+    "snippet": "tom top-up amounts are now supported. **May 2026** * The `kimi-k2` series (including `kimi-k2-0905-preview`, `kimi-k2-0711-pr",
+    "source": "kimi_changelog",
+    "url": "https://platform.kimi.ai/docs/platform-changelog.md",
+    "version": "3a23a1090c93"
+   },
    "kimi-k2-0711-preview": {
     "baseline": true,
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11"
     },
     "snippet": "` | Deprecated | | `kimi-k2-0905-preview` | Deprecated | | `kimi-k2-0711-preview` | Deprecated | | `kimi-k2-turbo-preview` | Deprecated | |",
@@ -2648,6 +2762,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11"
     },
     "snippet": "ted | | `moonshot-v1-128k-vision-preview` | Deprecated | | `kimi-k2-0905-preview` | Deprecated | | `kimi-k2-0711-preview` | Deprecated | | `",
@@ -2660,6 +2775,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11"
     },
     "snippet": "| Deprecated | | `kimi-k2-turbo-preview` | Deprecated | | `kimi-k2-thinking` | Deprecated | | `kimi-k2-thinking-turbo` | Deprecated | |",
@@ -2672,6 +2788,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11"
     },
     "snippet": "view` | Deprecated | | `kimi-k2-thinking` | Deprecated | | `kimi-k2-thinking-turbo` | Deprecated | | `kimi-latest` | Deprecated | | `kimi-thin",
@@ -2684,6 +2801,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11"
     },
     "snippet": "` | Deprecated | | `kimi-k2-0711-preview` | Deprecated | | `kimi-k2-turbo-preview` | Deprecated | | `kimi-k2-thinking` | Deprecated | | `kimi",
@@ -2696,6 +2814,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11"
     },
     "snippet": "using it. Deprecation expected in late December 2026. | | `kimi-k2.5` | Deprecated | | `moonshot-v1-8k` | Deprecated | | `moonsh",
@@ -2708,6 +2827,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11"
     },
     "snippet": "using it. Deprecation expected in late December 2026. | | `kimi-k2.6` | No longer available to newly registered users; users reg",
@@ -2720,6 +2840,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11"
     },
     "snippet": "eprecated Models | Model Name | Description | | - | - | | `kimi-k2.7-code` | No longer available to newly registered users; users reg",
@@ -2744,6 +2865,7 @@
     "file": "web-dist/assets/index-DF9q4mLh.js",
     "first_seen": "2026-12-24T03:32:27Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_code": "2.12.0-canary.20261224025742-024c2ec",
      "kimi_docs": "78e27610af11",
      "kimi_github": "5196b4b0298f",
@@ -2759,6 +2881,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-26T22:44:22Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "78e27610af11",
      "kimi_pricing": "2b6236a6fdcd"
     },
@@ -2783,7 +2906,10 @@
     "baseline": true,
     "file": "https://platform.kimi.ai/docs/pricing/chat.md",
     "first_seen": "2026-12-26T22:44:22Z",
+    "release_statement": "### \ud83d\ude80 Kimi K3.2 Flash launched",
+    "release_url": "https://platform.kimi.ai/docs/platform-changelog.md",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "32b6892a995d",
      "kimi_pricing": "2b6236a6fdcd"
     },
@@ -2797,6 +2923,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-27T11:40:55Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "109e5b48a3b0"
     },
     "snippet": "| Deprecated | | `kimi-k2-thinking-turbo` | Deprecated | | `kimi-latest` | Deprecated | | `kimi-thinking-preview` | Deprecated | F",
@@ -2809,6 +2936,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-27T11:40:55Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "109e5b48a3b0"
     },
     "snippet": "ing-turbo` | Deprecated | | `kimi-latest` | Deprecated | | `kimi-thinking-preview` | Deprecated | For further assistance, please [contact sa",
@@ -2893,6 +3021,7 @@
     "file": "https://platform.kimi.ai/docs/models",
     "first_seen": "2026-12-27T11:40:55Z",
     "seen_in": {
+     "kimi_changelog": "3a23a1090c93",
      "kimi_docs": "109e5b48a3b0"
     },
     "snippet": "-32k` | Deprecated | | `moonshot-v1-128k` | Deprecated | | `moonshot-v1-auto` | Deprecated | | `moonshot-v1-8k-vision-preview` | Depreca",
@@ -5085,6 +5214,7 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5101,6 +5231,7 @@
     "file": "resources/images.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5145,6 +5276,7 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5172,13 +5304,51 @@
     "url": "https://developers.openai.com/api/docs/models/all.md",
     "version": "bd7f045e3716"
    },
+   "gpt-2": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "ese (imperfect) explanations and scores for every neuron in gpt-2. New ways to manage your data in ChatGPT ChatGPT users ca",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
+   },
+   "gpt-3": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "Delivering nuanced insights from customer feedback Using gpt-3 to deliver fast, nuanced insights from customer feedback.",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
+   },
+   "gpt-3.5": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "dynamic and conversational data collection experiences with gpt-3.5 and gpt-4. DALL E 3 system card ChatGPT can now see, hea",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
+   },
    "gpt-3.5-turbo": {
     "baseline": true,
     "file": "resources/beta/assistants.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5211,6 +5381,7 @@
      "codex_app": "26.1218.51550",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5225,8 +5396,10 @@
     "file": "resources/beta/assistants.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5241,6 +5414,7 @@
     "file": "resources/beta/assistants.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5272,8 +5446,10 @@
     "file": "resources/beta/assistants.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5288,8 +5464,10 @@
     "file": "resources/beta/assistants.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5304,6 +5482,7 @@
     "file": "resources/beta/assistants.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5315,11 +5494,25 @@
     "url": "https://www.npmjs.com/package/openai/v/7.82.1",
     "version": "7.82.1"
    },
+   "gpt-4.5": {
+    "baseline": true,
+    "file": "https://developers.openai.com/api/docs/changelog.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "g jobs. ### February, 2025 #### Feb 27 Feature Model: gpt-4.5 API: v1/chat/completions API: v1/assistants API: v",
+    "source": "openai_changelog",
+    "url": "https://developers.openai.com/api/docs/changelog.md",
+    "version": "de7eb88a46ca"
+   },
    "gpt-4.5-preview": {
     "baseline": true,
     "file": "resources/beta/assistants.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5337,6 +5530,7 @@
     "first_seen": "2026-12-23T02:09:34Z",
     "seen_in": {
      "codex_app": "26.1218.51550",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5353,6 +5547,7 @@
     "file": "scripts/example-retirements.mts",
     "first_seen": "2026-12-24T20:51:54Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128"
     },
     "snippet": "27-01-14'], ['gpt-4o-mini-2024-07-18', '2027-01-14'], ['gpt-4o-audio', '2027-01-20'], ['gpt-4o-mini-audio', '2027-01-20'], [",
@@ -5365,6 +5560,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5382,6 +5578,7 @@
     "first_seen": "2026-12-23T02:09:34Z",
     "seen_in": {
      "codex_app": "26.1218.51550",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5454,6 +5651,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5471,6 +5669,7 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5487,6 +5686,7 @@
     "file": "resources/audio/speech.js",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5503,6 +5703,7 @@
     "file": "scripts/example-retirements.mts",
     "first_seen": "2026-12-24T20:51:54Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128"
     },
     "snippet": "['gpt-4o-mini-transcribe-2025-03-20', '2027-01-20'], ['gpt-4o-realtime', '2027-01-20'], ['gpt-audio', '2027-01-20'], ['gpt-aud",
@@ -5515,6 +5716,7 @@
     "file": "resources/realtime/calls.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5531,6 +5733,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5547,6 +5750,7 @@
     "file": "resources/audio/audio.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5563,6 +5767,7 @@
     "file": "resources/audio/audio.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5581,8 +5786,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5613,6 +5820,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5624,12 +5832,25 @@
     "url": "https://www.npmjs.com/package/openai/v/7.82.1",
     "version": "7.82.1"
    },
+   "gpt-5-main": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "model routing system powers fast and smart responses using gpt-5-main, gpt-5-thinking, and lightweight versions like gpt-5-thinki",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
+   },
    "gpt-5-mini": {
     "baseline": true,
     "file": "ChatGPT.app/Contents/Resources/webview.asar",
     "first_seen": "2026-12-23T02:09:34Z",
     "seen_in": {
      "codex_app": "26.1218.51550",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5646,6 +5867,7 @@
     "file": "resources/beta/assistants.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5662,8 +5884,10 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5678,12 +5902,25 @@
     "file": "ChatGPT.app/Contents/Resources/webview.asar",
     "first_seen": "2026-12-23T02:09:34Z",
     "seen_in": {
-     "codex_app": "26.1218.51550"
+     "codex_app": "26.1218.51550",
+     "openai_news": "70e888f0e79d"
     },
     "snippet": "n:null,lane:\"thinking\",selectedLabel:\"GPT-5 Thinking\",slug:\"gpt-5-thinking\",title:\"Thinking\"}],_=a.string().trim().min(1).nullable().c",
     "source": "codex_app",
     "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1218.51550.zip",
     "version": "26.1218.51550"
+   },
+   "gpt-5-thinking-nano": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "g gpt-5-main, gpt-5-thinking, and lightweight versions like gpt-5-thinking-nano, optimized for different tasks and developer use. Introduc",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
    },
    "gpt-5.1": {
     "baseline": true,
@@ -5691,8 +5928,10 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5707,6 +5946,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5724,6 +5964,7 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5741,6 +5982,7 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5757,6 +5999,7 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716"
     },
     "snippet": "long running tasks. - [GPT-5.1-Codex-Mini](/api/docs/models/gpt-5.1-codex-mini.md): Shut down. Smaller, more cost-effective, less-capable",
@@ -5779,14 +6022,28 @@
     "url": "https://www.npmjs.com/package/openai/v/7.82.1",
     "version": "7.82.1"
    },
+   "gpt-5.1-thinking": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "tarts rolling out today to paid users. gpt-5.1 Instant and gpt-5.1-thinking System Card Addendum This gpt-5 system card addendum provi",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
+   },
    "gpt-5.2": {
     "baseline": true,
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5801,6 +6058,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5818,6 +6076,7 @@
     "first_seen": "2026-12-26T10:15:52Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716"
     },
     "snippet": "(\"gpt-5.2-\")) && !compaction_model.starts_with(\"gpt-5.2-codex\")) || compaction_model == \"gpt-5.4-nano\" ||",
@@ -5832,6 +6091,7 @@
     "seen_in": {
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5841,11 +6101,25 @@
     "url": "https://www.npmjs.com/package/openai/v/7.82.1",
     "version": "7.82.1"
    },
+   "gpt-5.3": {
+    "baseline": true,
+    "file": "https://developers.openai.com/api/docs/changelog.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "hat Completions and Responses API. This model points to the gpt-5.3 Instant snapshot currently used in ChatGPT. Read more here.",
+    "source": "openai_changelog",
+    "url": "https://developers.openai.com/api/docs/changelog.md",
+    "version": "de7eb88a46ca"
+   },
    "gpt-5.3-chat-latest": {
     "baseline": true,
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5863,6 +6137,7 @@
     "first_seen": "2026-12-23T02:09:34Z",
     "seen_in": {
      "codex_app": "26.1218.51550",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128"
     },
@@ -5889,8 +6164,10 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5906,8 +6183,10 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5923,6 +6202,7 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5939,12 +6219,25 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716"
     },
     "snippet": "ing and professional work. - [GPT-5.4 Pro](/api/docs/models/gpt-5.4-pro.md): Version of GPT-5.4 that produces smarter and more prec",
     "source": "openai_docs",
     "url": "https://developers.openai.com/api/docs/models/all.md",
     "version": "bd7f045e3716"
+   },
+   "gpt-5.4-thinking": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "nt workflows, Balyasny is reinventing investment research. gpt-5.4-thinking System Card Introducing gpt-5.4 Introducing gpt-5.4, Open",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
    },
    "gpt-5.5": {
     "baseline": true,
@@ -5953,8 +6246,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -5981,6 +6276,7 @@
     "file": "resources/chat/completions/completions.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -5997,7 +6293,9 @@
     "file": "resources/chat/completions/completions.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_pypi": "3.76.1"
     },
@@ -6011,8 +6309,10 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6029,8 +6329,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6059,8 +6361,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6077,6 +6381,7 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6088,6 +6393,19 @@
     "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1218.51550.zip",
     "version": "26.1218.51550"
    },
+   "gpt-6": {
+    "baseline": true,
+    "file": "https://developers.openai.com/api/docs/changelog.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "g. #### Oct 30 Feature Model: gpt-6-rosalind Released gpt-6 Rosalind, bringing specialized biological reasoning with sc",
+    "source": "openai_changelog",
+    "url": "https://developers.openai.com/api/docs/changelog.md",
+    "version": "de7eb88a46ca"
+   },
    "gpt-6-astra": {
     "baseline": true,
     "file": "ChatGPT.app/Contents/Resources/app.asar",
@@ -6095,8 +6413,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6111,6 +6431,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6139,8 +6460,10 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6157,8 +6480,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6173,6 +6498,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6188,6 +6514,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6205,8 +6532,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6216,6 +6545,18 @@
     "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1218.51550.zip",
     "version": "26.1218.51550"
    },
+   "gpt-6.1": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "ow. Terminal X matches senior investor judgment 88.6% with gpt-6.1 Terminal X s Eval Agent grades outputs against a 54-crit",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
+   },
    "gpt-6.1-sol": {
     "baseline": true,
     "file": "ChatGPT.app/Contents/Resources/webview.asar",
@@ -6223,8 +6564,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6239,6 +6582,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6256,8 +6600,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6272,6 +6618,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6282,14 +6629,28 @@
     "url": "https://www.npmjs.com/package/openai/v/7.82.1",
     "version": "7.82.1"
    },
+   "gpt-6.2": {
+    "baseline": true,
+    "file": "https://developers.openai.com/api/docs/changelog.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_changelog": "de7eb88a46ca"
+    },
+    "snippet": "Business and Enterprise users. We recommend leveraging the gpt-6.2 model family for production API usage, but feel free to use",
+    "source": "openai_changelog",
+    "url": "https://developers.openai.com/api/docs/changelog.md",
+    "version": "de7eb88a46ca"
+   },
    "gpt-6.2-astra": {
     "baseline": true,
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6304,6 +6665,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6334,8 +6696,10 @@
     "file": "openapi.yaml",
     "first_seen": "2026-12-23T21:36:39Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "92de0afbcdff",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.83.0",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.77.0"
@@ -6352,8 +6716,10 @@
     "seen_in": {
      "codex_app": "26.1218.51550",
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6368,6 +6734,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6378,14 +6745,28 @@
     "url": "https://www.npmjs.com/package/openai/v/7.82.1",
     "version": "7.82.1"
    },
+   "gpt-6.3": {
+    "baseline": true,
+    "file": "https://openai.com/news/rss.xml",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "openai_news": "70e888f0e79d"
+    },
+    "snippet": "atch. Hebbia gets the right answer in 40% fewer steps with gpt-6.3 With gpt-6.3-astra, Hebbia helps deal teams spend less tim",
+    "source": "openai_news",
+    "url": "https://openai.com/news/rss.xml",
+    "version": "70e888f0e79d"
+   },
    "gpt-6.3-astra": {
     "baseline": true,
     "file": "resources/batches.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6400,6 +6781,7 @@
     "file": "resources/beta/responses/responses.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6442,6 +6824,7 @@
     "file": "resources/realtime/calls.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6458,6 +6841,7 @@
     "file": "resources/realtime/calls.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6508,8 +6892,10 @@
     "file": "resources/images.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
+     "openai_news": "70e888f0e79d",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
      "openai_pypi": "3.76.1"
@@ -6524,6 +6910,7 @@
     "file": "resources/images.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6540,6 +6927,7 @@
     "file": "resources/images.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6557,6 +6945,7 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6573,6 +6962,7 @@
     "file": "resources/images.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6589,6 +6979,7 @@
     "file": "resources/images.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6605,6 +6996,7 @@
     "file": "resources/images.js",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6621,6 +7013,7 @@
     "file": "resources/images.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6636,7 +7029,10 @@
     "baseline": true,
     "file": "resources/live/live.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
+    "release_statement": "GPT-Live-1 is now generally available in the API.",
+    "release_url": "https://developers.openai.com/api/docs/changelog.md",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6653,6 +7049,7 @@
     "file": "resources/live/live.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6682,6 +7079,7 @@
     "file": "resources/live/live.js",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6698,6 +7096,7 @@
     "file": "resources/realtime/calls.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6714,7 +7113,8 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_news": "70e888f0e79d"
     },
     "snippet": "sive Apache 2.0 license. - [gpt-oss-120b](/api/docs/models/gpt-oss-120b.md): Most powerful open-weight model, fits into an H100 GPU",
     "source": "openai_docs",
@@ -6727,7 +7127,8 @@
     "first_seen": "2026-12-26T10:15:52Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
-     "openai_docs": "bd7f045e3716"
+     "openai_docs": "bd7f045e3716",
+     "openai_news": "70e888f0e79d"
     },
     "snippet": "explicit `-m`. pub const DEFAULT_OSS_MODEL: &str = \"openai/gpt-oss-20b\"; /// Prepare the local OSS environment when `--oss` is se",
     "source": "codex_github",
@@ -6756,6 +7157,7 @@
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
      "codex_github": "2c3aa99b28a4",
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6772,6 +7174,7 @@
     "file": "resources/realtime/calls.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6788,6 +7191,7 @@
     "file": "resources/realtime/calls.js",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6804,6 +7208,7 @@
     "file": "resources/audio/speech.js",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6820,6 +7225,7 @@
     "file": "resources/realtime/calls.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6867,6 +7273,7 @@
     "file": "resources/beta/responses/responses.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -6882,6 +7289,7 @@
     "file": "resources/audio/audio.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6962,6 +7370,7 @@
     "file": "resources/beta/responses/responses.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -6978,6 +7387,7 @@
     "file": "resources/beta/responses/responses.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -7026,6 +7436,7 @@
     "file": "resources/beta/responses/responses.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -7042,6 +7453,7 @@
     "file": "resources/beta/responses/responses.d.ts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -7073,6 +7485,7 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -7089,6 +7502,7 @@
     "file": "resources/videos.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -7104,6 +7518,7 @@
     "file": "resources/videos.d.mts",
     "first_seen": "2026-12-23T03:12:49Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
      "openai_openapi": "62d7cac5fbb5",
@@ -7231,6 +7646,7 @@
     "file": "https://developers.openai.com/api/docs/models/all.md",
     "first_seen": "2026-12-26T19:45:17Z",
     "seen_in": {
+     "openai_changelog": "de7eb88a46ca",
      "openai_docs": "bd7f045e3716",
      "openai_github": "cfaf336ad128",
      "openai_npm": "7.82.1",
@@ -7244,12 +7660,37 @@
    }
   },
   "xai": {
+   "grok-2": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/release-notes.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "grok_notes": "7647a3515509"
+    },
+    "snippet": "ck out the docs for more information. ### Released the new grok-2-1212 and grok-2-vision-1212 models A month ago, we launched the",
+    "source": "grok_notes",
+    "url": "https://docs.grok.com/developers/release-notes.md",
+    "version": "7647a3515509"
+   },
+   "grok-2-vision": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/release-notes.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "grok_notes": "7647a3515509"
+    },
+    "snippet": "for more information. ### Released the new grok-2-1212 and grok-2-vision-1212 models A month ago, we launched the public beta of our ent",
+    "source": "grok_notes",
+    "url": "https://docs.grok.com/developers/release-notes.md",
+    "version": "7647a3515509"
+   },
    "grok-3": {
     "baseline": true,
     "file": "crates/codegen/xai-grok-shell/src/upload/trace.rs",
     "first_seen": "2026-09-29T16:57:09Z",
     "seen_in": {
      "grok_github": "2bdd1d6a6369",
+     "grok_notes": "7647a3515509",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
     },
@@ -7305,6 +7746,7 @@
     "seen_in": {
      "grok_cli": "1.0.121",
      "grok_github": "2bdd1d6a6369",
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
@@ -7371,6 +7813,7 @@
     "file": "src/xai_sdk/types/model.py",
     "first_seen": "2026-10-23T19:46:58Z",
     "seen_in": {
+     "grok_notes": "7647a3515509",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
     },
@@ -7412,6 +7855,7 @@
     "first_seen": "2026-09-29T16:57:09Z",
     "seen_in": {
      "grok_github": "2bdd1d6a6369",
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
@@ -7705,6 +8149,7 @@
     "seen_in": {
      "grok_cli": "1.0.121",
      "grok_github": "2bdd1d6a6369",
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
@@ -7721,6 +8166,7 @@
     "seen_in": {
      "grok_cli": "1.0.121",
      "grok_github": "2bdd1d6a6369",
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
@@ -7736,12 +8182,25 @@
     "first_seen": "2026-12-26T17:31:58Z",
     "seen_in": {
      "grok_cli": "1.0.121",
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83"
     },
     "snippet": "ting is picked in the id as `name[setting=value]`, such as `grok-4.7[fast=true]`. The same id works with `-m` and as the saved d",
     "source": "grok_cli",
     "url": "https://www.npmjs.com/package/@xai-official/grok/v/1.0.121",
     "version": "1.0.121"
+   },
+   "grok-4.7-fast": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/release-notes.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "grok_notes": "7647a3515509"
+    },
+    "snippet": "not list it. It is also served on the US regional endpoint. grok-4.7-fast is the same model and costs 2x the standard token rates, or",
+    "source": "grok_notes",
+    "url": "https://docs.grok.com/developers/release-notes.md",
+    "version": "7647a3515509"
    },
    "grok-4.7-high-fast": {
     "baseline": true,
@@ -7760,6 +8219,7 @@
     "file": "src/xai_sdk/types/model.py",
     "first_seen": "2026-10-23T19:46:58Z",
     "seen_in": {
+     "grok_notes": "7647a3515509",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
     },
@@ -7786,6 +8246,7 @@
     "file": "src/xai_sdk/aio/image.py",
     "first_seen": "2026-10-23T19:46:58Z",
     "seen_in": {
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
@@ -7795,12 +8256,25 @@
     "url": "https://pypi.org/project/xai-sdk/1.21.0/",
     "version": "1.21.0"
    },
+   "grok-imagine-image-2.0-low": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/release-notes.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "grok_notes": "7647a3515509"
+    },
+    "snippet": "ge-quality` and `grok-imagine-image-pro` are now served by `grok-imagine-image-2.0-low`: `grok-imagine-image-2.0` with `quality` set to `low`, at",
+    "source": "grok_notes",
+    "url": "https://docs.grok.com/developers/release-notes.md",
+    "version": "7647a3515509"
+   },
    "grok-imagine-video-1.5": {
     "baseline": true,
     "file": "crates/codegen/xai-grok-tools/src/implementations/grok_build/video_gen/mod.rs",
     "first_seen": "2026-09-29T16:57:09Z",
     "seen_in": {
      "grok_github": "2bdd1d6a6369",
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83",
      "xai_github": "884ba42c7440",
      "xai_pypi": "1.21.0"
@@ -7839,6 +8313,7 @@
     "file": "https://docs.grok.com/developers/models",
     "first_seen": "2026-12-26T22:44:20Z",
     "seen_in": {
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83"
     },
     "snippet": ":\"50\",\"rpm\":\"3000\",\"concurrentSessions\":\"500\"}]}]},{\"name\":\"grok-voice-2.0\",\"version\":\"1.0\",\"inputModalities\":[\"TEXT\",\"AUDIO\"],\"output",
@@ -7851,6 +8326,7 @@
     "file": "https://docs.grok.com/developers/models",
     "first_seen": "2026-12-26T22:44:20Z",
     "seen_in": {
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83"
     },
     "snippet": "\":\"200\"},{\"tier\":5,\"concurrentSessions\":\"400\"}]}]},{\"name\":\"grok-voice-3.0\",\"version\":\"1.0\",\"inputModalities\":[\"TEXT\",\"AUDIO\"],\"output",
@@ -7858,11 +8334,26 @@
     "url": "https://docs.grok.com/developers/models",
     "version": "e09c98421d83"
    },
+   "grok-voice-transcribe-1.0": {
+    "baseline": true,
+    "file": "https://docs.grok.com/developers/release-notes.md",
+    "first_seen": "2026-12-31T10:59:47Z",
+    "seen_in": {
+     "grok_notes": "7647a3515509"
+    },
+    "snippet": "at the same price. See Upgrading from Grok Voice 2.0. ### grok-voice-transcribe-1.0 end of life `grok-voice-transcribe-1.0` is deprecated and",
+    "source": "grok_notes",
+    "url": "https://docs.grok.com/developers/release-notes.md",
+    "version": "7647a3515509"
+   },
    "grok-voice-transcribe-2.0": {
     "baseline": true,
     "file": "https://docs.grok.com/developers/models",
     "first_seen": "2026-12-26T22:44:20Z",
+    "release_statement": "grok-voice-transcribe-2.0 is now available.",
+    "release_url": "https://docs.grok.com/developers/release-notes.md",
     "seen_in": {
+     "grok_notes": "7647a3515509",
      "xai_docs": "e09c98421d83"
     },
     "snippet": "000\",\"rpm\":\"60000\",\"concurrentSessions\":\"500\"}]}]},{\"name\":\"grok-voice-transcribe-2.0\",\"version\":\"1.0\",\"inputModalities\":[\"AUDIO\"],\"outputModalit",
@@ -7876,7 +8367,7 @@
   "anthropic_github": {
    "floor": "2026-12-22T18:31:56Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 21,
     "label": "github.com/anthropics/anthropic-sdk-typescript",
@@ -7891,7 +8382,7 @@
   "anthropic_npm": {
    "floor": "2026-12-22T18:40:05Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 21,
     "label": "@anthropic-ai/sdk (npm)",
@@ -7906,7 +8397,7 @@
   "anthropic_pypi": {
    "floor": "2026-12-22T18:34:01Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 23,
     "label": "anthropic (PyPI)",
@@ -7921,7 +8412,7 @@
   "antigravity_app": {
    "floor": "",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 3,
     "label": "Antigravity desktop app",
@@ -7951,7 +8442,7 @@
   "antigravity_cli": {
    "floor": "",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 5,
     "label": "Antigravity CLI",
@@ -8007,7 +8498,7 @@
   "antigravity_pypi": {
    "floor": "2026-11-19T15:44:26Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 3,
     "label": "google-antigravity (PyPI)",
@@ -8022,7 +8513,7 @@
   "claude_agent_sdk": {
    "floor": "2026-12-24T03:48:44Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 28,
     "label": "@anthropic-ai/claude-agent-sdk (npm)",
@@ -8046,7 +8537,7 @@
    },
    "floor": "2026-12-24T03:45:46Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 34,
     "label": "Claude Code build",
@@ -8061,7 +8552,7 @@
   "claude_desktop": {
    "floor": "2026-12-29T21:19:27.427000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 32,
     "label": "Claude desktop app",
@@ -8079,7 +8570,7 @@
   "claude_docs": {
    "floor": "2026-12-26T19:45:15Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 4,
     "label": "Claude model docs",
@@ -8091,10 +8582,25 @@
     "e825932b2e9a"
    ]
   },
+  "claude_notes": {
+   "floor": "2026-12-31T10:59:47Z",
+   "health": {
+    "checked_at": "2026-12-31T10:59:47Z",
+    "error": "",
+    "ids": 35,
+    "label": "Claude release notes",
+    "ok": true,
+    "provider": "anthropic",
+    "version": "34edd64d022b"
+   },
+   "scanned": [
+    "34edd64d022b"
+   ]
+  },
   "codex_app": {
    "floor": "2026-12-28T16:15:30.000000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 21,
     "label": "Codex desktop app",
@@ -8110,7 +8616,7 @@
   "codex_github": {
    "floor": "2026-12-28T16:19:28.000000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 30,
     "label": "github.com/openai/codex",
@@ -8145,7 +8651,7 @@
   "deepseek_docs": {
    "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 4,
     "label": "DeepSeek API docs",
@@ -8161,7 +8667,7 @@
   "deepseek_updates": {
    "floor": "2026-12-26T22:44:21Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 22,
     "label": "DeepSeek update log",
@@ -8176,7 +8682,7 @@
   "gemini_changelog": {
    "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 121,
     "label": "Gemini API changelog",
@@ -8192,7 +8698,7 @@
   "gemini_cli_github": {
    "floor": "2026-12-30T22:43:15.000000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 23,
     "label": "github.com/google-gemini/gemini-cli",
@@ -8210,7 +8716,7 @@
   "gemini_docs": {
    "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 59,
     "label": "Gemini API model docs",
@@ -8226,7 +8732,7 @@
   "genai_github": {
    "floor": "2026-12-23T21:01:55Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 71,
     "label": "github.com/googleapis/js-genai",
@@ -8241,7 +8747,7 @@
   "genai_npm": {
    "floor": "2026-12-18T17:01:45Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 57,
     "label": "@google/genai (npm)",
@@ -8256,7 +8762,7 @@
   "genai_pypi": {
    "floor": "2026-12-18T16:51:05Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 61,
     "label": "google-genai (PyPI)",
@@ -8271,7 +8777,7 @@
   "grok_cli": {
    "floor": "2026-12-30T22:35:37.907000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 6,
     "label": "Grok CLI build",
@@ -8313,7 +8819,7 @@
   "grok_github": {
    "floor": "2026-09-29T16:57:09Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 8,
     "label": "github.com/xai-org/grok-build",
@@ -8325,10 +8831,40 @@
     "2bdd1d6a6369"
    ]
   },
+  "grok_notes": {
+   "floor": "2026-12-31T10:59:47Z",
+   "health": {
+    "checked_at": "2026-12-31T10:59:47Z",
+    "error": "",
+    "ids": 18,
+    "label": "Grok release notes",
+    "ok": true,
+    "provider": "xai",
+    "version": "7647a3515509"
+   },
+   "scanned": [
+    "7647a3515509"
+   ]
+  },
+  "kimi_changelog": {
+   "floor": "2026-12-31T10:59:47Z",
+   "health": {
+    "checked_at": "2026-12-31T10:59:47Z",
+    "error": "",
+    "ids": 15,
+    "label": "Kimi platform changelog",
+    "ok": true,
+    "provider": "moonshot",
+    "version": "3a23a1090c93"
+   },
+   "scanned": [
+    "3a23a1090c93"
+   ]
+  },
   "kimi_code": {
    "floor": "2026-12-31T08:49:06.033000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 1,
     "label": "@moonshot-ai/kimi-code (npm)",
@@ -8350,7 +8886,7 @@
   "kimi_docs": {
    "floor": "2026-12-28T09:21:49Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:19Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 22,
     "label": "Kimi model docs",
@@ -8365,18 +8901,17 @@
    ]
   },
   "kimi_github": {
-   "floor": "2026-12-31T09:29:03.000000Z",
+   "floor": "2026-12-31T10:41:02.000000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 1,
     "label": "github.com/MoonshotAI/kimi-code",
     "ok": true,
     "provider": "moonshot",
-    "version": "0b40e056bf3e"
+    "version": "ece80b3023a5"
    },
    "scanned": [
-    "1bbcfb78dc68",
     "2cea30eab182",
     "50cbb91e0be3",
     "f809e1b4dafc",
@@ -8435,13 +8970,14 @@
     "ff244407ade4",
     "fc88f7dc4202",
     "2127b45c62e0",
-    "0b40e056bf3e"
+    "0b40e056bf3e",
+    "ece80b3023a5"
    ]
   },
   "kimi_pricing": {
    "floor": "2026-12-28T09:21:49Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:19Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 2,
     "label": "Kimi API pricing",
@@ -8457,7 +8993,7 @@
   "meta_docs": {
    "floor": "2026-12-26T19:45:24Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 11,
     "label": "Meta model docs",
@@ -8472,7 +9008,7 @@
   "mistral_docs": {
    "floor": "2026-12-27T11:40:55Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 82,
     "label": "Mistral model docs",
@@ -8485,10 +9021,25 @@
     "d9f4df492e1a"
    ]
   },
+  "openai_changelog": {
+   "floor": "2026-12-31T10:59:47Z",
+   "health": {
+    "checked_at": "2026-12-31T10:59:47Z",
+    "error": "",
+    "ids": 99,
+    "label": "OpenAI API changelog",
+    "ok": true,
+    "provider": "openai",
+    "version": "de7eb88a46ca"
+   },
+   "scanned": [
+    "de7eb88a46ca"
+   ]
+  },
   "openai_docs": {
    "floor": "2026-12-27T10:40:02Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 111,
     "label": "OpenAI model docs",
@@ -8504,7 +9055,7 @@
   "openai_github": {
    "floor": "2026-12-30T23:15:24.000000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 127,
     "label": "github.com/openai/openai-node",
@@ -8523,10 +9074,25 @@
     "22d1f53c8f6e"
    ]
   },
+  "openai_news": {
+   "floor": "2026-12-31T10:59:47Z",
+   "health": {
+    "checked_at": "2026-12-31T10:59:47Z",
+    "error": "",
+    "ids": 43,
+    "label": "OpenAI news RSS",
+    "ok": true,
+    "provider": "openai",
+    "version": "70e888f0e79d"
+   },
+   "scanned": [
+    "70e888f0e79d"
+   ]
+  },
   "openai_npm": {
    "floor": "2026-12-30T21:13:22.850000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 121,
     "label": "openai (npm)",
@@ -8542,7 +9108,7 @@
   "openai_openapi": {
    "floor": "2026-12-30T21:42:00.000000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 119,
     "label": "OpenAI API spec (openapi.yaml)",
@@ -8559,7 +9125,7 @@
   "openai_pypi": {
    "floor": "2026-12-30T20:53:36.841657Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 121,
     "label": "openai (PyPI)",
@@ -8575,7 +9141,7 @@
   "qwen_code": {
    "floor": "2026-12-31T01:55:03.855000Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 51,
     "label": "@qwen-code/qwen-code (npm)",
@@ -8599,7 +9165,7 @@
   "qwen_docs": {
    "floor": "2026-12-30T18:21:54Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 19,
     "label": "Qwen model docs",
@@ -8616,7 +9182,7 @@
   "xai_docs": {
    "floor": "2026-12-26T22:44:20Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 34,
     "label": "Grok model docs",
@@ -8631,7 +9197,7 @@
   "xai_github": {
    "floor": "2026-10-30T16:14:09Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 25,
     "label": "github.com/xai-org/xai-sdk-python",
@@ -8646,7 +9212,7 @@
   "xai_pypi": {
    "floor": "2026-10-23T19:46:58Z",
    "health": {
-    "checked_at": "2026-12-31T10:29:18Z",
+    "checked_at": "2026-12-31T10:59:46Z",
     "error": "",
     "ids": 25,
     "label": "xai-sdk (PyPI)",
