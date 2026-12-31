@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from official import SOURCES
-from common import BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_LABELS, PROVIDER_SVGS, brand_handle_html, brand_logo_html
+from common import EVIDENCE, BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_LABELS, PROVIDER_SVGS, brand_handle_html, brand_logo_html
 
 
 
@@ -116,7 +116,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
     for idx, ev in enumerate(reversed(recent_events[-25:])):
         prov = ev.get("provider", "")
         sev = ev.get("severity", "info")
-        accent = PROVIDER_HEX.get(prov, "#8b5cf6")
+        evidence = EVIDENCE.get(ev.get("stage"))
+        accent = evidence.hex if evidence else PROVIDER_HEX.get(prov, "#8b5cf6")
         bullets = "".join(f"<li>{_inline_md(b)}</li>" for b in ev.get("bullets", []))
         models_html = (
             f'<div class="row-label">Models</div><div class="pills">{_pills(ev.get("models", []), 14)}</div>'
@@ -133,15 +134,18 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
             + " | ".join(ev.get("models", [])[:6])
             + f" [{BRAND_TAGLINE}]"
         )
+        if evidence:
+            summary_text = f"{evidence.label} · {summary_text}"
         event_cards += f"""
         <article class="alert-card" data-provider="{_esc(prov)}" data-search="{_esc((ev.get('title','') + ' ' + ' '.join(ev.get('models',[]))).lower())}" style="border-left-color:{accent}">
           <div class="alert-head">
             <div>
+              {f'<strong style="color:{accent}">{evidence.label}</strong>' if evidence else ''}
               <h3>{_esc(ev.get('title'))}</h3>
               <div class="subtitle">{_inline_md(ev.get('subtitle', ''))} · {_esc(ev.get('detected_at'))}</div>
             </div>
             <div class="head-actions">
-              <span class="sev-pill sev-{_esc(sev)}">{_esc(sev.upper())}</span>
+              {'' if evidence else f'<span class="sev-pill sev-{_esc(sev)}">{_esc(sev.upper())}</span>'}
               <button class="copy-btn" data-copy="{_esc(summary_text)}" onclick="copyAlert(this)">Copy Summary</button>
             </div>
           </div>
@@ -165,7 +169,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
           <td><span class="prov-dot" style="background:{PROVIDER_HEX.get(prov, '#8b5cf6')}"></span>{_esc(PROVIDER_LABELS.get(prov, prov))}</td>
           <td class="mono">{_esc(first)}</td>
           <td><a href="{_esc(e['url'])}" target="_blank">{_esc(labels.get(e['source'], e['source']))} {_esc(e['version'])}</a></td>
-          <td>{_esc(status_text.get(e.get('status', ''), '—'))}</td>
+          <td>{'🟢 Confirmed release' if e.get('release_url') else _esc(status_text.get(e.get('status', ''), '—'))}</td>
         </tr>""" for first, mid, prov, e in sightings[:40])
     if not sight_rows:
         sight_rows = '<tr><td colspan="5">Nothing new since the baseline.</td></tr>'
@@ -631,6 +635,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
   </div>
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
+  <p class="kv">🟡 Early signal · Third-party listing &nbsp; 🟠 Official discovery · Lab source &nbsp; 🟢 Confirmed release · Lab states availability</p>
   <div id="alertsList">{event_cards}</div>
 
   <h2 class="section-title">New Model IDs in Official Sources</h2>

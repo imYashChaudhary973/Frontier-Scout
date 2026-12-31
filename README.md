@@ -26,6 +26,18 @@ A third-party listing is a lead. It cannot establish a launch date or availabili
 
 The tracker remembers IDs missing from partial catalog and Hugging Face responses so they don't trigger new alerts when they reappear. Hugging Face counts include previously seen repositories. The `check` command accepts both model IDs and full repository names such as `openai/gpt-oss-safeguard-20b`.
 
+## Reading alerts
+
+| Label | Evidence | What you can say |
+| --- | --- | --- |
+| 🟡 Early signal | A third-party listing or quota ID | “This ID appeared on LiteLLM.” |
+| 🟠 Official discovery | A lab build, SDK, repository, documentation page or news item | “The lab mentioned this ID.” |
+| 🟢 Confirmed release | The lab explicitly states availability for the exact model | Quote the linked statement, including any limits on access. |
+
+The tracker checks newly discovered official IDs again on later scans. A sentence such as “GPT-7 is now available in the API” can trigger one green alert with the statement and link. This is an illustrative example. Pricing pages, deprecation lists and related model names cannot trigger green. The matcher is deliberately narrow and may miss other wording. Orange can therefore include models that have already shipped. A green alert records what the lab said when checked. It doesn't establish a launch date or guarantee access for your account.
+
+Existing documented IDs get a quiet first availability check. Older alerts keep their original labels. Tracker health and routine build notices use their own formatting.
+
 ## Notifications
 
 GitHub Actions runs a scan every 30 minutes. GitHub's own schedule is unreliable, so `timer.yml` waits 30 minutes in the `every-30-minutes` environment, starts a scan, and queues itself again. Each scan restarts the timer if it has stopped. Discord and Slack get model finds and lab news that names a model. Routine build notices stay on the dashboard.

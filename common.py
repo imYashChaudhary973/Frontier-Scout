@@ -169,6 +169,23 @@ def http_get_text(url: str, timeout: int = 20, headers: Optional[dict[str, str]]
     return status, data.decode("utf-8", errors="replace")
 
 
+@dataclass(frozen=True)
+class Evidence:
+    label: str
+    color: int
+
+    @property
+    def hex(self) -> str:
+        return f"#{self.color:06x}"
+
+
+EVIDENCE = {
+    "early": Evidence("🟡 Early signal", 0xFACC15),
+    "official": Evidence("🟠 Official discovery", 0xFB923C),
+    "released": Evidence("🟢 Confirmed release", 0x4ADE80),
+}
+
+
 @dataclass
 class AlertEvent:
     """Normalized alert emitted whenever a new release, staged build, stealth model, or doc appears."""
@@ -183,6 +200,12 @@ class AlertEvent:
     url: Optional[str] = None
     severity: str = "info"  # info | high | critical
     detected_at: str = field(default_factory=utc_now_iso)
+    stage: str = ""
+
+    @property
+    def display_title(self) -> str:
+        evidence = EVIDENCE.get(self.stage)
+        return f"{evidence.label} · {self.title}" if evidence else self.title
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -204,9 +227,9 @@ class AlertEvent:
             lines.append(f"**Flags & Bundles:** {pills}")
 
         embed: dict[str, Any] = {
-            "title": self.title,
+            "title": self.display_title,
             "description": "\n".join(lines)[:4000],
-            "color": PROVIDER_COLORS.get(self.provider, 0x5865F2),
+            "color": EVIDENCE[self.stage].color if self.stage in EVIDENCE else PROVIDER_COLORS.get(self.provider, 0x5865F2),
             "timestamp": self.detected_at,
             "footer": {
                 "text": f"{BRAND_TAGLINE} • {PROVIDER_LABELS.get(self.provider, self.provider)}"

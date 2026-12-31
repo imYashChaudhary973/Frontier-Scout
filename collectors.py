@@ -122,7 +122,7 @@ def collect_anthropic(prev: dict[str, Any], releases: ClaudeReleases | None = No
     for i in range(0, len(new_pages), 8):
         batch = new_pages[i:i + 8]
         events.append(AlertEvent(
-            provider="anthropic", source="anthropic_sitemap", title="New Anthropic News / Research Page Published",
+            provider="anthropic", source="anthropic_sitemap", stage="official", title="New Anthropic News / Research Page Published",
             subtitle="`anthropic.com/sitemap.xml`", bullets=[f"**New Page:** {u}" for u in batch],
             url=batch[0], severity="high",
         ))
@@ -166,7 +166,7 @@ def collect_google(prev: dict[str, Any]) -> Result:
     for i in range(0, len(new), 5):
         batch = new[i:i + 5]
         events.append(AlertEvent(
-            provider="google", source="google_blog_rss", title="New Google AI Announcement", subtitle="`blog.google`",
+            provider="google", source="google_blog_rss", stage="official", title="New Google AI Announcement", subtitle="`blog.google`",
             bullets=[f"**{p['title']}** — {p['link']}" for p in batch], url=batch[0]["link"], severity="high",
         ))
     return feeds.finish(), events
@@ -192,7 +192,7 @@ def collect_meta(prev: dict[str, Any]) -> Result:
     feeds = Feeds(prev)
     new = feeds.new_items("repos", _meta_repos)
     events = [AlertEvent(
-        provider="meta", source="meta_github", title="New Meta Llama GitHub Repository", subtitle="`github.com/meta-llama`",
+        provider="meta", source="meta_github", stage="official", title="New Meta Llama GitHub Repository", subtitle="`github.com/meta-llama`",
         bullets=[f"**New Repo:** `{n}`" for n in new], url=f"https://github.com/{new[0]}", severity="high",
     )] if new else []
     return feeds.finish(), events
@@ -237,7 +237,7 @@ def collect_huggingface(prev: dict[str, Any], providers: set[str]) -> Result:
             feeds.state[org] = list(dict.fromkeys(feeds.state[org] + prev.get(org, [])))
         if new:
             events.append(AlertEvent(
-                provider=provider, source=f"hf_{org.lower()}", title=f"New {org} Weights on Hugging Face",
+                provider=provider, source=f"hf_{org.lower()}", stage="official", title=f"New {org} model repositories on Hugging Face",
                 subtitle=f"`huggingface.co/{org}`", bullets=[f"**New Models:** {len(new)} new repo(s) published by `{org}`"],
                 models=new, url=f"https://huggingface.co/{new[0]}", severity="high",
             ))
@@ -430,7 +430,7 @@ def _catalog_events(catalog: str, url: str, new: list[str], history: KnownModels
                                ", ".join(f"`{m}`" for m in mids))
             lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != source else "Other-Lab"
             events.append(AlertEvent(
-                provider=provider, source=source, title=f"{lab} ID spotted on {catalog} · Launch unconfirmed",
+                provider=provider, source=source, stage="early", title=f"{lab} ID spotted on {catalog} · Launch unconfirmed",
                 subtitle=subtitle or f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
                 flags=["STEALTH/PREVIEW"] if any(is_stealth_or_preview(m) for m in mids) else [],
             ))

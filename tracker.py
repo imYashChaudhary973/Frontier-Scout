@@ -348,7 +348,7 @@ def main() -> int:
 
         ev = AlertEvent(
             provider="anthropic",
-            source="claude_code_binary_diff",
+            source="claude_code_binary_diff", stage="official" if new_models else "",
             title="New Claude Code Binary Insights",
             subtitle=f"{args.old_version} → {args.new_version} · GCS Manifest",
             bullets=bullets,
