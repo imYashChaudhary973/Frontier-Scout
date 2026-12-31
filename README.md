@@ -42,6 +42,12 @@ Follow-up alerts show earlier sources and UTC timestamps from the saved event lo
 
 Existing documented IDs get a quiet first availability check. Older alerts keep their original labels. Tracker health and routine build notices use their own formatting.
 
+## Internal signals
+
+Expand **🔵 Internal signals** above the alert feed. Compiled programs sometimes store unrelated strings side by side. The dashboard separates adjacent model names, highlights possible reasoning settings and leaves uncertain suffixes visible. **Inspect text** shows the original match and surrounding text for each build. Search works on names, versions and excerpts.
+
+The dashboard groups readings by lab and shows matches across apps first. Each app retains up to 30 distinct successfully scanned versions from the first signal onward. A version counts once even if rescanned. “Latest included” refers to that app's latest recorded version. Shared code can produce the same fragment in multiple apps. These observations never create model IDs or trigger Discord or Slack alerts.
+
 ## Notifications
 
 GitHub Actions runs a scan every 30 minutes. GitHub's own schedule is unreliable, so `timer.yml` waits 30 minutes in the `every-30-minutes` environment, starts a scan, and queues itself again. Each scan restarts the timer if it has stopped. Discord and Slack get model finds and lab news that names a model. Routine build notices stay on the dashboard.
@@ -61,7 +67,7 @@ If a webhook rejects a single alert with HTTP 400, 413 or 422, the tracker saves
 - **Test files are skipped.** Labs put fake models such as `gpt-99-sol` in them.
 - **Official sightings are checked against the lab's docs and news.** A missing match only describes the pages checked. A model ID in an SDK or staged build may never ship.
 - **A failed scan is never saved as "no models".** Failed versions stay eligible for retry even after newer builds are scanned. A forbidden or missing download is retried while the release is listed. If it temporarily disappears from the registry, the tracker remembers it for retry when it returns. Staged probe errors are reported separately and public builds still run.
-- **Unclear names never raise an alert.** Text stuck together in a compiled app is listed under "needs a look".
+- **Unclear names never raise an alert.** The dashboard groups ambiguous text from compiled apps under **🔵 Internal signals**.
 
 ## Quick Start
 

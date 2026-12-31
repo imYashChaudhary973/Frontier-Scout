@@ -39,6 +39,7 @@ try:
 except ImportError:
     zstd = None
 
+from internal_signals import record_build
 from common import AlertEvent, USER_AGENT, http_get, http_get_json, http_get_text, utc_now_iso
 
 Finding = dict[str, str]          # {"file": ..., "snippet": ...}
@@ -1260,6 +1261,7 @@ def _merge(ledger: dict[str, Any], scans: list[Scanned]) -> tuple[dict[str, list
                 entry["seen_in"][sc.source.id] = sc.version.name
                 if mid in fresh:
                     fresh[mid].append((sc, mid))
+        record_build(st, sc.version.name, sc.result.unclear)
         if sc.result.unclear or st.get("unclear"):
             st["unclear"] = {t: s for t, s in sc.result.unclear.items()
                              if t not in lab and (is_glued(t, lab) or unclear_ids(t.encode(), sc.source.provider, set(lab)))}

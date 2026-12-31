@@ -7932,6 +7932,16 @@
    "scanned": [
     "2.43.1"
    ],
+   "signal_builds": [
+    {
+     "fragments": {
+      "gemini-2.5-pro-windsurf-debugerror": "eparamsJson must be valid JSONgemini-2.5-pro-windsurf-debugerror creating combo diff: %vTab.Bu",
+      "gemini-3.1-pro-lowsystem": "not be foundgo-keyring-base64:gemini-3.1-pro-lowsystem_instructionapplication/x-bash",
+      "gemini-4-carbon-mediumgemini-4-hydrogen-highgemini-3-fla": "ostnamesUSER_INFO_OVERRIDE_URLgemini-4-carbon-mediumgemini-4-hydrogen-highgemini-3-flash-previewclaude-opus-5-5-medi"
+     },
+     "version": "2.43.1"
+    }
+   ],
    "unclear": {
     "gemini-2.5-pro-windsurf-debugerror": "eparamsJson must be valid JSONgemini-2.5-pro-windsurf-debugerror creating combo diff: %vTab.Bu",
     "gemini-3.1-pro-lowsystem": "not be foundgo-keyring-base64:gemini-3.1-pro-lowsystem_instructionapplication/x-bash",
@@ -7954,6 +7964,39 @@
     "1.6.5",
     "1.6.6",
     "1.6.7"
+   ],
+   "signal_builds": [
+    {
+     "fragments": {
+      "gemini-3.1-pro-lowactivity": "info is nilGOOGLE_LOGTOSTDERRgemini-3.1-pro-lowactivity stats: %wDelivering messagebo",
+      "gemini-4-carbon-mediumgemini-4-hydrogen-highgemini-3-fla": "ndpoint=USER_INFO_OVERRIDE_URLgemini-4-carbon-mediumgemini-4-hydrogen-highgemini-3-flash-previewclaude-opus-5-5-medi"
+     },
+     "version": "1.6.4"
+    },
+    {
+     "fragments": {
+      "gemini-2.5-progoogleapis.comgemini-4-argon": "ss<!doctype html%w (transient)gemini-2.5-progoogleapis.comgemini-4-argonGemini 3 Flashthinking_levelmo",
+      "gemini-3-pro-previewgemini-3.8-flash-ttsreference": "eapis.com/transport error (%s)gemini-3-pro-previewgemini-3.8-flash-ttsreference_only_mediaFEEDBACK_TYPE_ACCEP",
+      "gemini-3.5-flash-liteinvalid": "invalid ICE server entry\\[([^\\]\\n]+)\\]\\(([^\\)\\n]+)\\)models/gemini-3.5-flash-liteinvalid score_model.json: %vregistration failed: %s (%s)unexpected"
+     },
+     "version": "1.6.5"
+    },
+    {
+     "fragments": {
+      "gemini-2.5-progoogleapis.comgemini-4-argon": "ss<!doctype html%w (transient)gemini-2.5-progoogleapis.comgemini-4-argonGemini 3 Flashthinking_levelmo",
+      "gemini-3-pro-previewgemini-3.8-flash-ttsreference": "eapis.com/transport error (%s)gemini-3-pro-previewgemini-3.8-flash-ttsreference_only_mediaFEEDBACK_TYPE_ACCEP",
+      "gemini-3.5-flash-liteinvalid": "invalid ICE server entry\\[([^\\]\\n]+)\\]\\(([^\\)\\n]+)\\)models/gemini-3.5-flash-liteinvalid score_model.json: %vregistration failed: %s (%s)unexpected"
+     },
+     "version": "1.6.6"
+    },
+    {
+     "fragments": {
+      "gemini-2.5-progoogleapis.comgemini-4-argon": "ss<!doctype html%w (transient)gemini-2.5-progoogleapis.comgemini-4-argonGemini 3 Flashthinking_levelmo",
+      "gemini-3-pro-previewgemini-3.8-flash-ttsreference": "eapis.com/transport error (%s)gemini-3-pro-previewgemini-3.8-flash-ttsreference_only_mediaFEEDBACK_TYPE_ACCEP",
+      "gemini-3.5-flash-liteinvalid": "invalid ICE server entry\\[([^\\]\\n]+)\\]\\(([^\\)\\n]+)\\)models/gemini-3.5-flash-liteinvalid score_model.json: %vregistration failed: %s (%s)unexpected"
+     },
+     "version": "1.6.7"
+    }
    ],
    "unclear": {
     "gemini-2.5-progoogleapis.comgemini-4-argon": "ss<!doctype html%w (transient)gemini-2.5-progoogleapis.comgemini-4-argonGemini 3 Flashthinking_levelmo",
@@ -8240,6 +8283,28 @@
     "1.0.121",
     "1.0.122",
     "1.0.123"
+   ],
+   "signal_builds": [
+    {
+     "fragments": {
+      "grok-4-1-fast-no0": "+ f 7 Z grok-4-1-fast-no0 <memory-context",
+      "grok-4-1-fast-non-reasoningdropping": "o # ]xEc d # grok-4-1-fast-non-reasoningdropping unknown manager permission st"
+     },
+     "version": "1.0.121"
+    },
+    {
+     "fragments": {
+      "grok-4-1-fast-no0": "livery-unavail grok-4-1-fast-no0 <memory-context",
+      "grok-4-1-fast-non-reasoningdropping": "o # ]xEc d # grok-4-1-fast-non-reasoningdropping unknown manager permission st"
+     },
+     "version": "1.0.122"
+    },
+    {
+     "fragments": {
+      "grok-4-1-fast-noresolved": "<memory-context>grok-4-1-fast-noresolvedStrategybles includ"
+     },
+     "version": "1.0.123"
+    }
    ],
    "unclear": {
     "grok-4-1-fast-noresolved": "<memory-context>grok-4-1-fast-noresolvedStrategybles includ"

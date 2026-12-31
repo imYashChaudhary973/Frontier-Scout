@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from official import SOURCES
+from internal_signals import BUILD_LIMIT, signal_groups
 from common import EVIDENCE, BRAND_NAME, BRAND_TAGLINE, PRODUCT_NAME, PROVIDER_HEX, PROVIDER_LABELS, PROVIDER_SVGS, brand_handle_html, brand_logo_html
 
 
@@ -34,6 +35,52 @@ def _pills(items: list[str], limit: int = 12, highlight_tokens: tuple[str, ...] 
     if len(items) > limit:
         out.append(f'<span class="pill pill-muted">+{len(items) - limit} more</span>')
     return "".join(out)
+
+
+def _internal_signals(ledger: dict[str, Any]) -> str:
+    groups = signal_groups(ledger)
+    rows = []
+    for group in groups:
+        sources = group["sources"]
+        builds = sum(map(len, sources.values()))
+        labels, excerpts = [], []
+        current = 0
+        for sid, versions in sources.items():
+            state = ledger["sources"][sid]
+            health = state["health"]
+            label = _esc(health.get("label", sid))
+            latest = health.get("version")
+            current += latest in versions
+            names = ", ".join(_esc(v) for v in reversed(versions))
+            marker = " · latest included" if latest in versions else ""
+            labels.append(f"<div>{label} <code>{names}</code>{marker}</div>")
+            for version, records in reversed(versions.items()):
+                for raw, snippet in records:
+                    excerpts.append(f'<div class="kv">{label} {_esc(version)}</div>'
+                                    f'<code>{_esc(raw)}</code><pre>{_esc(snippet)}</pre>')
+        count = len(sources)
+        badge = f'<strong>{count} apps</strong>' if count > 1 else "1 app"
+        recency = f"Latest in {current} of {count}" if current else "Earlier builds only"
+        rows.append(f"""
+          <tr data-provider="{_esc(group['provider'])}" data-unannounced="false">
+            <td><code>{_esc(group['part'])}</code><div class="kv">{_esc(group['kind'])}</div>
+              <details><summary>Inspect text</summary>{''.join(excerpts)}</details>
+            </td>
+            <td>{badge} · {builds} build{'s' if builds != 1 else ''}<div class="kv">{recency}</div></td>
+            <td>{''.join(labels)}</td>
+          </tr>""")
+    repeated = sum(len(g["sources"]) > 1 for g in groups)
+    body = "".join(rows) or '<tr><td colspan="3">No ambiguous strings recorded.</td></tr>'
+    return f"""
+    <details id="internal-signals">
+      <summary>🔵 Internal signals <span>{len(groups)} fragments · {repeated} across multiple apps</span></summary>
+      <p class="kv">These possible splits come from compiled text. Repetition does not confirm a model or a launch.
+      Each app retains up to {BUILD_LIMIT} distinct scanned builds. These observations stay off Discord and Slack.</p>
+      <div class="table-wrap"><table class="filterable">
+        <thead><tr><th>Possible reading</th><th>Seen in</th><th>App and build versions</th></tr></thead>
+        <tbody>{body}</tbody>
+      </table></div>
+    </details>"""
 
 
 def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_events: list[dict[str, Any]],
@@ -180,7 +227,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
         h = st.get("health", {})
         note = h.get("error") or (f"{h['pending']} build(s) left for the next run" if h.get("pending") else "")
         if st.get("unclear"):
-            note = (note + " · " if note else "") + "Needs a look: " + ", ".join(list(st["unclear"])[:4])
+            note = (note + " · " if note else "") + f"{len(st['unclear'])} ambiguous strings in Internal signals"
         state = "OK" if h.get("ok") else ("Failed" if h else "Not run yet")
         source_rows += f"""
         <tr data-provider="{_esc(src.provider)}" data-unannounced="false" data-search="{_esc(src.label.lower())}">
@@ -465,6 +512,16 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
   .prov-dot {{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }}
   .empty {{ background: var(--surface); border: 1px dashed var(--border); padding: 18px; border-radius: 10px; color: var(--muted); }}
 
+  #internal-signals {{ background: var(--surface); border: 1px solid var(--border); border-left: 3px solid #60a5fa;
+    border-radius: 10px; margin-top: 18px; padding: 15px; }}
+  #internal-signals summary {{ cursor: pointer; color: #93c5fd; font-size: 12px; padding: 4px 0; }}
+  #internal-signals > summary {{ font-size: 16px; font-weight: 650; color: #dbeafe; }}
+  #internal-signals summary span {{ font-size: 12px; font-weight: 500; color: #93c5fd; margin-left: 8px; }}
+  #internal-signals td {{ vertical-align: top; min-width: 150px; line-height: 1.6; }}
+  #internal-signals strong {{ color: #93c5fd; }}
+  #internal-signals code, #internal-signals pre {{ overflow-wrap: anywhere; white-space: pre-wrap; }}
+  #internal-signals pre {{ font-size: 12px; max-width: 46ch; background: var(--surface-2); padding: 8px; }}
+
   /* Branded Footer */
   footer {{
     margin-top: 34px;
@@ -633,6 +690,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       <div class="pills">{_pills([m for org in ('deepseek-ai', 'Qwen', 'mistralai') for m in hf.get(org, [])[:4]], 12)}</div>
     </section>
   </div>
+
+  {_internal_signals(ledger).strip()}
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
   <p class="kv">🟡 Early signal · Third-party listing &nbsp; 🟠 Official discovery · Lab source &nbsp; 🟢 Confirmed release · Lab states availability</p>
