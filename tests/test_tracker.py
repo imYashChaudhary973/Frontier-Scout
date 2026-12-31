@@ -34,6 +34,60 @@ class TrackerTests(unittest.TestCase):
     def scan(self):
         return tracker.run_scan({"litellm"}, quiet=True)
 
+    def test_reseller_routes_and_known_ids_stay_out_of_discord(self):
+        tracker.save_json(tracker.STATE_FILE, {
+            "litellm": {"listings": ["gpt-5"]},
+            "openrouter": {"model_ids": ["moonshotai/kimi-k3.2-flash"],
+                           "absent_models": ["moonshotai/kimi-k3.1-pro"]},
+            "vertex_quotas": {"quota_ids": ["anthropic-claude-opus-5-6-qcd"]},
+        })
+        baseline = {"baseline": True, "seen_in": {}}
+        tracker.save_json(tracker.LEDGER_FILE, {"models": {
+            "open_weights": {"qwen-image-3.5": baseline, "deepseek-v4.1-flash-1017": baseline},
+            "openai": {"gpt-5-codex": baseline},
+        }})
+        fw = "fireworks_ai/accounts/fireworks/"
+        old = [fw + "models/kimi-k3p2-flash", "opencode/claude-opus-5.6", "azure/gpt-5-codex",
+               "fal_ai/alibaba/qwen-image-3.5/edit"]
+        old += [fw + "routers/" + name for name in (
+            "kimi-k3p2-flash-us", "kimi-k3p1-pro-flex", "kimi-k3p2-flash-flex",
+            "kimi-k3p2-flash-spot", "deepseek-v4p1-flash-1017-us-spot")]
+        new = [fw + "models/kimi-k3p2-pro", fw + "routers/kimi-k3p3-flash-flex",
+               "xai/grok-9", "openai/gpt-9-codex", "qwen-audio-5-tts"]
+        os.environ["DISCORD_WEBHOOK_URL"] = "https://discord.test"
+        with patch.object(collectors, "_litellm_models", return_value=old + new), patch.object(notifiers, "_post_json") as post:
+            events = self.scan()
+            self.assertCountEqual([m for e in events for m in e.models], new)
+            self.assertEqual(self.scan(), [])
+        post.assert_called_once()
+        embeds = post.call_args.args[1]["embeds"]
+        self.assertTrue(all("Launch unconfirmed" in e["title"] for e in embeds))
+        for mid in old:
+            self.assertNotIn(mid, str(embeds))
+        self.assertEqual(tracker.load_json(tracker.STATE_FILE)["litellm"]["listings"], old + new)
+
+    def test_simultaneous_catalog_listings_alert_once_then_allow_official_sighting(self):
+        tracker.save_json(tracker.STATE_FILE, {"litellm": {"listings": ["gpt-5"]},
+                                              "openrouter": {"model_ids": ["openai/gpt-5"]},
+                                              "vertex_quotas": {"quota_ids": ["gpt-5"]}})
+        row = dict(stealth=False, name="Claude", created=1, context_length=1, prompt_price="", completion_price="")
+        mid = "anthropic/claude-opus-9.1"
+        with patch.object(collectors, "_openrouter_models", return_value={mid: row, mid + ":batch": row}), \
+             patch.object(collectors, "_litellm_models", return_value=["opencode/claude-opus-9-1"]), \
+             patch.object(collectors, "_vertex_quotas", return_value=["anthropic-claude-opus-9-1-qcd"]):
+            events = tracker.run_scan(set(tracker.CATALOGS), quiet=True)
+            self.assertEqual([(e.source, e.models) for e in events], [("openrouter", [mid])])
+            self.assertEqual(tracker.run_scan(set(tracker.CATALOGS), quiet=True), [])
+        ledger = tracker.load_json(tracker.LEDGER_FILE)
+        self.assertNotIn("anthropic", ledger["models"])
+        ledger["sources"]["sdk"] = {"scanned": ["1"]}
+        result = official.ScanResult({"claude-opus-9-1": {"file": "models.py", "snippet": "claude-opus-9-1"}})
+        src = official.Source("sdk", "anthropic", "SDK", lambda: [official.Version("2")], lambda v: result)
+        with patch.object(official, "load_announcements", return_value=({"anthropic": {}}, {})):
+            event, = official.run_official(ledger, {"anthropic"}, [src])
+        self.assertEqual(event.models, ["claude-opus-9-1"])
+        self.assertIn("No public match found", event.title)
+
     def test_interruption_before_logging_retries_the_scan(self):
         with patch.object(collectors, "_litellm_models", return_value=["gpt-5"]) as listings:
             self.scan()

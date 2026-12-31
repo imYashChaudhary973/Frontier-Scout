@@ -461,9 +461,9 @@ class Catalogs(unittest.TestCase):
         state, events = self.litellm(state, ["claude-opus-5-6", "coreweave/claude-opus-5-6"])
         self.assertEqual(events, [])
         _, events = self.litellm(state, ["claude-opus-5-6", "azure/gpt-7-sol", "gpt-7-sol", "grok-9"])
-        self.assertEqual([(e.provider, e.models) for e in events], [("openai", ["gpt-7-sol"]), ("xai", ["grok-9"])])
-        self.assertIn("Also in the lab's own", events[0].bullets[-1])
-        self.assertIn("Not seen", events[1].bullets[-1])
+        self.assertEqual([(e.provider, e.models) for e in events], [("xai", ["grok-9"])])
+        self.assertIn("Not seen", events[0].bullets[-1])
+        self.assertNotIn("gpt-7-sol", str(events[0].to_discord_embed()))
 
     def test_reseller_prefixes_do_not_create_new_models(self):
         before = ["claude-opus-5-6", "gpt-6.3-astra"]

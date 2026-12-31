@@ -158,7 +158,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
         event_cards = '<div class="empty">Baseline captured. Run <code>python3 tracker.py scan</code> or <code>watch</code> to catch the next drop!</div>'
 
     # Model IDs first seen since tracking began, with the evidence for each
-    status_text = {"documented": "Announced", "family": "Variant not documented", "none": "Not announced", "unknown": "Not confirmed"}
+    status_text = {"documented": "Documented", "family": "Related ID found", "none": "No match found", "unknown": "Not confirmed"}
     sight_rows = "".join(f"""
         <tr data-provider="{_esc(prov)}" data-unannounced="{str(e.get('status') in ('none', 'family')).lower()}" data-search="{_esc(mid)}">
           <td><code>{_esc(mid)}</code></td>
@@ -530,8 +530,8 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       <div class="kpi-val">{len(sightings)}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Not Announced</div>
-      <div class="kpi-val">{sum(1 for _, _, _, e in sightings if e.get('status') == 'none')}</div>
+      <div class="kpi-label">No Exact Docs Match</div>
+      <div class="kpi-val">{sum(1 for _, _, _, e in sightings if e.get('status') in ('none', 'family'))}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">OpenRouter / LiteLLM</div>
@@ -559,7 +559,7 @@ def render_dashboard(snapshot: dict[str, Any], ledger: dict[str, Any], recent_ev
       <button class="tab" data-filter="xai">Grok</button>
       <button class="tab" data-filter="moonshot">Kimi</button>
       <button class="tab" data-filter="open_weights">DeepSeek / Qwen / Mistral</button>
-      <button class="tab" data-filter="unannounced">Not Announced</button>
+      <button class="tab" data-filter="unannounced">No Exact Docs Match</button>
     </div>
     <input class="search-input" id="searchBox" type="search" placeholder="Filter models, alerts, flags..." />
   </div>

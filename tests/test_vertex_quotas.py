@@ -48,7 +48,7 @@ class VertexQuotas(unittest.TestCase):
     def test_official_check_ignores_the_quota_suffix(self):
         state, _ = self.collect({}, listing("gemini-4-neon"))
         _, events = self.collect(state, listing("gemini-4-neon", "gemini-4-argon-qcd"), {"google": {"gemini-4-argon"}})
-        self.assertIn("Also in the lab's own releases", events[0].bullets[-1])
+        self.assertEqual(events, [])
 
     def test_random_unsafe_and_other_service_names_are_left_out(self):
         data = listing("gemini-4-neon", "kdxlq", "xyz-1000", "unreleased-iolr", "gemini-4` @everyone")

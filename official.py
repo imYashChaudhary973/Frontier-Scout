@@ -1164,10 +1164,10 @@ def _event(sc: Scanned, mids: list[str], status: Announced, fresh: dict[str, lis
     lab = lab_name(sc.source.provider, mids)
     v, res = sc.version, sc.result
     title, severity = {
-        "documented": (f"New {lab} Model in Official Sources", "high"),
-        "family": (f"New {lab} Model Variant Spotted", "high"),
-        "none": (f"Unannounced {lab} Model ID Spotted", "critical"),
-        "unknown": (f"New {lab} Model ID Spotted", "high"),
+        "documented": (f"{lab} model ID found in public documentation", "high"),
+        "family": (f"{lab} model ID spotted · Related model documented", "high"),
+        "none": (f"{lab} model ID spotted · No public match found", "critical"),
+        "unknown": (f"{lab} model ID spotted · Documentation check incomplete", "high"),
     }[status.status]
     staged = " (staged)" if v.meta.get("staged") else ""
     bullets = []
@@ -1185,8 +1185,8 @@ def _event(sc: Scanned, mids: list[str], status: Announced, fresh: dict[str, lis
         bullets.append("**Also in:** " + ", ".join(others))
     bullets.append({
         "documented": f"**Official:** Already on the lab's own site: {status.url}",
-        "family": f"**Not documented:** `{status.name}` is public ({status.url}), but this exact ID is not",
-        "none": "**Not announced:** No mention in the lab's own docs or news feeds",
+        "family": f"**Related ID:** Found `{status.name}` ({status.url}). No exact match in the pages checked.",
+        "none": "**Public check:** No match in the lab docs and news feeds checked. Release status is unknown.",
         "unknown": "**Unconfirmed:** Some of the lab's docs could not be read, so this may already be announced",
     }[status.status])
     return AlertEvent(
@@ -1259,7 +1259,7 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
     for provider, mids in confirmed.items():
         entries = [ledger["models"][provider][m] for m in mids]
         events.append(AlertEvent(
-            provider=provider, source="official_confirmation", title=f"{lab_name(provider, mids)} Model{'s' if len(mids) > 1 else ''} Now Official",
+            provider=provider, source="official_confirmation", title=f"{lab_name(provider, mids)} model ID{'s' if len(mids) > 1 else ''} now documented",
             subtitle="On the lab's own site", models=mids, url=entries[0]["announced_url"], severity="high",
             bullets=[f"**`{m}`:** first spotted {e['first_seen']} in {labels.get(e['source'], e['source'])} `{e['version']}`, now at {e['announced_url']}"
                      for m, e in zip(mids, entries)],

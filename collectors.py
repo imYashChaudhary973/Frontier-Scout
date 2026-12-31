@@ -273,6 +273,12 @@ def base_model(listing: str) -> str:
     else:
         name = path[-1]
     name, _, tag = name.partition(":")
+    # Fireworks encodes decimal versions with p and stacks serving options
+    # on router names. Keep actual variants such as Pro, Flash and Code.
+    if path[0] == "fireworks_ai":
+        name = re.sub(r"^((?:kimi-k|deepseek-v)\d+)p(\d+)(?=-|$)", r"\1.\2", name)
+        if "routers" in path:
+            name = re.sub(r"(?:-(?:us|flex|spot|ultrafast|fast))+$", "", name)
     if path[0] in ("ollama", "ollama_chat") and re.fullmatch(r"\d+(?:\.\d+)?b(?:-cloud)?", tag):
         name += "-" + tag.removesuffix("-cloud")
     if name.startswith(("system.ai.", "databricks-")):  # Databricks replaces version dots with dashes.
@@ -365,15 +371,25 @@ def _vertex_quotas() -> list[str]:
                   and re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,99}", k) and is_tracked(k))
 
 
-OfficialModels = dict[str, set[str]] | set[str]
+KnownModels = dict[str, set[str]] | set[str]
 
 
 def catalog_evidence(ledger: dict[str, Any], snapshot: dict[str, Any]) -> dict[str, set[str]]:
-    """Keep the official ID index scoped to the lab that published each model."""
+    """Seed discovery with official evidence and all prior catalog observations."""
     known = {p: set(models) for p, models in ledger.get("models", {}).items()}
     for org, provider in HF_ORGS.items():
         repos = snapshot.get("huggingface", {}).get(org, [])
         known.setdefault(provider, set()).update(base_model(repo) for repo in repos)
+    for source, key, normalize in (
+        ("openrouter", "model_ids", base_model),
+        ("litellm", "listings", base_model),
+        ("vertex_quotas", "quota_ids", quota_model),
+    ):
+        state = snapshot.get(source, {})
+        for listing in (*state.get(key, []), *state.get("absent_models", [])):
+            provider = infer_provider(listing, source)
+            if provider != source:
+                known.setdefault(provider, set()).add(normalize(listing))
     return known
 
 
@@ -387,34 +403,41 @@ def _catalog_history(prev: dict[str, Any], state: dict[str, Any], key: str, norm
     return before
 
 
-def _catalog_events(catalog: str, url: str, new: list[str], official: OfficialModels, describe: Callable[[str], str],
+def _catalog_events(catalog: str, url: str, new: list[str], history: KnownModels, describe: Callable[[str], str],
                     *, source: str = "", subtitle: str = "", normalize: Callable[[str], str] = base_model) -> list[AlertEvent]:
     source = source or catalog.lower()
     groups: dict[str, list[str]] = {}
+    seen = set()
     for mid in new:
-        groups.setdefault(infer_provider(mid, source), []).append(mid)
+        provider = infer_provider(mid, source)
+        known = history.get(provider, set()) if isinstance(history, dict) else history
+        model = normalize(mid)
+        # Unrecognized publishers can use the same short name on OpenRouter.
+        key = (provider, model if provider != source else mid.partition(":")[0])
+        if key in seen or (provider != source and model in known):
+            continue
+        seen.add(key)
+        groups.setdefault(provider, []).append(mid)
     events = []
     for provider, group in groups.items():
-        evidence = official.get(provider, set()) if isinstance(official, dict) else official
         for start in range(0, len(group), 6):
             mids = group[start:start + 6]
-            known = [m for m in mids if provider != source and normalize(m) in evidence]
-            unseen = [m for m in mids if m not in known]
             bullets = [describe(m) for m in mids]
-            if known:
-                bullets.append("**Official check:** Also in the lab's own releases or docs: " + ", ".join(f"`{m}`" for m in known))
-            if unseen:
-                bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " + ", ".join(f"`{m}`" for m in unseen))
+            if provider == source:
+                bullets.append("**Official check:** No matching lab tracked for this listing.")
+            else:
+                bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " +
+                               ", ".join(f"`{m}`" for m in mids))
             lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != source else "Other-Lab"
             events.append(AlertEvent(
-                provider=provider, source=source, title=f"New {lab} Model Listed on {catalog}",
+                provider=provider, source=source, title=f"{lab} ID spotted on {catalog} · Launch unconfirmed",
                 subtitle=subtitle or f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
                 flags=["STEALTH/PREVIEW"] if any(is_stealth_or_preview(m) for m in mids) else [],
             ))
     return events
 
 
-def collect_openrouter(prev: dict[str, Any], official: OfficialModels) -> Result:
+def collect_openrouter(prev: dict[str, Any], history: KnownModels) -> Result:
     feeds = Feeds(prev)
     models = feeds.read("models", _openrouter_models)
     if not models:
@@ -431,10 +454,10 @@ def collect_openrouter(prev: dict[str, Any], official: OfficialModels) -> Result
         m = models[mid]
         return f"**{m['name'] or mid}** (`{mid}`) · ctx `{m['context_length'] or '?'}` · {m['prompt_price']}/{m['completion_price']} per 1M"
 
-    return state, _catalog_events("OpenRouter", "https://openrouter.ai/models", new, official, describe)
+    return state, _catalog_events("OpenRouter", "https://openrouter.ai/models", new, history, describe)
 
 
-def collect_litellm(prev: dict[str, Any], official: OfficialModels) -> Result:
+def collect_litellm(prev: dict[str, Any], history: KnownModels) -> Result:
     feeds = Feeds(prev)
     listings = feeds.read("listings", _litellm_models)
     if not listings:
@@ -442,15 +465,15 @@ def collect_litellm(prev: dict[str, Any], official: OfficialModels) -> Result:
     # Most additions are another reseller of a model that is already listed, so compare models, not listings.
     before = _catalog_history(prev, feeds.state, "listings", base_model)
     fresh: dict[str, str] = {}
-    for key in sorted(listings, key=lambda k: (k.count("/"), k)):
+    for key in sorted(listings, key=lambda k: ("/routers/" in k, k.count("/"), k)):
         if before and base_model(key) not in before:
             fresh.setdefault(base_model(key), key)
     events = _catalog_events("LiteLLM", "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json",
-                             sorted(fresh.values()), official, lambda m: f"**Listed as:** `{m}`")
+                             sorted(fresh.values()), history, lambda m: f"**Listed as:** `{m}`")
     return feeds.finish(), events
 
 
-def collect_vertex_quotas(prev: dict[str, Any], official: OfficialModels) -> Result:
+def collect_vertex_quotas(prev: dict[str, Any], history: KnownModels) -> Result:
     feeds = Feeds(prev)
     quotas = feeds.read("quota_ids", _vertex_quotas)
     if not quotas:
@@ -461,7 +484,7 @@ def collect_vertex_quotas(prev: dict[str, Any], official: OfficialModels) -> Res
     for quota_id in quotas:
         if before and quota_model(quota_id) not in before:
             fresh.setdefault(quota_model(quota_id), quota_id)
-    events = _catalog_events("Vertex AI Quotas", QUOTA_PAGE, sorted(fresh.values()), official, lambda m: f"**Quota ID:** `{m}`",
+    events = _catalog_events("Vertex AI Quotas", QUOTA_PAGE, sorted(fresh.values()), history, lambda m: f"**Quota ID:** `{m}`",
                              source="vertex_quotas", subtitle="Google Cloud quota list, via ModelPulse (third-party copy)",
                              normalize=quota_model)
     return feeds.finish(), events
