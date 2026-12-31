@@ -9324,6 +9324,7 @@
    "z-ai/glm-5.3:free",
    "z-ai/glm-5.3:tee",
    "z-ai/glm-5.4",
+   "z-ai/glm-5.4:tee",
    "z-ai/glm-5v-turbo",
    "~anthropic/claude-fable-latest",
    "~anthropic/claude-haiku-latest",
@@ -9558,9 +9559,9 @@
    }
   ],
   "stealth_count": 39,
-  "total_count": 488
+  "total_count": 489
  },
- "updated_at": "2026-12-31T15:02:26Z",
+ "updated_at": "2026-12-31T15:32:36Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [
