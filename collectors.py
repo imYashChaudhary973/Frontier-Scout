@@ -258,9 +258,23 @@ EXTRA_FAMILIES = {
 }
 
 
+# Fireworks lists each way of serving a model as its own ID, such as `kimi-k3p1-pro-us-spot`.
+FIREWORKS_TIERS = {"flex": "Flex", "spot": "Spot", "us": "US-only", "fast": "Fast", "ultrafast": "Ultra-fast"}
+_TIER_SUFFIX = re.compile(rf"(?:-(?:{'|'.join(FIREWORKS_TIERS)}))+$")
+
+
+def split_tier(listing: str) -> tuple[str, str]:
+    """`fireworks_ai/.../routers/kimi-k3p1-pro-us-spot` is `fireworks_ai/.../routers/kimi-k3p1-pro` served as `us-spot`."""
+    low = listing.lower()
+    # Under /models/ the whole name belongs to the model.
+    if low.startswith("fireworks_ai/") and "/models/" not in low and (m := _TIER_SUFFIX.search(low)):
+        return low[:m.start()], m.group()[1:]
+    return listing, ""
+
+
 def base_model(listing: str) -> str:
     """`us.anthropic.claude-opus-5-6-v1:0` and `opencode/claude-opus-5.6:batch` are both `claude-opus-5-6`."""
-    path = listing.lower().lstrip("~").split("/")
+    path = split_tier(listing)[0].lower().lstrip("~").split("/")
     # A fal endpoint ends with an operation, sometimes preceded by a
     # version and a variant. Preserve the model, not the operation.
     if path[0] == "fal_ai" and len(path) >= 3 and path[-1] in {
@@ -275,6 +289,8 @@ def base_model(listing: str) -> str:
     name, _, tag = name.partition(":")
     if path[0] in ("ollama", "ollama_chat") and re.fullmatch(r"\d+(?:\.\d+)?b(?:-cloud)?", tag):
         name += "-" + tag.removesuffix("-cloud")
+    if path[0] == "fireworks_ai":  # Fireworks writes version dots as "p": kimi-k3p1-pro is kimi-k3.1-pro.
+        name = re.sub(r"(?<=\d)p(?=\d)", ".", name)
     if name.startswith(("system.ai.", "databricks-")):  # Databricks replaces version dots with dashes.
         name = name.removeprefix("system.ai.").removeprefix("databricks-")
         name = re.sub(r"^((?:gpt-|gpt-image-|gemini-|deepseek-v)\d)-(\d{1,2})(?=-|$)", r"\1.\2", name)
@@ -388,7 +404,8 @@ def _catalog_history(prev: dict[str, Any], state: dict[str, Any], key: str, norm
 
 
 def _catalog_events(catalog: str, url: str, new: list[str], official: OfficialModels, describe: Callable[[str], str],
-                    *, source: str = "", subtitle: str = "", normalize: Callable[[str], str] = base_model) -> list[AlertEvent]:
+                    *, source: str = "", subtitle: str = "", normalize: Callable[[str], str] = base_model,
+                    title: Callable[[list[str]], str] | None = None) -> list[AlertEvent]:
     source = source or catalog.lower()
     groups: dict[str, list[str]] = {}
     for mid in new:
@@ -407,7 +424,7 @@ def _catalog_events(catalog: str, url: str, new: list[str], official: OfficialMo
                 bullets.append("**Official check:** Not seen in the lab's own sources by this tracker: " + ", ".join(f"`{m}`" for m in unseen))
             lab = lab_name(provider, mids) if provider == "open_weights" else PROVIDER_LABELS[provider].split(" (")[0] if provider != source else "Other-Lab"
             events.append(AlertEvent(
-                provider=provider, source=source, title=f"New {lab} Model Listed on {catalog}",
+                provider=provider, source=source, title=title(mids) if title else f"New {lab} Model Listed on {catalog}",
                 subtitle=subtitle or f"{catalog} (third-party catalog)", bullets=bullets, models=mids, url=url, severity="high",
                 flags=["STEALTH/PREVIEW"] if any(is_stealth_or_preview(m) for m in mids) else [],
             ))
@@ -434,19 +451,48 @@ def collect_openrouter(prev: dict[str, Any], official: OfficialModels) -> Result
     return state, _catalog_events("OpenRouter", "https://openrouter.ai/models", new, official, describe)
 
 
+def _listing_key(listing: str) -> str:
+    """The model, plus its Fireworks tier if it has one: `kimi-k3.1-pro:flex`."""
+    tier = split_tier(listing)[1]
+    return base_model(listing) + (f":{tier}" if tier else "")
+
+
+def _display_name(listing: str) -> str:
+    """`fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex` is a `Kimi K3.1 Pro`."""
+    special = {"deepseek": "DeepSeek", "gpt": "GPT", "oss": "OSS", "glm": "GLM"}
+    return " ".join(special.get(w, w[:1].upper() + w[1:]) for w in base_model(listing).split("-"))
+
+
+def _tier_title(listings: list[str]) -> str:
+    names = list(dict.fromkeys(map(_display_name, listings)))
+    joined = " and ".join(filter(None, [", ".join(names[:-1]), names[-1]]))
+    return f"New Fireworks Tier{'s' if len(listings) > 1 else ''} for {joined}"
+
+
+def _describe_tier(listing: str) -> str:
+    tier = " ".join(FIREWORKS_TIERS[t] for t in split_tier(listing)[1].split("-"))
+    return f"**{_display_name(listing)}, {tier}:** `{listing}`"
+
+
 def collect_litellm(prev: dict[str, Any], official: OfficialModels) -> Result:
     feeds = Feeds(prev)
     listings = feeds.read("listings", _litellm_models)
     if not listings:
         return {**prev, **feeds.finish()}, []
     # Most additions are another reseller of a model that is already listed, so compare models, not listings.
-    before = _catalog_history(prev, feeds.state, "listings", base_model)
+    # A new Fireworks tier of a known model still alerts, but not as a new model.
+    before = _catalog_history(prev, feeds.state, "listings", _listing_key)
+    models = {key.partition(":")[0] for key in before}
     fresh: dict[str, str] = {}
-    for key in sorted(listings, key=lambda k: (k.count("/"), k)):
-        if before and base_model(key) not in before:
+    tiers: dict[str, str] = {}
+    for key in sorted(listings, key=lambda k: (bool(split_tier(k)[1]), k.count("/"), k)) if before else []:
+        if base_model(key) not in models:
             fresh.setdefault(base_model(key), key)
-    events = _catalog_events("LiteLLM", "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json",
-                             sorted(fresh.values()), official, lambda m: f"**Listed as:** `{m}`")
+        elif split_tier(key)[1] and _listing_key(key) not in before:
+            tiers.setdefault(_listing_key(key), key)
+    url = "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
+    events = _catalog_events("LiteLLM", url, sorted(fresh.values()), official, lambda m: f"**Listed as:** `{m}`")
+    events += _catalog_events("LiteLLM", url, sorted(tiers.values()), official, _describe_tier, title=_tier_title)
     return feeds.finish(), events
 
 

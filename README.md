@@ -19,7 +19,7 @@ Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, so
 ## Third-Party Lists
 
 - **OpenRouter:** new models with price and context size, including stealth and preview listings.
-- **LiteLLM:** new models only. Another reseller listing a model that is already there does not alert.
+- **LiteLLM:** new models only. Another reseller listing a model that is already there does not alert. A new Fireworks tier of a known model, such as Flex or Spot, alerts as a new tier instead of a new model.
 - **Vertex AI quotas:** new model names in Google Cloud's quota list, where names such as `gemini-4-neon-2-qcd` can show up before launch. Google only shows this list after a login, so the tracker reads the public copy kept by [ModelPulse](https://github.com/statswire/modelpulse). A copy older than 24 hours counts as a failed check. Only known model families are reported, because the list also holds test entries and random strings. A quota ID does not prove that a model will launch.
 
 Each listing is checked against the lab's own releases, docs and Hugging Face repositories. The tracker remembers IDs missing from partial catalog and Hugging Face responses so they don't trigger new alerts when they reappear. Hugging Face counts include previously seen repositories. The `check` command accepts both model IDs and full repository names such as `openai/gpt-oss-safeguard-20b`.
