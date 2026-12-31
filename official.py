@@ -6,7 +6,7 @@ How a model ID gets reported:
   2. The download is checked against the publisher's own checksum when one is published.
   3. IDs must match the lab's naming grammar and be cleanly delimited. Test files, fixtures and
      docs samples are skipped, because labs put fake models such as `gpt-99-sol` in them.
-  4. A new ID is looked up in the lab's own docs and news before it is called unannounced.
+  4. Release feeds can discover IDs directly. Green alerts require explicit availability evidence.
   5. A scan that fails, or finds no model that is already known, counts as a failure. It is retried
      on the next run and never saved as "no models".
 
@@ -26,6 +26,7 @@ import tarfile
 import threading
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 import zipfile
 import zlib
 from dataclasses import dataclass, field
@@ -458,6 +459,7 @@ class Source:
     scan: Callable[[Version], ScanResult]
     heavy: bool = False
     page: bool = False                               # a live page: one rolling version
+    feed_url: str = ""
 
 
 def _iso(ts: str) -> str:
@@ -814,6 +816,55 @@ def _openapi_source() -> Source:
 OPENAI_TYPES = r"(?:^|/)resources/.*\.d\.ts$|(?:^|/)src/resources/.*\.ts$|(?:^|/)openai/types/.*\.py$|models-manager/models\.json$"
 GOOGLE_TYPES = r"(?:^|/)dist/genai\.d\.ts$|(?:^|/)src/gaos/models/.*\.ts$|_gaos/types/.*\.py$|(?:^|/)_interactions/.*\.py$"
 
+# News feeds rotate. A valid issue can have no models in common with the last one.
+def _feed_text(url: str, raw: str) -> str:
+    if url.endswith(".xml"):
+        items = ET.fromstring(raw).findall(".//item")
+        if not items:
+            raise SourceError("empty news feed")
+        raw = "\n".join(item.findtext(key) or "" for item in items for key in ("title", "description"))
+    elif not raw.strip() or re.match(r"\s*<(?:!doctype|html)", raw, re.I):
+        raise SourceError("expected a nonempty Markdown feed")
+    # Link paths and slugs often append words like 'quickstart' to the model ID.
+    raw = re.sub(r"\[([^\]\n]+)\]\([^)]+\)", r"\1", raw)
+    raw = re.sub(r"https?://\S+|<[^>]+>", " ", raw)
+    return html.unescape(raw)
+
+
+_DISPLAY_MODEL = re.compile(
+    r"\b(?:Claude (?:Opus|Sonnet|Haiku|Fable|Mythos) |Kimi K|Grok |GPT[- ])\d{1,2}(?:\.\d{1,2})?"
+    r"(?: (?:Pro|Flash|Fast|Mini|Nano|Max|Codex|Thinking|Preview|Turbo|Code|Lite|Ultra|Astra|Terra|Sol|Luna|Cyber)){0,3}(?![\w-]|\.\d)", re.I
+)
+
+
+def _feed_ids(provider: str, url: str, text: str) -> Findings:
+    # Normalize display names before extraction so GPT-9 Mini cannot also emit GPT-9.
+    def slug(m: re.Match) -> str:
+        return m[0].lower().replace(" ", "-")
+
+    body = _DISPLAY_MODEL.sub(slug, text)
+    return extract_ids(body.encode(), provider, "docs", url)
+
+
+def announcement_source(sid: str, provider: str, label: str, url: str,
+                        cache: dict[str, str] | None = None) -> Source:
+    def versions() -> list[Version]:
+        blob = fetch(url, timeout=45)
+        if blob[:2] == b"\x1f\x8b":
+            blob = zlib.decompress(blob, 31)
+        text = _feed_text(url, blob.decode("utf-8", "replace"))
+        if cache is not None:
+            cache[url] = text
+        # Wording can change from a mention to a release without changing IDs.
+        digest = hashlib.sha256(text.encode()).hexdigest()[:12]
+        return [Version(digest, utc_now_iso(), {"text": text})]
+
+    def scan(v: Version) -> ScanResult:
+        return ScanResult(_feed_ids(provider, url, v.meta["text"]), url=url)
+
+    return Source(sid, provider, label, versions, scan, page=True, feed_url=url)
+
+
 SOURCES: list[Source] = [
     claude_source(),
     _app_source("claude_desktop", "anthropic", "Claude desktop app", _claude_desktop_versions, r"/Resources/(?:app|ion-dist)\.asar$"),
@@ -894,6 +945,16 @@ ANNOUNCEMENTS: dict[str, list[str]] = {
     "xai": ["https://docs.grok.com/developers/models", "https://docs.grok.com/developers/release-notes.md", "https://docs.grok.com/llms.txt"],
     "moonshot": ["https://platform.kimi.ai/docs/models", "https://platform.kimi.ai/docs/pricing/chat.md", "https://platform.kimi.ai/docs/platform-changelog.md", "https://platform.kimi.ai/docs/llms.txt"],
 }
+
+for _sid, _lab, _label, _suffix in (
+    ("openai_changelog", "openai", "OpenAI API changelog", "/changelog.md"),
+    ("openai_news", "openai", "OpenAI news RSS", "/news/rss.xml"),
+    ("claude_notes", "anthropic", "Claude release notes", "/release-notes/overview.md"),
+    ("grok_notes", "xai", "Grok release notes", "/release-notes.md"),
+    ("kimi_changelog", "moonshot", "Kimi platform changelog", "/platform-changelog.md"),
+):
+    SOURCES.append(announcement_source(_sid, _lab, _label, next(u for u in ANNOUNCEMENTS[_lab] if u.endswith(_suffix))))
+
 
 LAB_NAMES = {"anthropic": "Claude", "openai": "OpenAI", "google": "Gemini", "meta": "Meta", "open_weights": "Open-Weight", "xai": "Grok", "moonshot": "Kimi"}
 
@@ -981,11 +1042,18 @@ def check_announced(mid: str, pages: dict[str, str], complete: bool) -> Announce
 # Keep sentence boundaries for availability checks. The normalized search text
 # joins unrelated headings, links and paragraphs, so it cannot prove a release.
 _RELEASE = re.compile(
-    r"^(?:[-*#]+\s+)?([a-z][a-z0-9.-]*(?: [a-z0-9.-]+){0,8}) "
+    r"^([a-z][a-z0-9.-]*(?: [a-z0-9.-]+){0,8}) "
     r"is (?:now |generally |now generally )available"
-    r"(?: (?:to (?:all users|everyone|all developers)|(?:in|on|via|through) "
+    r"(?: (?:to (?:all (?:chatgpt |claude |api )?users|everyone|all developers)|(?:in|on|via|through) "
     r"(?:the )?(?:(?:openai|anthropic|gemini|xai|deepseek|kimi) )?(?:api|chatgpt|claude\.ai)))?[.!]?$",
     re.I,
+)
+
+
+_LAUNCH = re.compile(
+    r"^(?:(?:today,? )?we (?:have |just )?(?:released|launched) (?P<active>[a-z0-9 .-]+?)"
+    r"|(?P<passive>[a-z0-9 .-]+?) (?:launched|has been released))"
+    r"(?: today)?[.!]?$", re.I,
 )
 
 
@@ -998,7 +1066,7 @@ class AnnouncementPages(dict[str, str]):
 
     def add(self, url: str, raw: str) -> None:
         self[url] = _plain(raw)
-        if "available" not in raw.lower() or "deprecation" in url or "pricing" in url or "sitemap" in url:
+        if "deprecation" in url or "pricing" in url or "sitemap" in url:
             return
         raw = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", raw, flags=re.S)
         raw = re.sub(r"<(?:script|style)\b[^>]*>.*?</(?:script|style)>", "", raw, flags=re.I | re.S)
@@ -1006,10 +1074,17 @@ class AnnouncementPages(dict[str, str]):
         text = html.unescape(re.sub(r"<[^>]+>", "", raw)).replace("`", "").replace("**", "")
         for part in re.split(r"[\r\n]+|(?<=[.!])\s+", text):
             sentence = " ".join(part.split())
-            match = _RELEASE.fullmatch(sentence)
-            if match:
-                name = _plain(match[1]).strip().replace("-", " ")
-                self.releases.setdefault(name, []).append((url, sentence))
+            clean = re.sub(r"^(?:[-*#]+\s+)?(?:🚀\s*)?", "", sentence)
+            if re.search(r"\b(?:private|preview|beta|rumou?r|leak|limited|invite|upcoming)\b", clean, re.I):
+                continue
+            if match := _RELEASE.fullmatch(clean):
+                subject = match[1]
+            elif match := _LAUNCH.fullmatch(clean):
+                subject = match["active"] or match["passive"]
+            else:
+                continue
+            name = _plain(subject).strip().replace("-", " ")
+            self.releases.setdefault(name, []).append((url, sentence))
 
     def release(self, mid: str) -> tuple[str, str] | None:
         if not self.releases:
@@ -1027,12 +1102,14 @@ class AnnouncementPages(dict[str, str]):
         return None
 
 
-def load_announcements(providers: set[str]) -> tuple[dict[str, AnnouncementPages], dict[str, str]]:
+def load_announcements(providers: set[str], cached: dict[str, str] | None = None) -> tuple[dict[str, AnnouncementPages], dict[str, str]]:
     jobs = [(p, u) for p in sorted(providers) for u in ANNOUNCEMENTS[p]]
 
     def get(job: tuple[str, str]) -> tuple[str, str, str, str]:
         provider, url = job
         try:
+            if cached is not None and url in cached:
+                return provider, url, cached[url], ""
             blob = fetch(url, timeout=45)
             if blob[:2] == b"\x1f\x8b":
                 blob = zlib.decompress(blob, 31)
@@ -1126,9 +1203,9 @@ def _process_source(src: Source, st: dict[str, Any], known: set[str]) -> tuple[l
                 for mid in list(result.ids):
                     if result.ids[mid].get("mode") in ("binary", "rust") and mid not in known and is_glued(mid, known):
                         result.unclear[mid] = result.ids.pop(mid)["snippet"]
-                if not result.ids:
+                if not result.ids and not src.feed_url:
                     raise SourceError("no model IDs found, so the file layout probably changed")
-                if known and not known & result.ids.keys():
+                if not src.feed_url and known and not known & result.ids.keys():
                     raise SourceError("none of the known models were found, so the scan is not trusted")
             except VersionGone as exc:
                 # Missing artifacts cost no heavy download slot. Keep trying while
@@ -1249,6 +1326,8 @@ def _event(sc: Scanned, mids: list[str], status: Announced, fresh: dict[str, lis
 def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[list[Source]] = None) -> list[AlertEvent]:
     """Scan every official source, update `ledger` in place and return alerts for model IDs never seen before."""
     chosen = [s for s in (SOURCES if sources is None else sources) if s.provider in providers]
+    cached: dict[str, str] = {}
+    chosen = [announcement_source(s.id, s.provider, s.label, s.feed_url, cached) if s.feed_url else s for s in chosen]
     known = {p: set(ledger.get("models", {}).get(p, {})) for p in providers}
     states = ledger.setdefault("sources", {})
     scans: list[Scanned] = []
@@ -1268,12 +1347,30 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
         (p, mid) for p in providers for mid, e in ledger.get("models", {}).get(p, {}).items()
         if not e.get("baseline") and e.get("status") and not e.get("release_url")
     }
-    labs = {sc.source.provider for hits in fresh.values() for sc, _ in hits} | {p for p, _ in pending}
+    # IDs already in the baseline can launch later. Only a new explicit statement
+    # in a changed feed may promote one. Remember it across rotating RSS windows.
+    feed_releases = {}
+    for sc in scans:
+        if not sc.source.feed_url:
+            continue
+        feed = AnnouncementPages()
+        feed.add(sc.result.url, cached[sc.result.url])
+        for mid in sc.result.ids:
+            entry = ledger["models"][sc.source.provider][mid]
+            if not entry.get("baseline") or entry.get("release_url"):
+                continue
+            if match := feed.release(mid):
+                if sc.baseline:
+                    entry.update(release_url=match[0], release_statement=match[1])
+                else:
+                    feed_releases[sc.source.provider, mid] = match
+
+    labs = {sc.source.provider for hits in fresh.values() for sc, _ in hits} | {p for p, _ in pending | feed_releases.keys()}
     previous_errors = ledger.setdefault("announcement_errors", {})
     labs.update(p for p in providers if any(url in previous_errors for url in ANNOUNCEMENTS.get(p, ())))
     if not labs:
         return []
-    pages, errors = load_announcements(labs)
+    pages, errors = load_announcements(labs, cached) if cached else load_announcements(labs)
     checked = {url for p in labs for url in ANNOUNCEMENTS[p]}
     ledger["announcement_errors"] = {u: e for u, e in previous_errors.items() if u not in checked} | errors
     complete = {p: not any(u in errors for u in ANNOUNCEMENTS[p]) for p in labs}
@@ -1282,11 +1379,13 @@ def run_official(ledger: dict[str, Any], providers: set[str], sources: Optional[
     # Only an exact availability statement can advance a model to green.
     # A first check of pre-existing documented IDs establishes a quiet baseline.
     released = set()
-    candidates = pending | {(hits[0][0].source.provider, mid) for mid, hits in fresh.items()}
+    candidates = pending | feed_releases.keys() | {(hits[0][0].source.provider, mid) for mid, hits in fresh.items()}
     for provider, mid in sorted(candidates):
         entry = ledger["models"][provider][mid]
         lab_pages = pages[provider]
-        match = lab_pages.release(mid) if isinstance(lab_pages, AnnouncementPages) else None
+        match = feed_releases.get((provider, mid))
+        if not match and isinstance(lab_pages, AnnouncementPages):
+            match = lab_pages.release(mid)
         baseline = entry.get("status") == "documented" and not entry.get("release_checked")
         if complete[provider] or match or not baseline:
             entry["release_checked"] = True

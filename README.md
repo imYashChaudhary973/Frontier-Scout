@@ -6,15 +6,17 @@ Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, so
 
 | Lab | Software and source code | Docs and feeds |
 | --- | --- | --- |
-| **Anthropic** | Claude Code builds (including staged ones), Claude desktop app, `@anthropic-ai/sdk`, `anthropic` (PyPI), Claude Agent SDK, SDK repo | Model docs, sitemap |
-| **OpenAI** | Codex source, Codex desktop app, `openai` (npm and PyPI), SDK repo, `openapi.yaml` | Model docs, Hugging Face |
+| **Anthropic** | Claude Code builds (including staged ones), Claude desktop app, `@anthropic-ai/sdk`, `anthropic` (PyPI), Claude Agent SDK, SDK repo | Model docs, release notes, sitemap |
+| **OpenAI** | Codex source, Codex desktop app, `openai` (npm and PyPI), SDK repo, `openapi.yaml` | Model docs, API changelog, news RSS, Hugging Face |
 | **Google** | Antigravity desktop app and CLI, `google-antigravity`, `@google/genai`, `google-genai` (PyPI), Gemini CLI and SDK repos | Gemini API docs and changelog, Google blog, Hugging Face |
 | **Meta** | `github.com/meta-llama` | Muse model docs, Hugging Face |
 | **xAI (Grok)** | Grok CLI builds (including alpha and staged ones), `xai-sdk` (PyPI), SDK and `grok-build` repos | Model docs, release notes, Hugging Face |
-| **Moonshot (Kimi)** | Kimi Code (including canary builds) and its repo | Model docs, API pricing, Hugging Face |
+| **Moonshot (Kimi)** | Kimi Code (including canary builds) and its repo | Model docs, API pricing, platform changelog, Hugging Face |
 | **DeepSeek** | | Model docs, update log, Hugging Face |
 | **Qwen** | Qwen Code (including nightly builds) | Model docs, Hugging Face |
 | **Mistral** | | Model docs, Hugging Face |
+
+Every full scan checks the OpenAI API changelog, OpenAI news RSS, Claude release notes, Grok release notes and Kimi platform changelog independently. Each feed starts with a quiet baseline. The tracker can discover an ID in a post before an SDK update, and a later edit can confirm availability even when the ID stays the same. The RSS reader checks titles and descriptions and ignores link slugs.
 
 ## Third-Party Lists
 
@@ -34,7 +36,9 @@ The tracker remembers IDs missing from partial catalog and Hugging Face response
 | 🟠 Official discovery | A lab build, SDK, repository, documentation page or news item | “The lab mentioned this ID.” |
 | 🟢 Confirmed release | The lab explicitly states availability for the exact model | Quote the linked statement, including any limits on access. |
 
-The tracker checks newly discovered official IDs again on later scans. A sentence such as “GPT-7 is now available in the API” can trigger one green alert with the statement and link. This is an illustrative example. Pricing pages, deprecation lists and related model names cannot trigger green. The matcher is deliberately narrow and may miss other wording. Orange can therefore include models that have already shipped. A green alert records what the lab said when checked. It doesn't establish a launch date or guarantee access for your account.
+The tracker checks newly discovered official IDs again on later scans. Illustrative statements like “Today we released GPT-9” and “GPT-9 is now available to all ChatGPT users” can trigger one green alert with the statement and link. Private previews, rumors and future plans do not qualify. Pricing pages, deprecation lists and related model names cannot trigger green. The matcher is deliberately narrow and may miss other wording. Orange can therefore include models that have already shipped. A green alert records what the lab said when checked. It doesn't establish a launch date or guarantee access for your account.
+
+Follow-up alerts show earlier sources and UTC timestamps from the saved event log for the same lab and model. The tracker normalizes reseller aliases and keeps separate variants distinct. The timeline uses observation times, which can differ from publication times.
 
 Existing documented IDs get a quiet first availability check. Older alerts keep their original labels. Tracker health and routine build notices use their own formatting.
 

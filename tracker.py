@@ -97,6 +97,41 @@ def load_recent_events(limit: int = 50) -> list[dict[str, Any]]:
     return list(islice(_events(reverse=True), limit))[::-1]
 
 
+def add_sighting_history(events: list[AlertEvent]) -> None:
+    """Attach earlier evidence from committed alerts, never from another model in the batch."""
+    targets = {(ev.provider, base_model(mid)) for ev in events if ev.stage in ("official", "released")
+               for mid in ev.models}
+    if not targets:
+        return
+    labels = {src.id: src.label for src in SOURCES}
+    labels.update(openrouter="OpenRouter", litellm="LiteLLM", vertex_quotas="Vertex quotas",
+                  official_confirmation="Lab documentation")
+    history = {key: {} for key in targets}
+    for row in _events():
+        source = row.get("source", "")
+        if row.get("stage") != "official" and source not in labels:
+            continue
+        normalize = quota_model if source == "vertex_quotas" else base_model
+        label = "Hugging Face" if source.startswith("hf_") else labels.get(source, source)
+        for mid in row.get("models", []):
+            key = (row.get("provider"), normalize(mid))
+            if key in targets and row.get("detected_at"):
+                history[key].setdefault(label, row["detected_at"])
+
+    for event in events:
+        if event.stage not in ("official", "released"):
+            continue
+        prior = []
+        for mid in event.models:
+            model = base_model(mid)
+            seen = history[(event.provider, model)]
+            if seen:
+                steps = [f"{label} ({when})" for label, when in list(seen.items())[:4]]
+                prior.append(f"**Earlier evidence for** `{model}` — " + " → ".join(steps))
+        # Keep the current evidence first on compact share cards.
+        event.bullets.extend(prior)
+
+
 def run_scan(selected: set[str], quiet: bool = False, *, queue_only: bool = False) -> list[AlertEvent]:
     recover_pending(EVENTS_LOG.parent)
     prev = load_json(STATE_FILE)
@@ -143,6 +178,8 @@ def run_scan(selected: set[str], quiet: bool = False, *, queue_only: bool = Fals
         except Exception as exc:
             crashed[name] = f"{type(exc).__name__}: {exc}"
     all_events.extend(sightings)  # last, so the newest card shows an official sighting
+
+    add_sighting_history(all_events)
 
     # A collector that raised never returned its own feed_errors. Keep its last good data.
     for name, error in crashed.items():
