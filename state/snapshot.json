@@ -6204,6 +6204,8 @@
    "eu.anthropic.claude-sonnet-5",
    "eu.anthropic.claude-sonnet-5-5",
    "eu.mistral.pixtral-large-2502-v1:0",
+   "fal_ai/alibaba/qwen-image-3.5/edit",
+   "fal_ai/alibaba/qwen-image-3.5/text-to-image",
    "fal_ai/fal-ai/gemini-25-flash-image",
    "fal_ai/fal-ai/gemini-25-flash-image/edit",
    "fal_ai/fal-ai/gemini-3-pro-image-preview",
@@ -9554,7 +9556,7 @@
   "stealth_count": 39,
   "total_count": 491
  },
- "updated_at": "2026-12-31T00:55:03Z",
+ "updated_at": "2026-12-31T01:25:21Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [
