@@ -1388,6 +1388,8 @@
    "facebook/MetaTextRecommender",
    "facebook/ActionMeshV2",
    "facebook/surround",
+   "facebook/spacetimer-nano",
+   "facebook/spacetimer",
    "facebook/memor",
    "facebook/universal-brain-base",
    "facebook/universal-brain-small",
@@ -9561,7 +9563,7 @@
   "stealth_count": 39,
   "total_count": 489
  },
- "updated_at": "2026-12-31T16:02:44Z",
+ "updated_at": "2026-12-31T16:32:52Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [
