@@ -258,9 +258,23 @@ EXTRA_FAMILIES = {
 }
 
 
+# Fireworks lists each way of serving a model as its own ID, such as `kimi-k3p1-pro-us-spot`.
+FIREWORKS_TIERS = {"flex": "Flex", "spot": "Spot", "us": "US-only", "fast": "Fast", "ultrafast": "Ultra-fast"}
+_TIER_SUFFIX = re.compile(rf"(?:-(?:{'|'.join(FIREWORKS_TIERS)}))+$")
+
+
+def split_tier(listing: str) -> tuple[str, str]:
+    """`fireworks_ai/.../routers/kimi-k3p1-pro-us-spot` is `fireworks_ai/.../routers/kimi-k3p1-pro` served as `us-spot`."""
+    low = listing.lower().lstrip("~").partition(":")[0]
+    # Under /models/ the whole name belongs to the model.
+    if low.startswith("fireworks_ai/") and "/models/" not in low and (m := _TIER_SUFFIX.search(low)):
+        return low[:m.start()], m.group()[1:]
+    return listing, ""
+
+
 def base_model(listing: str) -> str:
     """`us.anthropic.claude-opus-5-6-v1:0` and `opencode/claude-opus-5.6:batch` are both `claude-opus-5-6`."""
-    path = listing.lower().lstrip("~").split("/")
+    path = split_tier(listing)[0].lower().lstrip("~").split("/")
     # A fal endpoint ends with an operation, sometimes preceded by a
     # version and a variant. Preserve the model, not the operation.
     if path[0] == "fal_ai" and len(path) >= 3 and path[-1] in {
@@ -273,14 +287,10 @@ def base_model(listing: str) -> str:
     else:
         name = path[-1]
     name, _, tag = name.partition(":")
-    # Fireworks encodes decimal versions with p and stacks serving options
-    # on router names. Keep actual variants such as Pro, Flash and Code.
-    if path[0] == "fireworks_ai":
-        name = re.sub(r"^((?:kimi-k|deepseek-v)\d+)p(\d+)(?=-|$)", r"\1.\2", name)
-        if "routers" in path:
-            name = re.sub(r"(?:-(?:us|flex|spot|ultrafast|fast))+$", "", name)
     if path[0] in ("ollama", "ollama_chat") and re.fullmatch(r"\d+(?:\.\d+)?b(?:-cloud)?", tag):
         name += "-" + tag.removesuffix("-cloud")
+    if path[0] == "fireworks_ai":  # Fireworks writes version dots as "p": kimi-k3p1-pro is kimi-k3.1-pro.
+        name = re.sub(r"(?<=\d)p(?=\d)", ".", name)
     if name.startswith(("system.ai.", "databricks-")):  # Databricks replaces version dots with dashes.
         name = name.removeprefix("system.ai.").removeprefix("databricks-")
         name = re.sub(r"^((?:gpt-|gpt-image-|gemini-|deepseek-v)\d)-(\d{1,2})(?=-|$)", r"\1.\2", name)
@@ -457,19 +467,69 @@ def collect_openrouter(prev: dict[str, Any], history: KnownModels) -> Result:
     return state, _catalog_events("OpenRouter", "https://openrouter.ai/models", new, history, describe)
 
 
+def _listing_key(listing: str) -> str:
+    """The model, plus its Fireworks tier if it has one: `kimi-k3.1-pro:flex`."""
+    tier = split_tier(listing)[1]
+    return base_model(listing) + (f":{tier}" if tier else "")
+
+
+def _display_name(listing: str) -> str:
+    """`fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex` is a `Kimi K3.1 Pro`."""
+    special = {"deepseek": "DeepSeek", "gpt": "GPT", "oss": "OSS", "glm": "GLM"}
+    return " ".join(special.get(w, w[:1].upper() + w[1:]) for w in base_model(listing).split("-"))
+
+
+def _tier_title(listings: list[str]) -> str:
+    names = list(dict.fromkeys(map(_display_name, listings)))
+    joined = " and ".join(filter(None, [", ".join(names[:-1]), names[-1]]))
+    return f"New Fireworks Tier{'s' if len(listings) > 1 else ''} for {joined}"
+
+
+def _describe_tier(listing: str) -> str:
+    tier = " ".join(FIREWORKS_TIERS[t] for t in split_tier(listing)[1].split("-"))
+    return f"**{_display_name(listing)}, {tier}:** `{listing}`"
+
+
 def collect_litellm(prev: dict[str, Any], history: KnownModels) -> Result:
     feeds = Feeds(prev)
     listings = feeds.read("listings", _litellm_models)
     if not listings:
         return {**prev, **feeds.finish()}, []
     # Most additions are another reseller of a model that is already listed, so compare models, not listings.
-    before = _catalog_history(prev, feeds.state, "listings", base_model)
+    # Remember serving tiers separately so a partial response cannot make a tier look new again.
+    before = _catalog_history(prev, feeds.state, "listings", _listing_key)
+    models = {key.partition(":")[0] for key in before}
     fresh: dict[str, str] = {}
-    for key in sorted(listings, key=lambda k: ("/routers/" in k, k.count("/"), k)):
-        if before and base_model(key) not in before:
-            fresh.setdefault(base_model(key), key)
-    events = _catalog_events("LiteLLM", "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json",
-                             sorted(fresh.values()), history, lambda m: f"**Listed as:** `{m}`")
+    tiers: dict[str, str] = {}
+    if not before:
+        return feeds.finish(), []
+    for key in sorted(listings, key=lambda k: (bool(split_tier(k)[1]), "/routers/" in k, k.count("/"), k)):
+        identity = _listing_key(key)
+        if identity in before:
+            continue
+        model, _, tier = identity.partition(":")
+        provider = infer_provider(key, "litellm")
+        known = history.get(provider, set()) if isinstance(history, dict) else history
+        if model not in models and model not in known:
+            fresh.setdefault(model, key)
+        elif tier:
+            tiers.setdefault(identity, key)
+    url = "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
+    events = []
+    # A catalog match doesn't prove the lab offers this serving tier.
+    groups: dict[str, list[str]] = {}
+    for listing in sorted(tiers.values()):
+        groups.setdefault(infer_provider(listing, "litellm"), []).append(listing)
+    for provider, group in groups.items():
+        for start in range(0, len(group), 6):
+            batch = group[start:start + 6]
+            events.append(AlertEvent(
+                provider=provider, source="fireworks_tier", title=_tier_title(batch),
+                subtitle="Serving options for existing models · LiteLLM", severity="info",
+                bullets=[_describe_tier(m) for m in batch], url=url,
+            ))
+    # Keep a model discovery last for the shareable card when both types arrive together.
+    events.extend(_catalog_events("LiteLLM", url, sorted(fresh.values()), history, lambda m: f"**Listed as:** `{m}`"))
     return feeds.finish(), events
 
 

@@ -19,7 +19,7 @@ Finds new AI model IDs in what the labs publish themselves: app builds, SDKs, so
 ## Third-Party Lists
 
 - **OpenRouter:** listings with price and context size, including stealth and preview listings.
-- **LiteLLM:** model IDs from third-party providers. Fireworks spellings such as `kimi-k3p2-flash` map to `kimi-k3.2-flash`. Router suffixes such as `-flex`, `-us` and `-spot` are ignored. Pro and Flash stay distinct.
+- **LiteLLM:** model IDs from third-party providers. Fireworks spellings such as `kimi-k3p2-flash` map to `kimi-k3.2-flash`. New Fireworks serving tiers such as `-flex`, `-us` and `-spot` for known models appear on the dashboard only. They do not trigger Discord or Slack alerts. Names under `/models/` keep their full endings. Pro and Flash stay distinct.
 - **Vertex AI quotas:** new model names in Google Cloud's quota list, where names such as `gemini-4-neon-2-qcd` can show up before launch. Google only shows this list after a login, so the tracker reads the public copy kept by [ModelPulse](https://github.com/statswire/modelpulse). A copy older than 24 hours counts as a failed check. Only known model families are reported, because the list also holds test entries and random strings. A quota ID does not prove that a model will launch.
 
 A third-party listing is a lead. It cannot establish a launch date or availability. The first sighting alerts immediately. For recognized families, the tracker skips IDs already seen in another catalog, the lab's own sources or its Hugging Face repositories. If multiple catalogs report the same ID in one scan, OpenRouter takes priority for its pricing and context details. An official sighting can still alert later.

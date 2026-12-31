@@ -472,6 +472,41 @@ class Catalogs(unittest.TestCase):
         _, events = self.litellm({"listings": before}, listings)
         self.assertEqual(events, [])
 
+    def test_fireworks_spellings_and_tiers_are_one_model(self):
+        root = "fireworks_ai/accounts/fireworks/"
+        for listing, model in {
+            root + "models/kimi-k3p1-pro": "kimi-k3.1-pro", root + "routers/kimi-k3p1-pro-us-spot": "kimi-k3.1-pro",
+            root + "routers/kimi-k3p2-flash-flex": "kimi-k3.2-flash", "fireworks_ai/kimi-k3-fast": "kimi-k3",
+            root + "models/qwen3-0p6b": "qwen3-0.6b", root + "routers/deepseek-v4p1-flash-1214-ultrafast": "deepseek-v4.1-flash-1214",
+            root + "models/example-fast": "example-fast", "morph/morph-kimik3-fast": "morph-kimik3-fast",
+        }.items():
+            self.assertEqual(c.base_model(listing), model)
+
+    def test_fireworks_tiers_of_known_models_are_not_new_models(self):
+        root = "fireworks_ai/accounts/fireworks/routers/"
+        before = ["moonshot/kimi-k3.1-pro", "opencode_go/kimi-k3.2-flash"]
+        tiers = [root + "kimi-k3p1-pro-flex", root + "kimi-k3p2-flash-flex", root + "kimi-k3p2-flash-spot"]
+        listings = before + tiers + ["fireworks_ai/accounts/fireworks/models/kimi-k3p2-flash"]
+        with mock.patch.object(c, "_litellm_models", side_effect=[listings, before, listings]):
+            state, events = c.collect_litellm({"listings": before}, {"moonshot": {"kimi-k3.1-pro", "kimi-k3.2-flash"}})
+            for _ in range(2):  # gone, then back
+                state, again = c.collect_litellm(state, {})
+                self.assertEqual(again, [])
+        event, = events
+        self.assertEqual((event.provider, event.source), ("moonshot", "fireworks_tier"))
+        self.assertFalse(n.is_model_alert(event))
+        self.assertEqual(event.models, [])
+        self.assertEqual(len(event.bullets), len(tiers))
+        self.assertEqual(event.title, "New Fireworks Tiers for Kimi K3.1 Pro and Kimi K3.2 Flash")
+        self.assertEqual(event.bullets[0], f"**Kimi K3.1 Pro, Flex:** `{tiers[0]}`")
+        self.assertNotIn("Official check", " ".join(event.bullets))
+        self.assertNotIn("Not seen", " ".join(event.bullets))
+
+    def test_new_model_with_fireworks_tiers_alerts_once_as_a_model(self):
+        model = "fireworks_ai/accounts/fireworks/models/kimi-k4p1"
+        _, events = self.litellm({"listings": ["kimi-k3"]}, ["kimi-k3", "fireworks_ai/kimi-k4p1-fast", model])
+        self.assertEqual([(e.stage, e.provider, e.models) for e in events], [("early", "moonshot", [model])])
+
     def test_reseller_name_does_not_override_model_family(self):
         for key in ("ollama/deepseek-v4-pro", "ollama_chat/deepseek-v4.1-flash:cloud", "llamagate/deepseek-r1-8b"):
             self.assertEqual(c.infer_provider(key, "litellm"), "open_weights")
