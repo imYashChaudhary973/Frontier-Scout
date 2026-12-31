@@ -1,0 +1,23 @@
+[
+ {
+  "bullets": [
+   "**Listed as:** `fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex`",
+   "**Listed as:** `fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-flex`",
+   "**Listed as:** `fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-spot`",
+   "**Official check:** Not seen in the lab's own sources by this tracker: `fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex`, `fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-flex`, `fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-spot`"
+  ],
+  "detected_at": "2026-12-31T08:58:38Z",
+  "flags": [],
+  "models": [
+   "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex",
+   "fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-flex",
+   "fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-spot"
+  ],
+  "provider": "moonshot",
+  "severity": "high",
+  "source": "litellm",
+  "subtitle": "LiteLLM (third-party catalog)",
+  "title": "New Moonshot Model Listed on LiteLLM",
+  "url": "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
+ }
+]

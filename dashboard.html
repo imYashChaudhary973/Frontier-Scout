@@ -296,7 +296,7 @@
     </div>
     <div class="live-chip">
       <span class="pulse"></span>
-      Synced · 2026-12-31T08:28:26Z
+      Synced · 2026-12-31T08:58:38Z
     </div>
   </header>
 
@@ -323,7 +323,7 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">OpenRouter / LiteLLM</div>
-      <div class="kpi-val">491 / 4426</div>
+      <div class="kpi-val">491 / 4429</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Vertex Quota IDs</div>
@@ -331,7 +331,7 @@
     </div>
     <div class="kpi">
       <div class="kpi-label">Logged Alerts</div>
-      <div class="kpi-val">53</div>
+      <div class="kpi-val">54</div>
     </div>
   </section>
 
@@ -404,7 +404,7 @@
     <section class="card moonshot" data-provider="moonshot">
       <div class="card-head"><h3>Moonshot (Kimi)</h3><code>Kimi Code + Docs + HF</code></div>
       <div class="kv">
-        Kimi Code: <code>2.12.0</code> · HF repos: <code>20</code>
+        Kimi Code: <code>2.13.0-canary.20261231082046-fc88f7d</code> · HF repos: <code>20</code>
       </div>
       <div class="pills"><span class="pill">kimi-k3.2-flash</span><span class="pill">kimi-k3.1-pro-highspeed</span><span class="pill">kimi-k3.1-pro</span><span class="pill">kimi-k3</span><span class="pill">kimi-k2.7-code-highspeed</span><span class="pill">kimi-k2.7-code</span><span class="pill">kimi-k2.6</span><span class="pill">kimi-k2.5</span><span class="pill">kimi-k2-turbo-preview</span><span class="pill">kimi-k2-thinking-turbo</span><span class="pill">kimi-k2-thinking</span><span class="pill">kimi-k2-0905-preview</span><span class="pill pill-muted">+10 more</span></div>
     </section>
@@ -420,6 +420,26 @@
 
   <h2 class="section-title">Detected Alerts &amp; Binary Diffs</h2>
   <div id="alertsList">
+        <article class="alert-card" data-provider="moonshot" data-search="new moonshot model listed on litellm fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-flex fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-spot" style="border-left-color:#2dd4bf">
+          <div class="alert-head">
+            <div>
+              <h3>New Moonshot Model Listed on LiteLLM</h3>
+              <div class="subtitle">LiteLLM (third-party catalog) · 2026-12-31T08:58:38Z</div>
+            </div>
+            <div class="head-actions">
+              <span class="sev-pill sev-high">HIGH</span>
+              <button class="copy-btn" data-copy="New Moonshot Model Listed on LiteLLM (LiteLLM (third-party catalog)) — fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex | fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-flex | fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-spot [Frontier Scout by @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
+            </div>
+          </div>
+          <ul><li><strong>Listed as:</strong> <code>fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex</code></li><li><strong>Listed as:</strong> <code>fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-flex</code></li><li><strong>Listed as:</strong> <code>fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-spot</code></li><li><strong>Official check:</strong> Not seen in the lab&#x27;s own sources by this tracker: <code>fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex</code>, <code>fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-flex</code>, <code>fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-spot</code></li></ul>
+          <div class="row-label">Models</div><div class="pills"><span class="pill">fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-flex</span><span class="pill">fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-flex</span><span class="pill">fireworks_ai/accounts/fireworks/routers/kimi-k3p2-flash-spot</span></div>
+          
+          <div class="card-foot">
+            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Frontier Scout by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
+            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
+          </div>
+        </article>
+        
         <article class="alert-card" data-provider="meta" data-search="new meta model listed on litellm oathbreaker/oathbreaker-muse-glimmer-1.5" style="border-left-color:#0668e1">
           <div class="alert-head">
             <div>
@@ -899,26 +919,6 @@
             <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
           </div>
         </article>
-        
-        <article class="alert-card" data-provider="open_weights" data-search="new cloud / api model entries in litellm (open_weights) cysuo/deepseek-v4-flash-0731 cysuo/deepseek-v4-pro-0813 cysuo/deepseek-v4.1-flash cysuo/deepseek-v4.1-flash-1017" style="border-left-color:#ec4899">
-          <div class="alert-head">
-            <div>
-              <h3>New Cloud / API Model Entries in LiteLLM (Open_Weights)</h3>
-              <div class="subtitle"><code>BerriAI/litellm</code> · Direct API / Bedrock / Vertex / Azure · 2026-12-24T06:29:10Z</div>
-            </div>
-            <div class="head-actions">
-              <span class="sev-pill sev-high">HIGH</span>
-              <button class="copy-btn" data-copy="New Cloud / API Model Entries in LiteLLM (Open_Weights) (`BerriAI/litellm` · Direct API / Bedrock / Vertex / Azure) — cysuo/deepseek-v4-flash-0731 | cysuo/deepseek-v4-pro-0813 | cysuo/deepseek-v4.1-flash | cysuo/deepseek-v4.1-flash-1017 [Frontier Scout by @imYash973]" onclick="copyAlert(this)">Copy Summary</button>
-            </div>
-          </div>
-          <ul><li><strong>Registry Update:</strong> Added 4 new pricing &amp; context window entry(ies).</li></ul>
-          <div class="row-label">Models</div><div class="pills"><span class="pill">cysuo/deepseek-v4-flash-0731</span><span class="pill">cysuo/deepseek-v4-pro-0813</span><span class="pill">cysuo/deepseek-v4.1-flash</span><span class="pill">cysuo/deepseek-v4.1-flash-1017</span></div>
-          
-          <div class="card-foot">
-            <span class="brand-mini"><img src="assets/logo.png" alt="imYash973" style="width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);" /> <span>Frontier Scout by imYash973</span> <span style="color:#64748b">·</span> <a href="https://x.com/imYash973" target="_blank" style="font-family:'JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:0.015em;color:#cfd4dc;text-decoration:none;">@imYash973</a></span>
-            <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank">Inspect Source ↗</a>
-          </div>
-        </article>
         </div>
 
   <h2 class="section-title">New Model IDs in Official Sources</h2>
@@ -1346,7 +1346,7 @@
         <tr data-provider="moonshot" data-unannounced="false" data-search="@moonshot-ai/kimi-code (npm)">
           <td>@moonshot-ai/kimi-code (npm)</td>
           <td><span class="prov-dot" style="background:#22c55e"></span>OK</td>
-          <td class="mono">2.12.0</td>
+          <td class="mono">2.13.0-canary.20261231082046-fc88f7d</td>
           <td class="mono">1</td>
           <td></td>
         </tr>
