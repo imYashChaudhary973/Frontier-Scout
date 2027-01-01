@@ -1,9 +1,1 @@
-{
- "qwen_code": {
-  "count": 1,
-  "error": "0.35.1-nightly.20270101.c0e750e1: HTTP 404 from https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.35.1-nightly.20270101.c0e750e1.tgz",
-  "label": "@qwen-code/qwen-code (npm)",
-  "since": "2027-01-01T04:38:12Z",
-  "warned": false
- }
-}
+{}
