@@ -1,9 +1,1 @@
-{
- "kimi_code": {
-  "count": 1,
-  "error": "2.13.0-canary.20270101020716-cfff8cf: HTTP 404 from https://registry.npmjs.org/@moonshot-ai/kimi-code/-/kimi-code-2.13.0-canary.20270101020716-cfff8cf.tgz",
-  "label": "@moonshot-ai/kimi-code (npm)",
-  "since": "2027-01-01T02:37:18Z",
-  "warned": false
- }
-}
+{}
