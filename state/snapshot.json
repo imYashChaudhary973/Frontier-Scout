@@ -9421,12 +9421,12 @@
   ],
   "newest_20": [
    {
-    "completion_price": "$5.00",
+    "completion_price": "$2.50",
     "context_length": 1048576,
     "created": 1798811598,
     "id": "river/river-1-base",
     "name": "River: River-1 Base",
-    "prompt_price": "$1.00",
+    "prompt_price": "$0.50",
     "provider": "openrouter",
     "stealth": false
    },
@@ -9624,7 +9624,7 @@
   "stealth_count": 39,
   "total_count": 490
  },
- "updated_at": "2027-01-01T21:13:52Z",
+ "updated_at": "2027-01-01T21:43:58Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [
