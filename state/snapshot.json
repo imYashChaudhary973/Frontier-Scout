@@ -9591,22 +9591,22 @@
     "stealth": false
    },
    {
-    "completion_price": "$0.24",
+    "completion_price": "$0.48",
     "context_length": 1048576,
     "created": 1797522689,
     "id": "mistralai/mistral-5-flash",
     "name": "Mistral: Mistral 5 Flash",
-    "prompt_price": "$0.08",
+    "prompt_price": "$0.17",
     "provider": "open_weights",
     "stealth": false
    },
    {
-    "completion_price": "$0.12",
+    "completion_price": "$0.24",
     "context_length": 1048576,
     "created": 1797522689,
     "id": "mistralai/mistral-5-nano",
     "name": "Mistral: Mistral 5 Nano",
-    "prompt_price": "$0.04",
+    "prompt_price": "$0.08",
     "provider": "open_weights",
     "stealth": false
    },
@@ -9624,7 +9624,7 @@
   "stealth_count": 39,
   "total_count": 490
  },
- "updated_at": "2027-01-01T16:42:29Z",
+ "updated_at": "2027-01-01T17:12:38Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [
