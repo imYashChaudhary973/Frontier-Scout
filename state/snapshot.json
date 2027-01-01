@@ -9319,6 +9319,7 @@
    "relace/relace-apply-3",
    "relace/relace-search",
    "ricursiveai/ripple-65b-preview",
+   "river/river-1-base",
    "sakana/fugu-max",
    "sakana/fugu-ultra",
    "sakana/fugu-ultra-v2",
@@ -9419,6 +9420,16 @@
    "~z-ai/glm-latest:tee"
   ],
   "newest_20": [
+   {
+    "completion_price": "$5.00",
+    "context_length": 1048576,
+    "created": 1798811598,
+    "id": "river/river-1-base",
+    "name": "River: River-1 Base",
+    "prompt_price": "$1.00",
+    "provider": "openrouter",
+    "stealth": false
+   },
    {
     "completion_price": "$1.20",
     "context_length": 1048576,
@@ -9608,22 +9619,12 @@
     "prompt_price": "$0.60",
     "provider": "openrouter",
     "stealth": false
-   },
-   {
-    "completion_price": "Free",
-    "context_length": 1048576,
-    "created": 1797376078,
-    "id": "google/lyria-4",
-    "name": "Google: Lyria 4",
-    "prompt_price": "Free",
-    "provider": "google",
-    "stealth": false
    }
   ],
   "stealth_count": 39,
-  "total_count": 489
+  "total_count": 490
  },
- "updated_at": "2027-01-01T15:11:46Z",
+ "updated_at": "2027-01-01T15:41:57Z",
  "vertex_quotas": {
   "feed_errors": {},
   "quota_ids": [

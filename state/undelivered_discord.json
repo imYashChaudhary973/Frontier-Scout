@@ -1,0 +1,20 @@
+[
+ {
+  "bullets": [
+   "**River: River-1 Base** (`river/river-1-base`) \u00b7 ctx `1048576` \u00b7 $1.00/$5.00 per 1M",
+   "**Official check:** No matching lab tracked for this listing."
+  ],
+  "detected_at": "2027-01-01T15:41:57Z",
+  "flags": [],
+  "models": [
+   "river/river-1-base"
+  ],
+  "provider": "openrouter",
+  "severity": "high",
+  "source": "openrouter",
+  "stage": "early",
+  "subtitle": "OpenRouter (third-party catalog)",
+  "title": "Other-Lab ID spotted on OpenRouter \u00b7 Launch unconfirmed",
+  "url": "https://openrouter.ai/models"
+ }
+]
